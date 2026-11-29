@@ -1,9 +1,3 @@
-import {
-  ActionEntityTurnTracker,
-  CombatantTurnTracker,
-  ConditionTurnTracker,
-  TurnTracker,
-} from "@speed-dungeon/common";
 import React from "react";
 import { TurnOrderTrackerIcon } from "./TurnTrackerIcon";
 import { ConditionTurnTrackerAggregation } from "./ConditionTurnTrackerAggregation";
@@ -11,46 +5,13 @@ import ClockIcon from "../../../../../public/img/game-ui-icons/clock-icon.svg";
 import HoverableTooltipWrapper from "@speed-dungeon/ui/atoms/HoverableTooltipWrapper";
 import { ActionEntityTurnOrderTrackerIcon } from "./ActionEntityTurnOrderIcon";
 import { observer } from "mobx-react-lite";
+import { ActionUserType, BattleTimelineForecast } from "@speed-dungeon/common";
 
 interface Props {
-  trackers: TurnTracker[];
+  forecast: BattleTimelineForecast;
 }
 
-export const TurnOrderPredictionBar = observer(({ trackers }: Props) => {
-  // aggregate here
-  const listWithAggregatedSequentialConditionTrackers: (
-    | CombatantTurnTracker
-    | ActionEntityTurnTracker
-    | ConditionTurnTracker[]
-  )[] = [];
-
-  let trackerIndex = 0;
-  let currentTracker = trackers[trackerIndex];
-  while (trackerIndex < trackers.length) {
-    if (
-      currentTracker instanceof CombatantTurnTracker ||
-      currentTracker instanceof ActionEntityTurnTracker
-    ) {
-      listWithAggregatedSequentialConditionTrackers.push(currentTracker);
-      trackerIndex += 1;
-      currentTracker = trackers[trackerIndex];
-    } else if (currentTracker instanceof ConditionTurnTracker) {
-      trackerIndex += 1;
-      let nextTracker = trackers[trackerIndex];
-      const sequentialConditionTurnTrackers: ConditionTurnTracker[] = [currentTracker];
-      while (nextTracker && nextTracker instanceof ConditionTurnTracker) {
-        sequentialConditionTurnTrackers.push(nextTracker);
-        trackerIndex += 1;
-        nextTracker = trackers[trackerIndex];
-      }
-      listWithAggregatedSequentialConditionTrackers.push(sequentialConditionTurnTrackers);
-      currentTracker = nextTracker;
-    } else {
-      console.error(new Error("infinite loop stopped"));
-      break;
-    }
-  }
-
+export const TurnOrderPredictionBar = observer(({ forecast }: Props) => {
   return (
     <div className="flex h-full items-center">
       <HoverableTooltipWrapper tooltipText="Predicted turn order">
@@ -58,13 +19,23 @@ export const TurnOrderPredictionBar = observer(({ trackers }: Props) => {
           <ClockIcon className="fill-slate-400 h-full" />
         </div>
       </HoverableTooltipWrapper>
-      {listWithAggregatedSequentialConditionTrackers.map((tracker, i) => {
-        if (tracker instanceof CombatantTurnTracker) {
-          return <TurnOrderTrackerIcon key={tracker.getId() + i} tracker={tracker} />;
-        } else if (tracker instanceof ActionEntityTurnTracker) {
-          return <ActionEntityTurnOrderTrackerIcon key={tracker.getId()} tracker={tracker} />;
+      {forecast.map((entry, i) => {
+        if (Array.isArray(entry)) {
+          return <ConditionTurnTrackerAggregation key={i} entries={entry} />;
+        } else if (entry.taggedActionUserId.type === ActionUserType.ActionEntity) {
+          return (
+            <ActionEntityTurnOrderTrackerIcon
+              key={entry.taggedActionUserId.actionEntityId + entry.identifier.index}
+              entry={entry}
+            />
+          );
         } else {
-          return <ConditionTurnTrackerAggregation key={i} trackers={tracker} />;
+          return (
+            <TurnOrderTrackerIcon
+              key={entry.taggedActionUserId.combatantId + entry.identifier.index}
+              entry={entry}
+            />
+          );
         }
       })}
     </div>

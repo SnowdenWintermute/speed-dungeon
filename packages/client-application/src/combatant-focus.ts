@@ -1,11 +1,12 @@
 import {
   ClientIntentType,
   CombatantId,
-  CombatantTurnTracker,
   ERROR_MESSAGES,
   NextOrPrevious,
-  TurnTracker,
   getNextOrPreviousNumber,
+  AnyBattleTimelineEntry,
+  ActionUserType,
+  BattleTimelineEntry,
 } from "@speed-dungeon/common";
 import { ClientApplicationGameContext } from "./client-application-game-context";
 import { ClientApplicationSession } from "./client-application-session";
@@ -216,20 +217,20 @@ export class CombatantFocus {
     return false;
   }
 
-  handleBattleStart(firstActiveTracker: TurnTracker) {
-    if (!(firstActiveTracker instanceof CombatantTurnTracker)) {
+  handleBattleStart(fastestTimelineEntry: AnyBattleTimelineEntry) {
+    const { taggedActionUserId } = fastestTimelineEntry;
+    if (!(taggedActionUserId.type === ActionUserType.Combatant)) {
       return;
     }
     const { combatantManager } = this.gameContext.requireParty();
-    const activeTrackerId = firstActiveTracker.getTaggedIdOfTrackedEntity().combatantId;
+    const activeTrackerId = taggedActionUserId.combatantId;
 
     const newlyActiveTrackerIsPlayerControlled = combatantManager
       .requireCombatantById(activeTrackerId)
       .combatantProperties.controlledBy.isPlayerControlled();
 
     if (newlyActiveTrackerIsPlayerControlled) {
-      const trackerId = firstActiveTracker.getTaggedIdOfTrackedEntity().combatantId;
-      this.setFocusedCharacter(trackerId);
+      this.setFocusedCharacter(activeTrackerId);
     }
   }
 
@@ -250,7 +251,7 @@ export class CombatantFocus {
     this.setFocusedCharacter(firstOwnedCharacterId);
   }
 
-  updateFocusedCharacterOnNewTurnOrder(newlyActiveTracker: TurnTracker) {
+  updateFocusedCharacterOnNewTurnOrder(fastestTimelineEntry: AnyBattleTimelineEntry) {
     // don't interrupt menuing. items on ground menu is default state after battle so switching focus is fine.
     const clientIsViewingMenus = this.actionMenu.hasStackedMenus();
     const wouldInterruptMenuing = clientIsViewingMenus && !this.actionMenu.isViewingItemsOnGround();
@@ -260,21 +261,23 @@ export class CombatantFocus {
 
     const party = this.gameContext.requireParty();
 
-    if (newlyActiveTracker instanceof CombatantTurnTracker) {
-      const { combatantManager } = party;
-      const activeTrackerId = newlyActiveTracker.getTaggedIdOfTrackedEntity().combatantId;
+    const { taggedActionUserId } = fastestTimelineEntry;
+    if (!(taggedActionUserId.type === ActionUserType.Combatant)) {
+      return;
+    }
+    const { combatantManager } = party;
+    const activeTrackerId = taggedActionUserId.combatantId;
 
-      const newlyActiveTrackerIsPlayerControlled = combatantManager
-        .requireCombatantById(activeTrackerId)
-        .combatantProperties.controlledBy.isPlayerControlled();
+    const newlyActiveTrackerIsPlayerControlled = combatantManager
+      .requireCombatantById(activeTrackerId)
+      .combatantProperties.controlledBy.isPlayerControlled();
 
-      if (newlyActiveTrackerIsPlayerControlled) {
-        this.setFocusedCharacter(newlyActiveTracker.getTaggedIdOfTrackedEntity().combatantId);
-      }
+    if (newlyActiveTrackerIsPlayerControlled) {
+      this.setFocusedCharacter(taggedActionUserId.combatantId);
     }
   }
 
-  disableButtonBecauseNotThisCombatantTurn(combatantId: string) {
+  disableButtonBecauseNotThisCombatantTurn(combatantId: CombatantId) {
     const { game, party } = this.requireFocusedCharacterContext();
 
     const battleOption = party.getBattleOption(game);
@@ -282,7 +285,7 @@ export class CombatantFocus {
 
     if (battleOption && !(battleOption instanceof Error)) {
       disableButtonBecauseNotThisCombatantTurn =
-        !battleOption.turnOrderManager.combatantIsFirstInTurnOrder(combatantId);
+        !battleOption.timeline.combatantIsFirstInTurnOrder(combatantId);
     }
 
     return disableButtonBecauseNotThisCombatantTurn;

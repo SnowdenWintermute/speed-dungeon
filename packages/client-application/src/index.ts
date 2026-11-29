@@ -188,8 +188,8 @@ export class ClientApplication {
     const { game, party } = this.combatantFocus.requireFocusedCharacterContext();
     const battleOption = game.battles.get(party.battleId || "");
     if (battleOption) {
-      const firstTracker = battleOption.turnOrderManager.getFastestActorTurnOrderTracker();
-      this.combatantFocus.handleBattleStart(firstTracker);
+      const fastestEntry = battleOption.timeline.requireFastestTimelineEntry();
+      this.combatantFocus.handleBattleStart(fastestEntry);
     }
 
     if (!game.clock.isLive()) {
@@ -237,9 +237,9 @@ export class ClientApplication {
     }
 
     const currentActorIsPlayerControlled =
-      deserializedBattle.turnOrderManager.currentActorIsPlayerControlled(party);
+      deserializedBattle.timeline.fastestActionUserIsPlayerControlled(party);
 
-    const turnTracker = deserializedBattle.turnOrderManager.getFastestActorTurnOrderTracker();
+    const turnTracker = deserializedBattle.timeline.requireFastestTimelineEntry();
     this.combatantFocus.handleBattleStart(turnTracker);
 
     if (!currentActorIsPlayerControlled) {

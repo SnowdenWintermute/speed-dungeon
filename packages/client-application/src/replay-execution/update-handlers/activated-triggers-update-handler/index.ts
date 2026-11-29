@@ -283,7 +283,7 @@ export class ActionEffectsApplyerCommand {
         command,
         hpChange,
         ActionPayableResource.HitPoints,
-        entityId,
+        entityId as CombatantId,
         false,
         action.hitOutcomeProperties.getShouldAnimateTargetHitRecovery()
       ).execute();
@@ -362,11 +362,6 @@ export class ActionEffectsApplyerCommand {
               cosmeticEffectsOption
             );
           }
-
-          this.battleOption?.turnOrderManager.turnSchedulerManager.addConditionToTurnOrder(
-            deserializedCondition,
-            startingDelay
-          );
         }
       }
     }

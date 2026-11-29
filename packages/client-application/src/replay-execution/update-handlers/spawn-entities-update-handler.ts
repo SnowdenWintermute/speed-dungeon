@@ -38,8 +38,7 @@ export async function spawnEntitiesGameUpdateHandler(
       deserialized.push(actionEntity);
       actionEntity.makeObservable();
       const { actionEntityManager } = party;
-      const battleOption = party.getBattleOption(game);
-      actionEntityManager.registerActionEntity(actionEntity, battleOption);
+      actionEntityManager.registerActionEntity(actionEntity);
 
       if (clientApplication.gameWorldView) {
         promises.push(
@@ -56,9 +55,9 @@ export async function spawnEntitiesGameUpdateHandler(
     console.info("some error with spawn entities:", error);
   }
 
-  const battleOption = party.getBattleOption(game);
   const { battleTimelineRegistrations } = command;
 
+  const battleOption = party.getBattleOption(game);
   if (battleOption && battleTimelineRegistrations) {
     const { timeline } = battleOption;
     timeline.registerMany(battleTimelineRegistrations);

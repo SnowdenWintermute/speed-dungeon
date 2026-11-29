@@ -404,8 +404,6 @@ export class SpeedDungeonGame implements Serializable, ReactiveNode {
       charactersRemoved.push(removedCharacter);
     });
 
-    battleOption?.timeline.refreshForecast();
-
     player.partyName = null;
 
     ArrayUtils.removeElement(partyLeaving.playerUsernames, username);

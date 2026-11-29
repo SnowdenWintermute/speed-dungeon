@@ -5,7 +5,7 @@ import { CombatActionName } from "../combat/combat-actions/combat-action-names.j
 import { ReactiveNode, Serializable, SerializedOf } from "../serialization/index.js";
 import { RandomNumberGenerator } from "../utility-classes/randomizers.js";
 import { invariant } from "../utils/index.js";
-import { BattleTimelineForecaster } from "./battle-timeline-forecast.js";
+import { BattleTimelineForecast, BattleTimelineForecaster } from "./battle-timeline-forecast.js";
 import {
   BattleTimelineForecastEntry,
   BattleTimelineTurnOrder,
@@ -26,12 +26,12 @@ import { Combatant } from "../combatants/index.js";
 import { CombatantTraitType } from "../combatants/combatant-traits/trait-types.js";
 import { ActionEntity } from "../action-entities/index.js";
 import { ACTION_ENTITY_TURN_DELAY_POLICY } from "./turn-delay-policies/action-entity-turn-delay-policy.js";
-import { EntityId } from "../aliases.js";
+import { CombatantId, EntityId } from "../aliases.js";
 import { ERROR_MESSAGES } from "../errors/index.js";
 import { ActionUserType } from "../action-user-context/tagged-action-user-id.js";
 
 export class BattleTimeline implements Serializable, ReactiveNode {
-  private _forecast: BattleTimelineForecastEntry[] = [];
+  private _forecast: BattleTimelineForecast = [];
 
   constructor(
     private party: AdventuringParty,
@@ -295,5 +295,13 @@ export class BattleTimeline implements Serializable, ReactiveNode {
       return true;
     }
     return false;
+  }
+
+  combatantIsFirstInTurnOrder(combatantId: CombatantId) {
+    const { taggedActionUserId } = this.requireFastestTimelineEntry();
+    return (
+      taggedActionUserId.type === ActionUserType.Combatant &&
+      taggedActionUserId.combatantId === combatantId
+    );
   }
 }

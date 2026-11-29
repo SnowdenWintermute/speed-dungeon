@@ -16,6 +16,13 @@ export async function actionCompletionGameUpdateHandler(
     const { timeline } = battleOption;
     if (command.timingUpdates) {
       timeline.applyUpdates(command.timingUpdates);
+      // @TODO - this comment uses terms from the old "turn scheduler" before the new "battle timeline"
+      // a turn ended, so the tracker list must be rebuilt even when handleTurnEnded could not
+      // resolve a scheduler to apply the delta to (e.g. a removed condition, or an effect-less
+      // PayActionPoint from a weapon swap that emits no hit/resource updates to re-sort elsewhere)
+      battleOption.timeline.refreshForecast();
+      const newlyActiveEntry = battleOption.timeline.requireFastestTimelineEntry();
+      combatantFocus.updateFocusedCharacterOnNewTurnOrder(newlyActiveEntry);
     }
 
     const { threatChanges } = command;
@@ -25,17 +32,6 @@ export async function actionCompletionGameUpdateHandler(
     if (deserializedThreatChangesOption) {
       deserializedThreatChangesOption.applyToGame(party);
     }
-
-    // @TODO - this comment uses terms from the old "turn scheduler" before the new "battle timeline"
-    // a turn ended, so the tracker list must be rebuilt even when handleTurnEnded could not
-    // resolve a scheduler to apply the delta to (e.g. a removed condition, or an effect-less
-    // PayActionPoint from a weapon swap that emits no hit/resource updates to re-sort elsewhere)
-    battleOption.timeline.refreshForecast();
-  }
-
-  if (battleOption) {
-    const newlyActiveTracker = battleOption.turnOrderManager.getFastestActorTurnOrderTracker();
-    combatantFocus.updateFocusedCharacterOnNewTurnOrder(newlyActiveTracker);
   }
 
   if (update.command.unlockInput) {

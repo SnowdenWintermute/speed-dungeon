@@ -1,5 +1,6 @@
 import {
   CombatantContext,
+  CombatantId,
   Consumable,
   EntityName,
   Item,
@@ -161,7 +162,7 @@ export abstract class ActionMenuScreen {
   }
 
   static disableButtonBecauseNotThisCombatantTurn(
-    combatantId: string,
+    combatantId: CombatantId,
     characterContext: CombatantContext
   ) {
     const { party, game } = characterContext;
@@ -170,7 +171,7 @@ export abstract class ActionMenuScreen {
 
     if (battleOption) {
       disableButtonBecauseNotThisCombatantTurn =
-        !battleOption.turnOrderManager.combatantIsFirstInTurnOrder(combatantId);
+        !battleOption.timeline.combatantIsFirstInTurnOrder(combatantId);
     }
 
     return disableButtonBecauseNotThisCombatantTurn;

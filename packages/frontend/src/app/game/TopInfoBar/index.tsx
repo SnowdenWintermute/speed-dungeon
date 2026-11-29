@@ -45,7 +45,7 @@ export const TopInfoBar = observer(() => {
         <ReplayStepper />
       </div>
       {battleOption !== null ? (
-        <TurnOrderPredictionBar trackers={battleOption.turnOrderManager.getTrackers()} />
+        <TurnOrderPredictionBar forecast={battleOption.timeline.forecast} />
       ) : (
         <RoomExplorationTracker />
       )}

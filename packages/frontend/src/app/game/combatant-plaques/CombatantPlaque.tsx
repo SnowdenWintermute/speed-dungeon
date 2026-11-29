@@ -113,7 +113,7 @@ export const CombatantPlaque = observer(
 
     const shouldDisplayActionPoints =
       battleOption !== null &&
-      battleOption.turnOrderManager.combatantIsFirstInTurnOrder(combatant.entityProperties.id);
+      battleOption.timeline.combatantIsFirstInTurnOrder(combatant.getEntityId());
 
     return (
       <div className={`${extraStyles} w-full ${compactView ? "mb-2" : ""}`}>

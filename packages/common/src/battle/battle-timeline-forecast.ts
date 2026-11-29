@@ -45,8 +45,15 @@ class SimulatedTimelineEntry implements ITurnOrderSortable {
   }
 }
 
+export type BattleTimelineForecast = (
+  BattleTimelineForecastEntry | BattleTimelineForecastEntry[]
+)[];
+
 export class BattleTimelineForecaster {
-  static forecast(entries: AnyBattleTimelineEntry[], party: AdventuringParty) {
+  static forecast(
+    entries: AnyBattleTimelineEntry[],
+    party: AdventuringParty
+  ): BattleTimelineForecast {
     const simulated = entries.map((entry) => new SimulatedTimelineEntry(entry, party));
 
     const result: BattleTimelineForecastEntry[] = [];
@@ -76,6 +83,32 @@ export class BattleTimelineForecaster {
         next.turnsRemainingOption -= 1;
       }
     }
-    return result;
+    return this.groupEntries(result);
+  }
+
+  private static groupEntries(entries: BattleTimelineForecastEntry[]) {
+    const groupedEntries: (BattleTimelineForecastEntry | BattleTimelineForecastEntry[])[] = [];
+
+    entries.forEach((entry, i) => {
+      const actionUserType = entry.taggedActionUserId.type;
+      const shouldNotGroup =
+        actionUserType === ActionUserType.Combatant ||
+        actionUserType === ActionUserType.ActionEntity;
+      if (shouldNotGroup) {
+        groupedEntries.push(entry);
+      } else {
+        const groupedConditionEntries = [entry];
+        let lookAheadIndex = i + 1;
+        let lookAheadEntry = entries[lookAheadIndex];
+        while (lookAheadEntry?.taggedActionUserId.type === ActionUserType.Condition) {
+          groupedConditionEntries.push(lookAheadEntry);
+          lookAheadIndex += 1;
+          lookAheadEntry = entries[lookAheadIndex];
+        }
+        groupedEntries.push(groupedConditionEntries);
+      }
+    });
+
+    return groupedEntries;
   }
 }

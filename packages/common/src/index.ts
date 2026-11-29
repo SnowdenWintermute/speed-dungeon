@@ -151,7 +151,9 @@ export * from "./combat/combat-actions/combat-action-origin.js";
 // turn order
 export * from "./combat/turn-order/consts.js";
 export * from "./combat/turn-order/speed-tiers.js";
-
+export * from "./battle/battle-timeline-turn-order.js";
+export * from "./battle/battle-timeline-forecast.js";
+export * from "./battle/timeline-entries/any-battle-timeline-entry.js";
 export * from "./battle/timeline-entries/index.js";
 
 export * from "./combat/action-results/action-hit-outcome-calculation/hit-outcome-mitigation-calculator.js";

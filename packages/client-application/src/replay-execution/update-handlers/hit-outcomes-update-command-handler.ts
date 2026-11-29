@@ -7,6 +7,7 @@ import {
   ManaChanges,
   HitPointChanges,
   CombatActionResource,
+  CombatantId,
 } from "@speed-dungeon/common";
 import { plainToInstance } from "class-transformer";
 import { ReplayStepExecution } from "../replay-step-execution";
@@ -46,7 +47,7 @@ export async function hitOutcomesGameUpdateHandler(
         command,
         hpChange,
         ActionPayableResource.HitPoints,
-        entityId,
+        entityId as CombatantId,
         wasBlocked,
         action.hitOutcomeProperties.getShouldAnimateTargetHitRecovery()
       ).execute();
@@ -63,7 +64,7 @@ export async function hitOutcomesGameUpdateHandler(
         command,
         change,
         ActionPayableResource.Mana,
-        entityId,
+        entityId as CombatantId,
         wasBlocked,
         action.hitOutcomeProperties.getShouldAnimateTargetHitRecovery() &&
           !entitiesAlreadyAnimatingHitRecovery.includes(entityId)

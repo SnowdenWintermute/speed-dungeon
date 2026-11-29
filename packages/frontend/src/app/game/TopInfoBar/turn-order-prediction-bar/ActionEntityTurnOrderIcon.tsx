@@ -1,14 +1,14 @@
 import HoverableTooltipWrapper from "@speed-dungeon/ui/atoms/HoverableTooltipWrapper";
 import { ACTION_ENTITY_ICONS } from "@/app/icons";
 import { useClientApplication } from "@/hooks/create-client-application-context";
-import { ActionEntityTurnTracker } from "@speed-dungeon/common";
 import { observer } from "mobx-react-lite";
 import React, { useState } from "react";
+import { ActionUserType, BattleTimelineForecastEntry, invariant } from "@speed-dungeon/common";
 
 const SHOWN_CLASSES = "mr-2 last:mr-0";
 
 export const ActionEntityTurnOrderTrackerIcon = observer(
-  ({ tracker }: { tracker: ActionEntityTurnTracker }) => {
+  ({ entry }: { entry: BattleTimelineForecastEntry }) => {
     const clientApplication = useClientApplication();
     const { gameContext } = clientApplication;
     const party = gameContext.requireParty();
@@ -16,7 +16,9 @@ export const ActionEntityTurnOrderTrackerIcon = observer(
     const [preRemovalClassesState, _setPreRemovalClassesState] = useState(SHOWN_CLASSES);
     const [transitionStyle, _setTransitionStyle] = useState({ transition: "width 1s" });
 
-    const taggedTrackedEntityId = tracker.getTaggedIdOfTrackedEntity();
+    const taggedTrackedEntityId = entry.taggedActionUserId;
+
+    invariant(taggedTrackedEntityId.type === ActionUserType.ActionEntity);
 
     const conditionalClasses = "";
 
@@ -47,10 +49,7 @@ export const ActionEntityTurnOrderTrackerIcon = observer(
         className={`border border-slate-400 h-10 w-10 ${conditionalClasses} mr-2 last:mr-0 ${preRemovalClassesState}`}
         style={transitionStyle}
       >
-        <HoverableTooltipWrapper
-          tooltipText={tracker.timeOfNextMove.toString()}
-          extraStyles="h-full w-full"
-        >
+        <HoverableTooltipWrapper tooltipText={entry.timeOfTurn} extraStyles="h-full w-full">
           {icon}
         </HoverableTooltipWrapper>
       </button>

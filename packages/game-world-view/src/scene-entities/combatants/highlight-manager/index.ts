@@ -161,9 +161,7 @@ export class HighlightManager {
 
         const entityId = this.sceneEntity.combatant.getEntityId();
 
-        const fastestActorId = battleOption.turnOrderManager
-          .getFastestActorTurnOrderTracker()
-          .getEntityId();
+        const fastestActorId = battleOption.timeline.requireFastestTimelineEntry().actionUserId;
         const isTurn = fastestActorId === entityId;
 
         const inputIsLocked = partyOption ? partyOption.inputLock.isLocked() : false;

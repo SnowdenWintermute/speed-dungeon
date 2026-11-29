@@ -238,6 +238,15 @@ export class GameServerGameLifecycleController implements GameLifecycleControlle
     const removedPlayerData = game.removePlayerFromParty(session.username);
     const { partyWasRemoved } = removedPlayerData;
 
+    const battleOption = party.getBattleOption(game);
+    if (battleOption) {
+      const staleTimelineEntries = battleOption.timeline.computeStaleEntries();
+      outbox.pushToChannel(getPartyChannelName(game.name, party.name), {
+        type: GameStateUpdateType.BattleTimelineEntriesRemoved,
+        data: staleTimelineEntries,
+      });
+    }
+
     // check if only dead players remain
     let deadPartyMembersAbandoned = false;
     if (!partyWasRemoved && party.playerUsernames.length > 0) {

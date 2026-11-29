@@ -6,6 +6,7 @@ import {
   ActivatedTriggersGameUpdateCommand,
   HitOutcomesGameUpdateCommand,
   CombatActionComponent,
+  CombatantId,
 } from "@speed-dungeon/common";
 import { ClientApplication } from "@/client-application";
 import { CombatantSceneEntity } from "@/game-world-view/scene-entities/combatants";
@@ -22,7 +23,7 @@ export class CombatantResourceChangeUpdateHandlerCommand {
     private gameUpdateCommand: GameUpdateCommandWithResourceChanges,
     private resourceChange: ResourceChange,
     private resourceType: ActionPayableResource,
-    private targetId: string,
+    private targetId: CombatantId,
     private wasBlocked: boolean,
     private shouldAnimate: boolean
   ) {
@@ -46,6 +47,23 @@ export class CombatantResourceChangeUpdateHandlerCommand {
         this.wasBlocked,
         this.resourceChange.isCrit
       );
+    }
+
+    const battleOption = this.clientApplication.gameContext
+      .requireParty()
+      .getBattleOption(this.clientApplication.gameContext.requireGame());
+    if (battleOption) {
+      battleOption.timeline.removeEntries(
+        this.gameUpdateCommand.removedBattleTimelineEntryIds || []
+      );
+      battleOption.timeline.refreshForecast();
+
+      const newlyActiveTracker = battleOption.timeline.requireFastestTimelineEntry();
+      if (newlyActiveTracker !== undefined) {
+        this.clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
+          newlyActiveTracker
+        );
+      }
     }
   }
 
@@ -96,13 +114,6 @@ export class CombatantResourceChangeUpdateHandlerCommand {
       battleOption?.timeline.refreshForecast();
     }
 
-    const newlyActiveTracker = battleOption?.turnOrderManager.getFastestActorTurnOrderTracker();
-    if (newlyActiveTracker !== undefined) {
-      this.clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
-        newlyActiveTracker
-      );
-    }
-
     this.postDeathMessage();
     this.targetSceneEntity?.handleDeath();
   }
@@ -116,7 +127,7 @@ export class CombatantResourceChangeUpdateHandlerCommand {
     if (battleOption === null) {
       return false;
     } else {
-      return battleOption.turnOrderManager.combatantIsFirstInTurnOrder(this.targetId);
+      return battleOption.timeline.combatantIsFirstInTurnOrder(this.targetId);
     }
   }
 

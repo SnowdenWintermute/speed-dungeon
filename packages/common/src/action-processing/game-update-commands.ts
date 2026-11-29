@@ -216,6 +216,7 @@ export interface HitOutcomesGameUpdateCommand extends IGameUpdateCommand {
   actionUserId: string;
   outcomes: CombatActionHitOutcomes;
   threatChanges?: SerializedOf<ThreatChanges>;
+  removedBattleTimelineEntryIds?: BattleTimelineEntryIdentifier[];
 }
 
 export interface ActionCompletionUpdateCommand extends IGameUpdateCommand {
