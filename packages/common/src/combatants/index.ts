@@ -6,7 +6,6 @@ import { COMBATANT_TIME_TO_MOVE_ONE_METER } from "../app-consts.js";
 import { IActionUser } from "../action-user-context/action-user.js";
 import {
   ActionUserType,
-  TaggedActionUserEntityId,
   TaggedCombatantActionUserCombatantId,
 } from "../action-user-context/tagged-action-user-id.js";
 import { ActionAndRank } from "../action-user-context/action-user-targeting-properties.js";
@@ -222,12 +221,12 @@ export class Combatant implements IActionUser, Serializable, ReactiveNode {
     }
 
     if (battleOption !== null) {
-      const fastestActor = battleOption.turnOrderManager.getFastestActorTurnOrderTracker();
-      const taggedTrackedEntityId = fastestActor.getTaggedIdOfTrackedEntity();
-      if (taggedTrackedEntityId.type !== ActionUserType.Combatant) {
+      const fastestActor = battleOption.timeline.requireFastestTimelineEntry();
+      const fastestActorEntityId = fastestActor.taggedActionUserId;
+      if (fastestActorEntityId.type !== ActionUserType.Combatant) {
         return { canUse: false, reasonCanNot: "Combatant is not first in the turn order" };
       }
-      if (taggedTrackedEntityId.combatantId !== this.entityProperties.id) {
+      if (fastestActorEntityId.combatantId !== this.entityProperties.id) {
         const message = `actual first action user: ${JSON.stringify(fastestActor)}, you attempted to move as ${this.entityProperties.id}`;
         return { canUse: false, reasonCanNot: message };
       }

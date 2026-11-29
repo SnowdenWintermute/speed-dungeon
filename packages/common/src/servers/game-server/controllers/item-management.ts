@@ -164,7 +164,7 @@ export class ItemManagementController {
     const battleOption = party.getBattleOption(game);
 
     if (battleOption) {
-      battleOption.turnOrderManager.requireActionUserFirstInTurnOrder(character.getEntityId());
+      battleOption.timeline.requireActionUserIdFirstInTurnOrder(character.getEntityId());
       combatantProperties.resources.requireActionPointCount(
         HOTSWAP_SLOT_SELECTION_ACTION_POINT_COST
       );

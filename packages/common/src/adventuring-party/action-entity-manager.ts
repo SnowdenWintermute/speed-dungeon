@@ -32,28 +32,9 @@ export class ActionEntityManager implements Serializable, ReactiveNode {
     return this.actionEntities;
   }
 
-  registerActionEntity(entity: ActionEntity, battleOption: null | Battle) {
+  registerActionEntity(entity: ActionEntity) {
     const { entityProperties } = entity;
     this.actionEntities.set(entityProperties.id, entity);
-
-    const averageTurnsBetweenTicks =
-      entity.actionEntityProperties.actionOriginData?.averageTurnsBetweenTicks;
-    if (battleOption && averageTurnsBetweenTicks !== undefined) {
-      // account for how long the battle has been going for
-      const currentFastestActorDelay =
-        battleOption.turnOrderManager.getFastestActorTurnOrderTracker().timeOfNextMove;
-
-      const accumulatedDelay = averageTurnsBetweenTicks + currentFastestActorDelay;
-
-      battleOption.turnOrderManager.turnSchedulerManager.addNewScheduler(
-        { type: ActionUserType.ActionEntity, actionEntityId: entity.entityProperties.id },
-        0,
-        {
-          initialDelay: 0,
-          accumulatedDelay: accumulatedDelay,
-        }
-      );
-    }
   }
 
   unregisterActionEntity(entityId: EntityId) {

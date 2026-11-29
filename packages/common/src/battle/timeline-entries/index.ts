@@ -1,9 +1,13 @@
+import { ActionIntentOptionAndUser } from "../../action-processing/action-steps/index.js";
 import { IActionUser } from "../../action-user-context/action-user.js";
 import { TaggedActionUserEntityId } from "../../action-user-context/tagged-action-user-id.js";
 import { AdventuringParty } from "../../adventuring-party/index.js";
 import { EntityId } from "../../aliases.js";
+import { ResourceChangePropertiesStrategy } from "../../combat/combat-actions/action-implementations/resource-change-properties-strategy.js";
 import { CombatActionName } from "../../combat/combat-actions/combat-action-names.js";
+import { SpeedDungeonGame } from "../../game/index.js";
 import { Serializable } from "../../serialization/index.js";
+import { RandomNumberGenerationPolicy } from "../../utility-classes/random-number-generation-policy.js";
 import { ITurnDelayPolicy } from "../turn-delay-policies/index.js";
 
 export interface BattleTimelineEntryIdentifier {
@@ -58,6 +62,12 @@ export abstract class BattleTimelineEntry<
   abstract actionUserId: EntityId;
   abstract requireActionUser(party: AdventuringParty): ActionUser;
   abstract isStale(party: AdventuringParty): boolean;
+  abstract getNextActionIntentOptionAndUser(
+    game: SpeedDungeonGame,
+    party: AdventuringParty,
+    randomNumberGenerationPolicy: RandomNumberGenerationPolicy,
+    resourceChangePropertiesStrategy: ResourceChangePropertiesStrategy
+  ): ActionIntentOptionAndUser;
 
   isIdentifiedBy(identifier: BattleTimelineEntryIdentifier) {
     return (

@@ -55,7 +55,18 @@ export class SpawnEntitiesActionResolutionStep extends ActionResolutionStep {
           }
           case SpawnableEntityType.ActionEntity: {
             const { actionEntityManager } = party;
-            actionEntityManager.registerActionEntity(spawnableEntity.actionEntity, battleOption);
+            const { actionEntity } = spawnableEntity;
+            actionEntityManager.registerActionEntity(actionEntity);
+            if (battleOption) {
+              const { timeline } = battleOption;
+              const timelineRegistrations = timeline.computeRegistrationsForActionEntity(
+                actionEntity,
+                context.rngPolicy.initiative
+              );
+              timeline.registerMany(timelineRegistrations);
+              timelineRegistrationsForClient.push(...timelineRegistrations);
+            }
+
             serializedSpawnedEntities.push({
               ...spawnableEntity,
               actionEntity: spawnableEntity.actionEntity.toSerialized(),

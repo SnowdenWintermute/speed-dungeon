@@ -11,7 +11,6 @@ import {
   RandomNumberGenerator,
 } from "../index.js";
 import { CombatantId, EntityId } from "../aliases.js";
-import { TurnOrderManager } from "../combat/turn-order/turn-order-manager.js";
 import { ReactiveNode, Serializable, SerializedOf } from "../serialization/index.js";
 import { LootGenerator } from "../items/loot-generation/loot-generator.js";
 import { getMonsterRewardProfile } from "../monsters/monster-reward-profiles.js";
@@ -20,27 +19,21 @@ import { generateExperiencePoints } from "../servers/game-server/controllers/bat
 import { BattleTimeline } from "./battle-timeline.js";
 
 export class Battle implements Serializable, ReactiveNode {
-  turnOrderManager: TurnOrderManager;
-
   constructor(
     public readonly id: EntityId,
     public readonly game: SpeedDungeonGame,
     public readonly party: AdventuringParty,
     public readonly timeline: BattleTimeline
-  ) {
-    this.turnOrderManager = new TurnOrderManager();
-  }
+  ) {}
 
   makeObservable(): void {
     makeAutoObservable(this);
     this.timeline.makeObservable();
-    this.turnOrderManager.makeObservable();
   }
 
   toSerialized() {
     return {
       id: this.id,
-      turnOrderManager: this.turnOrderManager.toSerialized(),
       timeline: this.timeline.toSerialized(),
     };
   }
@@ -52,7 +45,6 @@ export class Battle implements Serializable, ReactiveNode {
   ) {
     const timeline = BattleTimeline.fromSerialized(serialized.timeline, party);
     const result = new Battle(serialized.id, game, party, timeline);
-    result.turnOrderManager = TurnOrderManager.fromSerialized(serialized.turnOrderManager);
     return result;
   }
 

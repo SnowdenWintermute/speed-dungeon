@@ -1,6 +1,5 @@
 import { ThreatChanges } from "../../combat/action-results/action-hit-outcome-calculation/resource-changes.js";
 import { COMBAT_ACTIONS } from "../../combat/combat-actions/action-implementations/index.js";
-import { TurnSchedulerIdentifier } from "../../combat/turn-order/turn-scheduler-manager.js";
 import { Combatant } from "../../combatants/index.js";
 import { ThreatCalculator } from "../../combatants/threat-manager/threat-calculator.js";
 import { ActionCompletionUpdateCommand, GameUpdateCommandType } from "../game-update-commands.js";
@@ -17,7 +16,7 @@ export class EvaluatePlayerEndTurnAndInputLockActionResolutionStep extends Actio
   branchingActions: ActionIntentAndUser[] = [];
   constructor(context: ActionResolutionStepContext) {
     super(stepType, context, null); // this step should produce no game update unless it is unlocking input
-    const { game, party } = context.actionUserContext;
+    const { party } = context.actionUserContext;
 
     const gameUpdateCommandOption = evaluatePlayerEndTurnAndInputLock(context);
     if (gameUpdateCommandOption) {
@@ -44,9 +43,6 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
 
   // FOR SERVER
   sequentialActionManagerRegistry.decrementInputLockReferenceCount();
-  // FOR BOTH
-  let tellClientDelayAdded:
-    { delay: number; schedulerIdentifier: TurnSchedulerIdentifier } | undefined = undefined;
 
   // only decay threat for combatant turns ending
   // not for conditions or action entities
@@ -98,7 +94,7 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
     }
   } else if (noBlockingActionsRemain) {
     const newlyUpdatedCurrentTurnIsPlayerControlled =
-      battleOption.turnOrderManager.currentActorIsPlayerControlled(party);
+      battleOption.timeline.fastestActionUserIsPlayerControlled(party);
 
     if (newlyUpdatedCurrentTurnIsPlayerControlled) {
       shouldUnlockInput = true;
@@ -123,10 +119,6 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
 
   if (timingUpdatesOption !== undefined) {
     gameUpdateCommandOption.timingUpdates = timingUpdatesOption;
-  }
-
-  if (tellClientDelayAdded) {
-    gameUpdateCommandOption.addDelayToTurnScheduler = tellClientDelayAdded;
   }
 
   if (shouldUnlockInput) {

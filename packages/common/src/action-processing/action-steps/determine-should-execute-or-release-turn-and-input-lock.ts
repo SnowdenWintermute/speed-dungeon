@@ -37,7 +37,9 @@ export class DetermineShouldExecuteOrReleaseTurnLockActionResolutionStep extends
     const shouldExecute =
       executionPreconditionsPassed && (!turnAlreadyEnded || actionShouldExecuteEvenIfTurnEnded);
 
-    if (shouldExecute) return;
+    if (shouldExecute) {
+      return;
+    }
 
     context.tracker.wasAborted = true;
 

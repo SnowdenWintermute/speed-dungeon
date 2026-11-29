@@ -58,17 +58,16 @@ export class BattleProcessor {
       throwIfLoopLimitReached(safetyCounter, "process-battle-until-player-turn-or-conclusion");
       safetyCounter += 1;
 
-      battle.turnOrderManager.updateTrackers(game, party);
-      const fastestTracker = battle.turnOrderManager.getFastestActorTurnOrderTracker();
+      const fastestTimelineEntry = battle.timeline.requireFastestTimelineEntry();
       // battle ended (resolved by a BattleResolution step in the previous action), stop processing
       if (party.battleId === null) {
         break;
       }
-      if (battle.turnOrderManager.currentActorIsPlayerControlled(party)) {
+      if (battle.timeline.fastestActionUserIsPlayerControlled(party)) {
         break;
       }
 
-      const { actionExecutionIntent, user } = fastestTracker.getNextActionIntentAndUser(
+      const { actionExecutionIntent, user } = fastestTimelineEntry.getNextActionIntentOptionAndUser(
         game,
         party,
         this.rngPolicy,
