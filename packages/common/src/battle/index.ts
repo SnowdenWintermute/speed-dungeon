@@ -51,7 +51,7 @@ export class Battle implements Serializable, ReactiveNode {
   // for initializing on server side creation
   initializeOnCreation(initiativeRng: RandomNumberGenerator) {
     this.party.combatantManager.refillAllCombatantActionPoints();
-    this.timeline.registerAllCombatantsOnBattleStart(initiativeRng);
+    this.timeline.applyChanges(this.timeline.computeReconciliation(initiativeRng));
   }
 
   static invertAllyAndOpponentIds(

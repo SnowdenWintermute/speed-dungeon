@@ -31,7 +31,7 @@ export class BattleTimelineEntryFactory {
     );
   }
 
-  static createOne(
+  private static createOne(
     taggedActionUserId: TaggedActionUserEntityId,
     index: number,
     timing: BattleTimelineEntryTiming

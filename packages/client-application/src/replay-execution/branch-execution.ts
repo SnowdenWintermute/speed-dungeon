@@ -1,5 +1,6 @@
 import {
   GameUpdateCommand,
+  GameUpdateCommandType,
   NestedNodeReplayEvent,
   ReplayEventType,
   throwIfLoopLimitReached,
@@ -105,10 +106,16 @@ export class ReplayBranchExecution {
         console.error("error with cosmetic effects", this.currentStepExecution.command, err);
       }
 
-      GAME_UPDATE_HANDLERS[node.gameUpdate.type](
-        this.parentReplayTreeProcessor.clientApplication,
-        this.currentStepExecution
-      );
+      const { clientApplication } = this.parentReplayTreeProcessor;
+      GAME_UPDATE_HANDLERS[node.gameUpdate.type](clientApplication, this.currentStepExecution);
+
+      const { battleTimelineChanges } = node.gameUpdate;
+      if (battleTimelineChanges !== undefined) {
+        clientApplication.applyBattleTimelineChanges(battleTimelineChanges);
+      } else if (node.gameUpdate.type === GameUpdateCommandType.ActionCompletion) {
+        clientApplication.refreshBattleTimelineIfInBattle();
+      }
+
       return;
     }
   }

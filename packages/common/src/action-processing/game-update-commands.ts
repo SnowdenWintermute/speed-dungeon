@@ -32,11 +32,7 @@ import { SerializedOf } from "../serialization/index.js";
 import { BattleConclusion } from "../battle/index.js";
 import { Equipment } from "../items/equipment/index.js";
 import { Consumable } from "../items/consumables/index.js";
-import {
-  BattleTimelineEntryIdentifier,
-  BattleTimelineEntryUpdate,
-  BattleTimelineRegistration,
-} from "../battle/timeline-entries/index.js";
+import { BattleTimelineChanges } from "../battle/timeline-entries/index.js";
 
 export enum GameUpdateCommandType {
   SpawnEntities,
@@ -107,7 +103,6 @@ export interface EntityAnimation {
 export interface SpawnEntitiesGameUpdateCommand extends IGameUpdateCommand {
   type: GameUpdateCommandType.SpawnEntities;
   entities: SerializedSpawnableEntity[];
-  battleTimelineRegistrations?: BattleTimelineRegistration[];
 }
 
 export interface IEntityMotionUpdate {
@@ -150,6 +145,7 @@ export interface IGameUpdateCommand {
   completionOrderId: null | number;
   cosmeticEffectsToStart?: CosmeticEffectOnTargetTransformNode[];
   cosmeticEffectsToStop?: CosmeticEffectOnTargetTransformNode[];
+  battleTimelineChanges?: BattleTimelineChanges;
 }
 
 export interface CombatantMotionGameUpdateCommand extends IGameUpdateCommand {
@@ -198,8 +194,6 @@ export interface ActivatedTriggersGameUpdateCommand extends IGameUpdateCommand {
   removedConditionStacks?: Record<CombatantId, { conditionId: EntityId; numStacks: number }[]>;
   removedConditionIds?: Record<CombatantId, EntityId[]>;
   removedCombatantIds?: CombatantId[];
-  removedBattleTimelineEntryIds?: BattleTimelineEntryIdentifier[];
-  battleTimelineRegistrations?: BattleTimelineRegistration[];
   supportClassLevelsGained?: Record<EntityId, CombatantClass>;
   actionEntityIdsDespawned?: { id: EntityId; cleanupMode: CleanupMode }[];
   actionEntityIdsToHide?: EntityId[];
@@ -221,9 +215,8 @@ export interface HitOutcomesGameUpdateCommand extends IGameUpdateCommand {
 export interface ActionCompletionUpdateCommand extends IGameUpdateCommand {
   type: GameUpdateCommandType.ActionCompletion;
   unlockInput?: boolean;
-  removedBattleTimelineEntryIds?: BattleTimelineEntryIdentifier[];
-  timingUpdates?: BattleTimelineEntryUpdate[];
   threatChanges?: SerializedOf<ThreatChanges>;
+  turnEndedByActionUserId?: EntityId;
 }
 
 export interface ActionUseGameLogMessageUpdateCommand extends IGameUpdateCommand {

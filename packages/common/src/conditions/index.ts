@@ -207,11 +207,6 @@ export abstract class CombatantCondition implements IActionUser, ReactiveNode {
   payResourceCosts = () => {};
   handleTurnEnded = () => {};
 
-  getDelayOnTurnEnded(delayMultiplierOption = 1) {
-    // @TODO - calculate based on condition turns between ticks and average speed tier's delay
-    return 0;
-  }
-
   getEntityId = () => this.id as ConditionId;
   getLevel = () => this.rank;
   getTotalAttributes = () => this.combatAttributes || {};

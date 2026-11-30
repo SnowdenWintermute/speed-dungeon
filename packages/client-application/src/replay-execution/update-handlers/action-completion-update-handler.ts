@@ -13,17 +13,6 @@ export async function actionCompletionGameUpdateHandler(
   const { command } = update;
 
   if (battleOption) {
-    const { timeline } = battleOption;
-    if (command.removedBattleTimelineEntryIds) {
-      timeline.removeEntries(command.removedBattleTimelineEntryIds);
-    }
-    if (command.timingUpdates) {
-      timeline.applyUpdates(command.timingUpdates);
-    }
-    timeline.refreshForecast();
-    const newlyActiveEntry = timeline.requireFastestTimelineEntry();
-    combatantFocus.updateFocusedCharacterOnNewTurnOrder(newlyActiveEntry);
-
     const { threatChanges } = command;
     const deserializedThreatChangesOption = threatChanges
       ? ThreatChanges.fromSerialized(threatChanges)
@@ -31,6 +20,10 @@ export async function actionCompletionGameUpdateHandler(
     if (deserializedThreatChangesOption) {
       deserializedThreatChangesOption.applyToGame(party);
     }
+  }
+
+  if (command.turnEndedByActionUserId !== undefined) {
+    party.getActionUserById(command.turnEndedByActionUserId)?.handleTurnEnded();
   }
 
   if (update.command.unlockInput) {

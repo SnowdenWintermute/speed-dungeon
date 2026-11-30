@@ -27,10 +27,7 @@ export function gameFullUpdateHandler(
     const battleOption =
       clientApplication.gameContext.partyOption?.getBattleOption(deserializedGame);
     if (battleOption) {
-      const { timeline } = battleOption;
-      timeline.refreshForecast();
-      const fastestTimelineEntry = timeline.requireFastestTimelineEntry();
-      clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(fastestTimelineEntry);
+      clientApplication.handleBattleTimelineChanged(battleOption.timeline);
     }
   }
 

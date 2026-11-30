@@ -9,10 +9,8 @@ import {
   ActionResolutionStepContext,
   ActionResolutionStepType,
 } from "./index.js";
-import {
-  BattleTimelineEntryIdentifier,
-  BattleTimelineEntryUpdate,
-} from "../../battle/timeline-entries/index.js";
+import { BattleTimelineChanges } from "../../battle/timeline-entries/index.js";
+import { EntityId } from "../../aliases.js";
 
 const stepType = ActionResolutionStepType.EvaluatePlayerEndTurnAndInputLock;
 export class EvaluatePlayerEndTurnAndInputLockActionResolutionStep extends ActionResolutionStep {
@@ -47,13 +45,6 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
   // FOR SERVER
   sequentialActionManagerRegistry.decrementInputLockReferenceCount();
 
-  const removedBattleTimelineEntryIds: BattleTimelineEntryIdentifier[] = [];
-  if (battleOption) {
-    const { timeline } = battleOption;
-    removedBattleTimelineEntryIds.push(...timeline.computeStaleEntries());
-    timeline.removeEntries(removedBattleTimelineEntryIds);
-  }
-
   // only decay threat for combatant turns ending
   // not for conditions or action entities
   const threatChanges = new ThreatChanges();
@@ -80,12 +71,28 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
   const turnAlreadyEnded = battleOption !== null && !battleOption.timeline.turnInProgress;
   const shouldEndTurn = requiredTurn && !turnAlreadyEnded && battleOption;
 
-  let timingUpdatesOption: BattleTimelineEntryUpdate[] = [];
+  let timelineChanges: BattleTimelineChanges = {
+    registrations: [],
+    removedEntryIds: [],
+    timingUpdates: [],
+  };
+  if (battleOption) {
+    const { timeline } = battleOption;
+    timelineChanges = timeline.computeReconciliation(context.rngPolicy.initiative);
+    timeline.applyChanges(timelineChanges);
+  }
+
+  let turnEndedByActionUserId: EntityId | undefined;
   if (shouldEndTurn) {
     const { timeline } = battleOption;
     const timingUpdates = timeline.computeTurnEndUpdates(action.name);
+    const turnTakerId = timeline.requireEntryCurrentlyTakingTurnId()?.forActionUserId;
+
     timeline.endCurrentTurn(timingUpdates);
-    timingUpdatesOption = timingUpdates;
+    timelineChanges.timingUpdates = timingUpdates;
+
+    party.getActionUserById(turnTakerId)?.handleTurnEnded();
+    turnEndedByActionUserId = turnTakerId;
 
     if (threatChanges) {
       threatChanges.applyToGame(party);
@@ -111,7 +118,12 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
     }
   }
 
-  if (!shouldUnlockInput && !requiredTurn) {
+  const timelineChanged =
+    timelineChanges.registrations.length > 0 ||
+    timelineChanges.removedEntryIds.length > 0 ||
+    timelineChanges.timingUpdates.length > 0;
+
+  if (!shouldUnlockInput && !requiredTurn && !timelineChanged) {
     return;
   }
 
@@ -121,15 +133,12 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
     actionName: context.tracker.actionExecutionIntent.actionName,
     step: stepType,
     completionOrderId: null,
-    removedBattleTimelineEntryIds,
+    battleTimelineChanges: timelineChanged ? timelineChanges : undefined,
+    turnEndedByActionUserId,
   };
 
   if (!threatChanges.isEmpty()) {
     gameUpdateCommandOption.threatChanges = threatChanges;
-  }
-
-  if (timingUpdatesOption !== undefined) {
-    gameUpdateCommandOption.timingUpdates = timingUpdatesOption;
   }
 
   if (shouldUnlockInput) {

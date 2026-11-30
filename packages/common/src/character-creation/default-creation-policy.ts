@@ -11,6 +11,7 @@ import { TwoHandedMeleeWeapon } from "../items/equipment/equipment-types/two-han
 import { CharacterCreationPolicy } from "./character-creation-policy.js";
 import { CombatantWithPets } from "../types.js";
 import { givePlaytestingItems } from "./give-playtesting-items.js";
+import { setPlaytestingCombatantProperties } from "./set-playtesting-combatant-properties.js";
 
 const HP_INJECTOR_COUNT = 2;
 const MP_INJECTOR_COUNT = 0;
@@ -43,8 +44,8 @@ export class DefaultCharacterCreationPolicy extends CharacterCreationPolicy {
     const result = builder.build(this.idGenerator);
 
     // result.combatantProperties.inventory.changeShards(400);
-    // setPlaytestingCombatantProperties(result.combatantProperties);
-    // givePlaytestingItems(result.combatantProperties, this.idGenerator, this.itemBuilder);
+    setPlaytestingCombatantProperties(result.combatantProperties);
+    givePlaytestingItems(result.combatantProperties, this.idGenerator, this.itemBuilder);
 
     const character: CombatantWithPets = { combatant: result, pets: [] };
 

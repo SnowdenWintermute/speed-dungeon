@@ -14,7 +14,7 @@ export class ConditionBattleTimelineEntry extends BattleTimelineEntry<
     return this.taggedActionUserId.conditionId;
   }
 
-  requireActionUser(party: AdventuringParty) {
+  protected requireActionUser(party: AdventuringParty) {
     return party.combatantManager.requireConditionOnCombatant(
       this.taggedActionUserId.combatantId,
       this.taggedActionUserId.conditionId

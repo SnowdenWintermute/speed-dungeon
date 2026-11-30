@@ -13,7 +13,7 @@ export class ActionEntityBattleTimelineEntry extends BattleTimelineEntry<
     return this.taggedActionUserId.actionEntityId;
   }
 
-  requireActionUser(party: AdventuringParty) {
+  protected requireActionUser(party: AdventuringParty) {
     return party.actionEntityManager.requireActionEntityById(
       this.taggedActionUserId.actionEntityId
     );

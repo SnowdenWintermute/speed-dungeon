@@ -15,7 +15,7 @@ export class CombatantBattleTimelineEntry extends BattleTimelineEntry<
     return this.taggedActionUserId.combatantId;
   }
 
-  requireActionUser(party: AdventuringParty) {
+  protected requireActionUser(party: AdventuringParty) {
     return party.combatantManager.requireCombatantById(this.taggedActionUserId.combatantId);
   }
 

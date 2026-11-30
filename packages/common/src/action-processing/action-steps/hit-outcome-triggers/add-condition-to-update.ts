@@ -2,14 +2,12 @@ import { CombatantCondition } from "../../../conditions/index.js";
 import { HitOutcome } from "../../../hit-outcome.js";
 import { EntityId } from "../../../aliases.js";
 import { ActivatedTriggersGameUpdateCommand } from "../../game-update-commands.js";
-import { BattleTimelineRegistration } from "../../../battle/timeline-entries/index.js";
 
 export function addConditionToUpdate(
   condition: CombatantCondition,
   update: ActivatedTriggersGameUpdateCommand,
   targetCombatantId: EntityId,
-  triggeredBy: HitOutcome,
-  timelineRegistration?: BattleTimelineRegistration
+  triggeredBy: HitOutcome
 ) {
   if (!update.appliedConditions) {
     update.appliedConditions = {};
@@ -27,12 +25,6 @@ export function addConditionToUpdate(
     thisCombatantConditions = [];
   }
   thisCombatantConditions.push({ condition: condition.toSerialized() });
-
-  if (timelineRegistration && !update.battleTimelineRegistrations) {
-    update.battleTimelineRegistrations = [timelineRegistration];
-  } else if (timelineRegistration && update.battleTimelineRegistrations) {
-    update.battleTimelineRegistrations.push(timelineRegistration);
-  }
 
   conditionsTriggeredByOutcome[targetCombatantId] = thisCombatantConditions;
 

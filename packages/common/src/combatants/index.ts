@@ -132,13 +132,6 @@ export class Combatant implements IActionUser, Serializable, ReactiveNode {
     return false;
   }
 
-  // @TODO -delete this once new battle timeline implemented
-  getDelayOnTurnEnded(delayMultiplierOption = 1) {
-    const speedTier = this.getSpeedTier();
-    // @TODO - get delay from speed tier
-    return 0;
-  }
-
   handleTurnEnded(): void {
     // REFILL THE QUICK ACTIONS OF THE CURRENT TURN
     // this way, if we want to remove their quick actions they can be at risk

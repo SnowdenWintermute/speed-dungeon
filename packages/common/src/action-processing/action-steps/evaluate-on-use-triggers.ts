@@ -16,10 +16,6 @@ import { COMBAT_ACTIONS } from "../../combat/combat-actions/action-implementatio
 import { getKillAttachedCombatantsActionIntents } from "./hit-outcome-triggers/index.js";
 import { rollIsSuccess } from "../../utility-classes/random-number-generation-policy.js";
 import { DURABILITY_LOSS_CHANCE } from "../../app-consts.js";
-import {
-  BattleTimelineEntryIdentifier,
-  BattleTimelineRegistration,
-} from "../../battle/timeline-entries/index.js";
 
 const stepType = ActionResolutionStepType.EvalOnUseTriggers;
 export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep {
@@ -49,9 +45,6 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
 
     const { petSlotsSummoned, petsUnsummoned, petSlotsReleased } = onUseTriggers;
     const { petManager } = party;
-    const battleOption = party.getBattleOption(game);
-
-    const battleTimelineRegistrations: BattleTimelineRegistration[] = [];
     if (petSlotsSummoned) {
       for (const slot of petSlotsSummoned) {
         const { ownerId, slotIndex } = slot;
@@ -68,20 +61,9 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
           if (startFlyingIntentAndUser !== undefined) {
             this.branchingActions.push(startFlyingIntentAndUser);
           }
-
-          if (battleOption) {
-            const { timeline } = battleOption;
-            const petTimelineRegistrations = timeline.computeRegistrationsForCombatant(
-              petOption,
-              this.context.rngPolicy.initiative
-            );
-            battleTimelineRegistrations.push(...petTimelineRegistrations);
-            timeline.registerMany(petTimelineRegistrations);
-          }
         }
       }
     }
-    gameUpdateCommand.battleTimelineRegistrations = battleTimelineRegistrations;
 
     if (petsUnsummoned) {
       for (const petId of petsUnsummoned) {
@@ -118,13 +100,6 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
       gameUpdateCommand.durabilityChanges = durabilityChanges;
 
       DurabilityChangesByEntityId.ApplyToGame(party, durabilityChanges);
-    }
-
-    if (battleOption) {
-      const { timeline } = battleOption;
-      const staleEntries = timeline.computeStaleEntries();
-      timeline.removeEntries(staleEntries);
-      gameUpdateCommand.removedBattleTimelineEntryIds = staleEntries;
     }
   }
 

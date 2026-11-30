@@ -65,21 +65,6 @@ export class ActionEffectsApplyerCommand {
     // on an entity right before we despawn it
     this.applyDespawnedActionEntities(command.actionEntityIdsDespawned);
     this.applyActionEntitiesHidden(command.actionEntityIdsToHide);
-
-    if (this.battleOption) {
-      const { timeline } = this.battleOption;
-      const { battleTimelineRegistrations, removedBattleTimelineEntryIds } = command;
-      timeline.registerMany(battleTimelineRegistrations || []);
-
-      timeline.removeEntries(removedBattleTimelineEntryIds || []);
-
-      timeline.refreshForecast();
-
-      const fastestTimelineEntry = timeline.requireFastestTimelineEntry();
-      this.clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
-        fastestTimelineEntry
-      );
-    }
   }
 
   private applySupportClassLevelsGained(supportClassLevelsGained?: Record<string, CombatantClass>) {

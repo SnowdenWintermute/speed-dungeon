@@ -43,6 +43,8 @@ import { ClientLadderQueries } from "./client-ladder-queries";
 import { LadderViewStore } from "./ladder-view";
 import { ItemCommands } from "./item-commands";
 import { ItemDragService } from "./item-drag/drag-service";
+import { BattleTimelineChanges } from "@speed-dungeon/common";
+import { BattleTimeline } from "@speed-dungeon/common";
 
 /* composition root for frontend subsystems */
 export class ClientApplication {
@@ -248,6 +250,34 @@ export class ClientApplication {
     if (!currentActorIsPlayerControlled) {
       // it is ai controlled so lock input
       party.inputLock.lockInput();
+    }
+  }
+
+  requireBattleTimeline() {
+    const game = this.gameContext.requireGame();
+    const battle = this.gameContext.requireParty().requireBattle(game);
+    return battle.timeline;
+  }
+
+  applyBattleTimelineChanges(changes: BattleTimelineChanges) {
+    const timeline = this.requireBattleTimeline();
+    timeline.applyChanges(changes);
+    this.handleBattleTimelineChanged(timeline);
+  }
+
+  handleBattleTimelineChanged(timeline: BattleTimeline) {
+    timeline.refreshForecast();
+    this.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
+      timeline.requireFastestTimelineEntry()
+    );
+  }
+
+  refreshBattleTimelineIfInBattle() {
+    const game = this.gameContext.requireGame();
+    const party = this.gameContext.requireParty();
+    const battleOption = party.getBattleOption(game);
+    if (battleOption) {
+      this.handleBattleTimelineChanged(battleOption.timeline);
     }
   }
 }

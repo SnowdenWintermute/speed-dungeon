@@ -30,6 +30,12 @@ export interface BattleTimelineRegistration {
   timings: BattleTimelineEntryTiming[];
 }
 
+export interface BattleTimelineChanges {
+  registrations: BattleTimelineRegistration[];
+  removedEntryIds: BattleTimelineEntryIdentifier[];
+  timingUpdates: BattleTimelineEntryUpdate[];
+}
+
 export abstract class BattleTimelineEntry<
   TaggedId extends TaggedActionUserEntityId,
   ActionUser extends IActionUser,
@@ -60,7 +66,7 @@ export abstract class BattleTimelineEntry<
   }
 
   abstract actionUserId: EntityId;
-  abstract requireActionUser(party: AdventuringParty): ActionUser;
+  protected abstract requireActionUser(party: AdventuringParty): ActionUser;
   abstract isStale(party: AdventuringParty): boolean;
   abstract getNextActionIntentOptionAndUser(
     game: SpeedDungeonGame,

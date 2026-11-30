@@ -40,7 +40,7 @@ import { CharacterControlScheme, GameMode } from "../game-modes/index.js";
 import { SerializedCombatantWithPets } from "../servers/services/user-game-data-persistence/serialized-combatant-with-pets.js";
 import { SavedIronmanRunClientEntry } from "../servers/services/user-game-data-persistence/saved-ironman-runs.js";
 import { EquipmentSlotId } from "../combatants/combatant-equipment/types.js";
-import { BattleTimelineEntryIdentifier } from "../battle/timeline-entries/index.js";
+import { BattleTimelineChanges } from "../battle/timeline-entries/index.js";
 
 export enum GameStateUpdateType {
   GameList,
@@ -83,7 +83,7 @@ export enum GameStateUpdateType {
   CharacterEquippedItemFromGround,
   CharacterMovedEquippedItemToSlot,
   CharacterPickedUpItems,
-  BattleTimelineEntriesRemoved,
+  BattleTimelineChanges,
   // RawActionResults ,
   CharacterSelectedCombatAction,
   CharacterCycledTargets,
@@ -241,7 +241,7 @@ export interface GameStateUpdateMap {
     destinationSlotId: EquipmentSlotId;
   };
   [GameStateUpdateType.CharacterPickedUpItems]: CharacterAndItems;
-  [GameStateUpdateType.BattleTimelineEntriesRemoved]: BattleTimelineEntryIdentifier[];
+  [GameStateUpdateType.BattleTimelineChanges]: BattleTimelineChanges;
   [GameStateUpdateType.CharacterSelectedCombatAction]: {
     characterId: CombatantId;
     actionAndRankOption: SerializedOf<ActionAndRank> | null;
@@ -448,7 +448,7 @@ export const GAME_STATE_UPDATE_TYPE_STRINGS: Record<GameStateUpdateType, string>
   [GameStateUpdateType.CharacterEquippedItemFromGround]: "CharacterEquippedItemFromGround",
   [GameStateUpdateType.CharacterMovedEquippedItemToSlot]: "CharacterMovedEquippedItemToSlot",
   [GameStateUpdateType.CharacterPickedUpItems]: "CharacterPickedUpItems",
-  [GameStateUpdateType.BattleTimelineEntriesRemoved]: "BattleTimelineEntriesRemoved",
+  [GameStateUpdateType.BattleTimelineChanges]: "BattleTimelineChanges",
   // RawActionResults ,
   [GameStateUpdateType.CharacterSelectedCombatAction]: "CharacterSelectedCombatAction",
   [GameStateUpdateType.CharacterCycledTargets]: "CharacterCycledTargets",

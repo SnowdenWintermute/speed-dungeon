@@ -1,4 +1,3 @@
-import { BattleTimelineRegistration } from "../../../battle/timeline-entries/index.js";
 import { COMBAT_ACTIONS } from "../../../combat/combat-actions/action-implementations/index.js";
 import { Combatant } from "../../../combatants/index.js";
 import { CombatantConditionFactory } from "../../../conditions/condition-factory.js";
@@ -16,8 +15,7 @@ export function handleHit(
   const { tracker, actionUserContext } = context;
   const { actionExecutionIntent } = tracker;
   const action = COMBAT_ACTIONS[actionExecutionIntent.actionName];
-  const { game, party, actionUser } = actionUserContext;
-  const battleOption = party.getBattleOption(game);
+  const { actionUser } = actionUserContext;
 
   const branchingActions: ActionIntentAndUser[] = [];
 
@@ -81,21 +79,11 @@ export function handleHit(
       const { conditionManager } = targetCombatant.combatantProperties;
       conditionManager.applyCondition(condition);
 
-      let timelineRegistration: undefined | BattleTimelineRegistration;
-      if (battleOption !== null) {
-        timelineRegistration = battleOption.timeline.computeRegistrationForCondition(
-          condition,
-          context.rngPolicy.initiative
-        );
-        battleOption.timeline.registerOne(timelineRegistration);
-      }
-
       addConditionToUpdate(
         condition,
         gameUpdateCommand,
         targetCombatant.entityProperties.id,
-        HitOutcome.Hit,
-        timelineRegistration
+        HitOutcome.Hit
       );
     }
   }

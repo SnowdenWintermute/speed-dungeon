@@ -6,12 +6,10 @@ import { ReactiveNode, Serializable, SerializedOf } from "../serialization/index
 import { RandomNumberGenerator } from "../utility-classes/randomizers.js";
 import { invariant } from "../utils/index.js";
 import { BattleTimelineForecast, BattleTimelineForecaster } from "./battle-timeline-forecast.js";
-import {
-  BattleTimelineForecastEntry,
-  BattleTimelineTurnOrder,
-} from "./battle-timeline-turn-order.js";
+import { BattleTimelineTurnOrder } from "./battle-timeline-turn-order.js";
 import { AnyBattleTimelineEntry } from "./timeline-entries/any-battle-timeline-entry.js";
 import {
+  BattleTimelineChanges,
   BattleTimelineEntryIdentifier,
   BattleTimelineEntryTiming,
   BattleTimelineEntryUpdate,
@@ -21,10 +19,6 @@ import { BattleTimelineEntryFactory } from "./timeline-entries/timeline-entry-fa
 import { COMBATANT_TURN_DELAY_POLICY } from "./turn-delay-policies/combatant-turn-delay-policy.js";
 import { COMBATANT_CONDITION_TURN_DELAY_POLICY } from "./turn-delay-policies/condition-turn-delay-policy.js";
 import { ITurnDelayPolicy } from "./turn-delay-policies/index.js";
-import { CombatantCondition } from "../conditions/index.js";
-import { Combatant } from "../combatants/index.js";
-import { CombatantTraitType } from "../combatants/combatant-traits/trait-types.js";
-import { ActionEntity } from "../action-entities/index.js";
 import { ACTION_ENTITY_TURN_DELAY_POLICY } from "./turn-delay-policies/action-entity-turn-delay-policy.js";
 import { CombatantId, EntityId } from "../aliases.js";
 import { ERROR_MESSAGES } from "../errors/index.js";
@@ -36,7 +30,7 @@ export class BattleTimeline implements Serializable, ReactiveNode {
   constructor(
     private party: AdventuringParty,
     private entries: AnyBattleTimelineEntry[] = [],
-    private _now: number = 0,
+    private now: number = 0,
     private _entryCurrentlyTakingTurnId?: BattleTimelineEntryIdentifier
   ) {}
 
@@ -48,7 +42,7 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     return {
       entries: this.entries.map((value) => value.toSerialized()),
       _entryCurrentlyTakingTurnId: this._entryCurrentlyTakingTurnId,
-      _now: this._now,
+      now: this.now,
     };
   }
 
@@ -59,13 +53,9 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     return new BattleTimeline(
       party,
       serialized.entries.map((v) => BattleTimelineEntryFactory.fromSerialized(v)),
-      serialized._now,
+      serialized.now,
       serialized._entryCurrentlyTakingTurnId
     );
-  }
-
-  get now() {
-    return this._now;
   }
 
   private sort() {
@@ -85,11 +75,11 @@ export class BattleTimeline implements Serializable, ReactiveNode {
   // called at the start of processCombatAction()
   startTurn() {
     const fastestTimelineEntry = this.requireFastestTimelineEntry();
-    this._now = fastestTimelineEntry.timeOfNextTurn;
+    this.now = fastestTimelineEntry.timeOfNextTurn;
     this._entryCurrentlyTakingTurnId = fastestTimelineEntry.identifier;
   }
 
-  applyUpdates(updates: BattleTimelineEntryUpdate[]) {
+  private applyUpdates(updates: BattleTimelineEntryUpdate[]) {
     for (const update of updates) {
       const entryOption = this.getEntryOption(update.identifier);
       if (entryOption !== undefined) {
@@ -98,6 +88,21 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     }
 
     this.sort();
+  }
+
+  private removeEntries(toRemove: BattleTimelineEntryIdentifier[]) {
+    this.entries = this.entries.filter(
+      (entry) => !toRemove.some((identifier) => entry.isIdentifiedBy(identifier))
+    );
+    this.sort();
+  }
+
+  applyChanges(changes: BattleTimelineChanges) {
+    for (const { taggedActionUserId, timings } of changes.registrations) {
+      this.entries.push(...BattleTimelineEntryFactory.createEntries(taggedActionUserId, timings));
+    }
+    this.removeEntries(changes.removedEntryIds);
+    this.applyUpdates(changes.timingUpdates);
   }
 
   computeStaleEntries() {
@@ -111,13 +116,6 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     return staleEntryIds;
   }
 
-  removeEntries(toRemove: BattleTimelineEntryIdentifier[]) {
-    this.entries = this.entries.filter(
-      (entry) => !toRemove.some((identifier) => entry.isIdentifiedBy(identifier))
-    );
-    this.sort();
-  }
-
   computeTurnEndUpdates(actionName: CombatActionName) {
     invariant(this._entryCurrentlyTakingTurnId !== undefined, "no entry marked as taking turn");
     const updates: BattleTimelineEntryUpdate[] = [];
@@ -127,12 +125,12 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     for (const entry of this.entries) {
       const turnDelayRate = entry.computeCurrentTurnDelayRate(this.party);
       if (entry === currentTurnTakerOption) {
-        const timeOfNextTurn = this._now + entry.computeDelayAddedOnTurnEnd(this.party, actionName);
+        const timeOfNextTurn = this.now + entry.computeDelayAddedOnTurnEnd(this.party, actionName);
         updates.push({ identifier: entry.identifier, timing: { timeOfNextTurn, turnDelayRate } });
       } else {
         updates.push({
           identifier: entry.identifier,
-          timing: entry.computeRescaledTiming(turnDelayRate, this._now),
+          timing: entry.computeRescaledTiming(turnDelayRate, this.now),
         });
       }
     }
@@ -148,18 +146,6 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     return this._entryCurrentlyTakingTurnId !== undefined;
   }
 
-  registerOne(registration: BattleTimelineRegistration) {
-    const { taggedActionUserId, timings } = registration;
-    this.entries.push(...BattleTimelineEntryFactory.createEntries(taggedActionUserId, timings));
-    this.sort();
-  }
-
-  registerMany(registrations: BattleTimelineRegistration[]) {
-    for (const registration of registrations) {
-      this.registerOne(registration);
-    }
-  }
-
   private computeEntryTimingsOnRegistered<ActionUser extends IActionUser>(
     policy: ITurnDelayPolicy<ActionUser>,
     actionUser: ActionUser,
@@ -172,7 +158,7 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     const turnDelayRate = policy.computeBaseTurnDelay(actionUser);
     const timings: BattleTimelineEntryTiming[] = [];
     for (let index = 0; index < entryCount; index += 1) {
-      const timeOfNextTurn = this._now + policy.computeDelayOnRegistered(actionUser, index, rng);
+      const timeOfNextTurn = this.now + policy.computeDelayOnRegistered(actionUser, index, rng);
       timings.push({ timeOfNextTurn, turnDelayRate });
     }
     return timings;
@@ -189,45 +175,66 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     };
   }
 
-  computeRegistrationForCondition(
-    condition: CombatantCondition,
-    initiativeRng: RandomNumberGenerator
-  ) {
-    return this.computeRegistration(
-      COMBATANT_CONDITION_TURN_DELAY_POLICY,
-      condition,
-      initiativeRng
-    );
+  computeReconciliation(initiativeRng: RandomNumberGenerator): BattleTimelineChanges {
+    return {
+      registrations: this.computeMissingRegistrations(initiativeRng),
+      removedEntryIds: this.computeStaleEntries(),
+      timingUpdates: [],
+    };
   }
 
-  computeRegistrationsForActionEntity(
-    actionEntity: ActionEntity,
-    initiativeRng: RandomNumberGenerator
-  ) {
-    const registration = this.computeRegistration(
-      ACTION_ENTITY_TURN_DELAY_POLICY,
-      actionEntity,
-      initiativeRng
-    );
-    return [registration].filter((r) => r.timings.length > 0);
-  }
+  private computeMissingRegistrations(initiativeRng: RandomNumberGenerator) {
+    const registeredIds = new Set(this.entries.map((entry) => entry.actionUserId));
+    const registrations: BattleTimelineRegistration[] = [];
+    for (const combatant of this.party.combatantManager.iterateAllCombatants()) {
+      if (combatant.combatantProperties.isDead()) {
+        continue;
+      }
 
-  computeRegistrationsForCombatant(combatant: Combatant, initiativeRng: RandomNumberGenerator) {
-    const registrations = [
-      this.computeRegistration(COMBATANT_TURN_DELAY_POLICY, combatant, initiativeRng),
-      ...combatant.combatantProperties.conditionManager
-        .getConditions()
-        .map((condition) => this.computeRegistrationForCondition(condition, initiativeRng)),
-    ];
-    return registrations.filter((r) => r.timings.length > 0);
-  }
+      registrations.push(
+        this.computeMissingRegistration(
+          COMBATANT_TURN_DELAY_POLICY,
+          combatant,
+          registeredIds,
+          initiativeRng
+        )
+      );
 
-  registerAllCombatantsOnBattleStart(initiativeRng: RandomNumberGenerator) {
-    const combatants = this.party.combatantManager.iterateAllCombatants();
-    for (const combatant of combatants) {
-      const registrations = this.computeRegistrationsForCombatant(combatant, initiativeRng);
-      this.registerMany(registrations);
+      for (const condition of combatant.combatantProperties.conditionManager.getConditions()) {
+        registrations.push(
+          this.computeMissingRegistration(
+            COMBATANT_CONDITION_TURN_DELAY_POLICY,
+            condition,
+            registeredIds,
+            initiativeRng
+          )
+        );
+      }
     }
+
+    for (const [_, actionEntity] of this.party.actionEntityManager.getActionEntities()) {
+      registrations.push(
+        this.computeMissingRegistration(
+          ACTION_ENTITY_TURN_DELAY_POLICY,
+          actionEntity,
+          registeredIds,
+          initiativeRng
+        )
+      );
+    }
+    return registrations.filter((registration) => registration.timings.length > 0);
+  }
+
+  private computeMissingRegistration<ActionUser extends IActionUser>(
+    policy: ITurnDelayPolicy<ActionUser>,
+    actionUser: ActionUser,
+    registeredIds: Set<EntityId>,
+    rng: RandomNumberGenerator
+  ): BattleTimelineRegistration {
+    if (registeredIds.has(actionUser.getEntityId())) {
+      return { taggedActionUserId: actionUser.getTaggedId(), timings: [] };
+    }
+    return this.computeRegistration(policy, actionUser, rng);
   }
 
   refreshForecast() {
@@ -243,6 +250,11 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     if (fastest.actionUserId !== entityId) {
       throw new Error(ERROR_MESSAGES.COMBATANT.NOT_ACTIVE);
     }
+  }
+
+  requireEntryCurrentlyTakingTurnId() {
+    invariant(this._entryCurrentlyTakingTurnId !== undefined);
+    return this._entryCurrentlyTakingTurnId;
   }
 
   fastestActionUserIsPlayerControlled() {

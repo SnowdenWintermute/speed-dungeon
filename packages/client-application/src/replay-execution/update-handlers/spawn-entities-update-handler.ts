@@ -54,15 +54,6 @@ export async function spawnEntitiesGameUpdateHandler(
   } catch (error) {
     console.info("some error with spawn entities:", error);
   }
-
-  const { battleTimelineRegistrations } = command;
-
-  const battleOption = party.getBattleOption(game);
-  if (battleOption && battleTimelineRegistrations) {
-    const { timeline } = battleOption;
-    timeline.registerMany(battleTimelineRegistrations);
-    timeline.refreshForecast();
-  }
 }
 
 async function handleNewSpawnableCombatant(

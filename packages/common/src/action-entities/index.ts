@@ -169,11 +169,6 @@ export class ActionEntity implements IActionUser, Serializable, ReactiveNode {
   }
   handleTurnEnded(): void {}
 
-  getDelayOnTurnEnded(delayMultiplierOption: number = 1) {
-    // @TODO - calculate based on action entity turns between ticks and average speed tier's delay
-    return 0;
-  }
-
   getEntityId(): EntityId {
     return this.entityProperties.id;
   }

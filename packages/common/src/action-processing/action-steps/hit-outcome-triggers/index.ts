@@ -48,8 +48,7 @@ export class EvalOnHitOutcomeTriggersActionResolutionStep extends ActionResoluti
     const { tracker, actionUserContext } = this.context;
     const { actionExecutionIntent } = tracker;
     const action = COMBAT_ACTIONS[actionExecutionIntent.actionName];
-    const { game, party } = actionUserContext;
-    const battleOption = party.getBattleOption(game);
+    const { party } = actionUserContext;
     const { outcomeFlags } = tracker.hitOutcomes;
 
     const customTriggers = action.hitOutcomeProperties.getHitOutcomeTriggers(context);
@@ -225,13 +224,6 @@ export class EvalOnHitOutcomeTriggersActionResolutionStep extends ActionResoluti
 
         party.petManager.handlePetTamed(petId, tamerId);
       }
-    }
-
-    if (battleOption) {
-      const { timeline } = battleOption;
-      const staleEntries = timeline.computeStaleEntries();
-      timeline.removeEntries(staleEntries);
-      gameUpdateCommand.removedBattleTimelineEntryIds = staleEntries;
     }
   }
 

@@ -7,7 +7,6 @@ import {
 import { GameUpdateCommandType, SpawnEntitiesGameUpdateCommand } from "../game-update-commands.js";
 import { SerializedSpawnableEntity, SpawnableEntityType } from "../../spawnables/index.js";
 import { COMBAT_ACTIONS } from "../../combat/combat-actions/action-implementations/index.js";
-import { BattleTimelineRegistration } from "../../battle/timeline-entries/index.js";
 
 export class SpawnEntitiesActionResolutionStep extends ActionResolutionStep {
   constructor(context: ActionResolutionStepContext, stepType: ActionResolutionStepType) {
@@ -30,22 +29,11 @@ export class SpawnEntitiesActionResolutionStep extends ActionResolutionStep {
       const taggedSpawnableEntities = taggedSpawnableEntitiesOption;
 
       const { game, party } = context.actionUserContext;
-      const battleOption = party.getBattleOption(game);
-      const timelineRegistrationsForClient: BattleTimelineRegistration[] = [];
 
       for (const spawnableEntity of taggedSpawnableEntities) {
         switch (spawnableEntity.type) {
           case SpawnableEntityType.Combatant: {
             party.combatantManager.addCombatant(spawnableEntity.combatant, game);
-            if (battleOption) {
-              const { timeline } = battleOption;
-              const timelineRegistrations = timeline.computeRegistrationsForCombatant(
-                spawnableEntity.combatant,
-                context.rngPolicy.initiative
-              );
-              timeline.registerMany(timelineRegistrations);
-              timelineRegistrationsForClient.push(...timelineRegistrations);
-            }
             serializedSpawnedEntities.push({
               ...spawnableEntity,
               combatant: spawnableEntity.combatant.toSerialized(),
@@ -57,15 +45,6 @@ export class SpawnEntitiesActionResolutionStep extends ActionResolutionStep {
             const { actionEntityManager } = party;
             const { actionEntity } = spawnableEntity;
             actionEntityManager.registerActionEntity(actionEntity);
-            if (battleOption) {
-              const { timeline } = battleOption;
-              const timelineRegistrations = timeline.computeRegistrationsForActionEntity(
-                actionEntity,
-                context.rngPolicy.initiative
-              );
-              timeline.registerMany(timelineRegistrations);
-              timelineRegistrationsForClient.push(...timelineRegistrations);
-            }
 
             serializedSpawnedEntities.push({
               ...spawnableEntity,
@@ -84,7 +63,6 @@ export class SpawnEntitiesActionResolutionStep extends ActionResolutionStep {
         actionName: context.tracker.actionExecutionIntent.actionName,
         completionOrderId: null,
         entities: serializedSpawnedEntities,
-        battleTimelineRegistrations: timelineRegistrationsForClient,
       };
     }
 
