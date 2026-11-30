@@ -8,6 +8,7 @@ import {
 } from "./battle-timeline-turn-order.js";
 import { AnyBattleTimelineEntry } from "./timeline-entries/any-battle-timeline-entry.js";
 import { BattleTimelineEntryIdentifier } from "./timeline-entries/index.js";
+import { invariant } from "../utils/index.js";
 
 class SimulatedTimelineEntry implements ITurnOrderSortable {
   timeOfNextTurn: number;
@@ -45,9 +46,7 @@ class SimulatedTimelineEntry implements ITurnOrderSortable {
   }
 }
 
-export type BattleTimelineForecast = (
-  BattleTimelineForecastEntry | BattleTimelineForecastEntry[]
-)[];
+export type BattleTimelineForecast = BattleTimelineForecastEntry[];
 
 export class BattleTimelineForecaster {
   static forecast(
@@ -83,31 +82,33 @@ export class BattleTimelineForecaster {
         next.turnsRemainingOption -= 1;
       }
     }
-    return this.groupEntries(result);
+
+    return result;
   }
 
-  private static groupEntries(entries: BattleTimelineForecastEntry[]) {
+  static groupEntries(entries: BattleTimelineForecastEntry[]) {
     const groupedEntries: (BattleTimelineForecastEntry | BattleTimelineForecastEntry[])[] = [];
 
-    entries.forEach((entry, i) => {
-      const actionUserType = entry.taggedActionUserId.type;
-      const shouldNotGroup =
-        actionUserType === ActionUserType.Combatant ||
-        actionUserType === ActionUserType.ActionEntity;
-      if (shouldNotGroup) {
+    let i = 0;
+    while (i < entries.length) {
+      const entry = entries[i];
+      invariant(entry !== undefined, "forecast entry index out of range");
+
+      if (entry.taggedActionUserId.type !== ActionUserType.Condition) {
         groupedEntries.push(entry);
-      } else {
-        const groupedConditionEntries = [entry];
-        let lookAheadIndex = i + 1;
-        let lookAheadEntry = entries[lookAheadIndex];
-        while (lookAheadEntry?.taggedActionUserId.type === ActionUserType.Condition) {
-          groupedConditionEntries.push(lookAheadEntry);
-          lookAheadIndex += 1;
-          lookAheadEntry = entries[lookAheadIndex];
-        }
-        groupedEntries.push(groupedConditionEntries);
+        i += 1;
+        continue;
       }
-    });
+
+      const conditionRun: BattleTimelineForecastEntry[] = [];
+      let runEntry = entries[i];
+      while (runEntry?.taggedActionUserId.type === ActionUserType.Condition) {
+        conditionRun.push(runEntry);
+        i += 1;
+        runEntry = entries[i];
+      }
+      groupedEntries.push(conditionRun);
+    }
 
     return groupedEntries;
   }

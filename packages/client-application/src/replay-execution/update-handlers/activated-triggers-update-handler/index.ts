@@ -67,10 +67,18 @@ export class ActionEffectsApplyerCommand {
     this.applyActionEntitiesHidden(command.actionEntityIdsToHide);
 
     if (this.battleOption) {
-      this.battleOption.timeline.removeEntries(
-        this.update.command.removedBattleTimelineEntryIds || []
+      const { timeline } = this.battleOption;
+      const { battleTimelineRegistrations, removedBattleTimelineEntryIds } = command;
+      timeline.registerMany(battleTimelineRegistrations || []);
+
+      timeline.removeEntries(removedBattleTimelineEntryIds || []);
+
+      timeline.refreshForecast();
+
+      const fastestTimelineEntry = timeline.requireFastestTimelineEntry();
+      this.clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
+        fastestTimelineEntry
       );
-      this.battleOption.timeline.refreshForecast();
     }
   }
 
@@ -215,19 +223,15 @@ export class ActionEffectsApplyerCommand {
     }
   }
 
-  private applyPetSlotsSummoned(petSlotsSummoned?: { slot: PetSlot; withDelay?: number }[]) {
+  private applyPetSlotsSummoned(petSlotsSummoned?: PetSlot[]) {
     if (!petSlotsSummoned) return;
 
-    for (const {
-      slot: { ownerId, slotIndex },
-      withDelay,
-    } of petSlotsSummoned) {
+    for (const { ownerId, slotIndex } of petSlotsSummoned) {
       const pet = this.party.petManager.summonPetFromSlot(
         this.game,
         this.party,
         ownerId,
-        slotIndex,
-        withDelay
+        slotIndex
       );
 
       if (pet === undefined) {

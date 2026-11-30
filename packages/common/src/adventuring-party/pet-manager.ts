@@ -139,8 +139,7 @@ export class PetManager extends AdventuringPartySubsystem implements Serializabl
     game: SpeedDungeonGame,
     party: AdventuringParty,
     ownerId: EntityId,
-    slotIndex: number,
-    withDelay?: number
+    slotIndex: number
   ) {
     const owner = party.combatantManager.requireCombatantById(ownerId);
 

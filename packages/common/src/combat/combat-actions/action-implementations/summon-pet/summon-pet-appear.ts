@@ -43,7 +43,7 @@ const hitOutcomeProperties = createHitOutcomeProperties(
       const { actionUser } = actionUserContext;
 
       const toReturn: Partial<ActivatedTriggersGameUpdateCommand> = {
-        petSlotsSummoned: [{ slot: { ownerId: actionUser.getEntityId(), slotIndex: petSlot } }],
+        petSlotsSummoned: [{ ownerId: actionUser.getEntityId(), slotIndex: petSlot }],
       };
 
       return toReturn;

@@ -63,7 +63,7 @@ export class BattleProcessor {
       if (party.battleId === null) {
         break;
       }
-      if (battle.timeline.fastestActionUserIsPlayerControlled(party)) {
+      if (battle.timeline.fastestActionUserIsPlayerControlled()) {
         break;
       }
 

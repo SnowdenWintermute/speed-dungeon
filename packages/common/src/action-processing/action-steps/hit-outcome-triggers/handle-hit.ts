@@ -27,7 +27,10 @@ export function handleHit(
     const conditionHasNoHitTrigger = !condition.triggeredWhenHitBy?.includes(
       actionExecutionIntent.actionName
     );
-    if (conditionHasNoHitTrigger) continue;
+
+    if (conditionHasNoHitTrigger) {
+      continue;
+    }
 
     const { numStacksRemoved, triggeredActions } = condition.onTriggered(
       actionUserContext,
@@ -80,7 +83,7 @@ export function handleHit(
 
       let timelineRegistration: undefined | BattleTimelineRegistration;
       if (battleOption !== null) {
-        const timelineRegistration = battleOption.timeline.computeRegistrationForCondition(
+        timelineRegistration = battleOption.timeline.computeRegistrationForCondition(
           condition,
           context.rngPolicy.initiative
         );

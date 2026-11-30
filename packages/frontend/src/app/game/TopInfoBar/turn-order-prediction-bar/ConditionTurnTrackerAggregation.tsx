@@ -24,7 +24,7 @@ export const ConditionTurnTrackerAggregation = observer(
               taggedActionUserId.conditionId
             );
 
-            const reactRenderKey = taggedActionUserId.conditionId + entry.identifier.index;
+            const reactRenderKey = taggedActionUserId.conditionId + entry.identifier.index + i;
 
             return (
               <button className="" key={reactRenderKey}>

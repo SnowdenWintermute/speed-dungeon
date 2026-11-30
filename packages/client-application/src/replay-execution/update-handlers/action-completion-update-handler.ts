@@ -14,16 +14,15 @@ export async function actionCompletionGameUpdateHandler(
 
   if (battleOption) {
     const { timeline } = battleOption;
+    if (command.removedBattleTimelineEntryIds) {
+      timeline.removeEntries(command.removedBattleTimelineEntryIds);
+    }
     if (command.timingUpdates) {
       timeline.applyUpdates(command.timingUpdates);
-      // @TODO - this comment uses terms from the old "turn scheduler" before the new "battle timeline"
-      // a turn ended, so the tracker list must be rebuilt even when handleTurnEnded could not
-      // resolve a scheduler to apply the delta to (e.g. a removed condition, or an effect-less
-      // PayActionPoint from a weapon swap that emits no hit/resource updates to re-sort elsewhere)
-      battleOption.timeline.refreshForecast();
-      const newlyActiveEntry = battleOption.timeline.requireFastestTimelineEntry();
-      combatantFocus.updateFocusedCharacterOnNewTurnOrder(newlyActiveEntry);
     }
+    timeline.refreshForecast();
+    const newlyActiveEntry = timeline.requireFastestTimelineEntry();
+    combatantFocus.updateFocusedCharacterOnNewTurnOrder(newlyActiveEntry);
 
     const { threatChanges } = command;
     const deserializedThreatChangesOption = threatChanges

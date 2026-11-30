@@ -188,7 +188,9 @@ export class ClientApplication {
     const { game, party } = this.combatantFocus.requireFocusedCharacterContext();
     const battleOption = game.battles.get(party.battleId || "");
     if (battleOption) {
-      const fastestEntry = battleOption.timeline.requireFastestTimelineEntry();
+      const { timeline } = battleOption;
+      const fastestEntry = timeline.requireFastestTimelineEntry();
+      timeline.refreshForecast();
       this.combatantFocus.handleBattleStart(fastestEntry);
     }
 
@@ -236,8 +238,9 @@ export class ClientApplication {
         .resources.setActionPoints(actionPoints);
     }
 
-    const currentActorIsPlayerControlled =
-      deserializedBattle.timeline.fastestActionUserIsPlayerControlled(party);
+    const { timeline } = deserializedBattle;
+    const currentActorIsPlayerControlled = timeline.fastestActionUserIsPlayerControlled();
+    timeline.refreshForecast();
 
     const turnTracker = deserializedBattle.timeline.requireFastestTimelineEntry();
     this.combatantFocus.handleBattleStart(turnTracker);

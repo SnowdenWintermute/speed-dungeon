@@ -142,7 +142,6 @@ export class BattleTimeline implements Serializable, ReactiveNode {
   endCurrentTurn(updates: BattleTimelineEntryUpdate[]) {
     this.applyUpdates(updates);
     this._entryCurrentlyTakingTurnId = undefined;
-    this.sort();
   }
 
   get turnInProgress() {
@@ -166,99 +165,61 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     actionUser: ActionUser,
     rng: RandomNumberGenerator
   ): BattleTimelineEntryTiming[] {
+    const entryCount = policy.computeBattleTimelineEntryCount(actionUser);
+    if (entryCount === 0) {
+      return [];
+    }
     const turnDelayRate = policy.computeBaseTurnDelay(actionUser);
     const timings: BattleTimelineEntryTiming[] = [];
-    for (let index = 0; index < policy.computeBattleTimelineEntryCount(actionUser); index += 1) {
+    for (let index = 0; index < entryCount; index += 1) {
       const timeOfNextTurn = this._now + policy.computeDelayOnRegistered(actionUser, index, rng);
       timings.push({ timeOfNextTurn, turnDelayRate });
     }
     return timings;
   }
 
-  private computeCombatantTimingOnRegistered(
-    combatant: Combatant,
-    initiativeRng: RandomNumberGenerator
-  ) {
-    return this.computeEntryTimingsOnRegistered(
-      COMBATANT_TURN_DELAY_POLICY,
-      combatant,
-      initiativeRng
-    );
-  }
-
-  private computeConditionTimingsOnRegistered(
-    condition: CombatantCondition,
-    initiativeRng: RandomNumberGenerator
-  ) {
-    return this.computeEntryTimingsOnRegistered(
-      COMBATANT_CONDITION_TURN_DELAY_POLICY,
-      condition,
-      initiativeRng
-    );
-  }
-
-  private computeActionEntytTimingsOnRegistered(
-    actionEntity: ActionEntity,
-    initiativeRng: RandomNumberGenerator
-  ) {
-    return this.computeEntryTimingsOnRegistered(
-      ACTION_ENTITY_TURN_DELAY_POLICY,
-      actionEntity,
-      initiativeRng
-    );
+  private computeRegistration<ActionUser extends IActionUser>(
+    policy: ITurnDelayPolicy<ActionUser>,
+    actionUser: ActionUser,
+    rng: RandomNumberGenerator
+  ): BattleTimelineRegistration {
+    return {
+      taggedActionUserId: actionUser.getTaggedId(),
+      timings: this.computeEntryTimingsOnRegistered(policy, actionUser, rng),
+    };
   }
 
   computeRegistrationForCondition(
     condition: CombatantCondition,
     initiativeRng: RandomNumberGenerator
   ) {
-    return {
-      taggedActionUserId: condition.getTaggedId(),
-      timings: this.computeConditionTimingsOnRegistered(condition, initiativeRng),
-    };
+    return this.computeRegistration(
+      COMBATANT_CONDITION_TURN_DELAY_POLICY,
+      condition,
+      initiativeRng
+    );
   }
 
   computeRegistrationsForActionEntity(
     actionEntity: ActionEntity,
     initiativeRng: RandomNumberGenerator
   ) {
-    const averageTurnsBetweenTicks =
-      actionEntity.actionEntityProperties.actionOriginData?.averageTurnsBetweenTicks;
-    if (averageTurnsBetweenTicks === undefined) {
-      return [];
-    }
-
-    return [
-      {
-        taggedActionUserId: actionEntity.getTaggedId(),
-        timings: this.computeActionEntytTimingsOnRegistered(actionEntity, initiativeRng),
-      },
-    ];
+    const registration = this.computeRegistration(
+      ACTION_ENTITY_TURN_DELAY_POLICY,
+      actionEntity,
+      initiativeRng
+    );
+    return [registration].filter((r) => r.timings.length > 0);
   }
 
   computeRegistrationsForCombatant(combatant: Combatant, initiativeRng: RandomNumberGenerator) {
-    const isPassive = combatant
-      .getCombatantProperties()
-      .abilityProperties.getTraitProperties()
-      .hasTraitType(CombatantTraitType.Passive);
-
-    const registrations: BattleTimelineRegistration[] = [];
-
-    if (!isPassive) {
-      registrations.push({
-        taggedActionUserId: combatant.getTaggedId(),
-        timings: this.computeCombatantTimingOnRegistered(combatant, initiativeRng),
-      });
-    }
-
-    combatant.combatantProperties.conditionManager.getConditions().forEach((condition) => {
-      registrations.push({
-        taggedActionUserId: condition.getTaggedId(),
-        timings: this.computeConditionTimingsOnRegistered(condition, initiativeRng),
-      });
-    });
-
-    return registrations;
+    const registrations = [
+      this.computeRegistration(COMBATANT_TURN_DELAY_POLICY, combatant, initiativeRng),
+      ...combatant.combatantProperties.conditionManager
+        .getConditions()
+        .map((condition) => this.computeRegistrationForCondition(condition, initiativeRng)),
+    ];
+    return registrations.filter((r) => r.timings.length > 0);
   }
 
   registerAllCombatantsOnBattleStart(initiativeRng: RandomNumberGenerator) {
@@ -284,11 +245,11 @@ export class BattleTimeline implements Serializable, ReactiveNode {
     }
   }
 
-  fastestActionUserIsPlayerControlled(party: AdventuringParty) {
+  fastestActionUserIsPlayerControlled() {
     const fastest = this.requireFastestTimelineEntry();
     if (
       fastest.taggedActionUserId.type === ActionUserType.Combatant &&
-      party.combatantManager
+      this.party.combatantManager
         .getCombatantOption(fastest.taggedActionUserId.combatantId)
         ?.combatantProperties.controlledBy.isPlayerControlled()
     ) {

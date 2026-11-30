@@ -241,6 +241,7 @@ export class GameServerGameLifecycleController implements GameLifecycleControlle
     const battleOption = party.getBattleOption(game);
     if (battleOption) {
       const staleTimelineEntries = battleOption.timeline.computeStaleEntries();
+      battleOption.timeline.removeEntries(staleTimelineEntries);
       outbox.pushToChannel(getPartyChannelName(game.name, party.name), {
         type: GameStateUpdateType.BattleTimelineEntriesRemoved,
         data: staleTimelineEntries,

@@ -40,10 +40,11 @@ export class ActionEntityBattleTimelineEntry extends BattleTimelineEntry<
     const actionIntentGetterOption =
       ACTION_ENTITY_ACTION_INTENT_GETTERS[actionEntityResult.actionEntityProperties.name];
 
-    if (actionIntentGetterOption === undefined)
+    if (actionIntentGetterOption === undefined) {
       throw new Error(
         "expected an action entity with a turn tracker to have an actionIntentGetterOption"
       );
+    }
 
     const actionExecutionIntent = actionIntentGetterOption();
 

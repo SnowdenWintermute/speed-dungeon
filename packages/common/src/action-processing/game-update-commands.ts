@@ -204,7 +204,7 @@ export interface ActivatedTriggersGameUpdateCommand extends IGameUpdateCommand {
   actionEntityIdsDespawned?: { id: EntityId; cleanupMode: CleanupMode }[];
   actionEntityIdsToHide?: EntityId[];
   actionEntityChanges?: Record<EntityId, Partial<ActionEntityActionOriginData>>;
-  petSlotsSummoned?: { slot: PetSlot; withDelay?: number }[];
+  petSlotsSummoned?: PetSlot[];
   petSlotsReleased?: PetSlot[];
   petsUnsummoned?: CombatantId[];
   petsTamed?: { petId: CombatantId; tamerId: CombatantId }[];
@@ -216,12 +216,12 @@ export interface HitOutcomesGameUpdateCommand extends IGameUpdateCommand {
   actionUserId: string;
   outcomes: CombatActionHitOutcomes;
   threatChanges?: SerializedOf<ThreatChanges>;
-  removedBattleTimelineEntryIds?: BattleTimelineEntryIdentifier[];
 }
 
 export interface ActionCompletionUpdateCommand extends IGameUpdateCommand {
   type: GameUpdateCommandType.ActionCompletion;
   unlockInput?: boolean;
+  removedBattleTimelineEntryIds?: BattleTimelineEntryIdentifier[];
   timingUpdates?: BattleTimelineEntryUpdate[];
   threatChanges?: SerializedOf<ThreatChanges>;
 }

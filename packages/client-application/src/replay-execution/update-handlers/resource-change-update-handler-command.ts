@@ -48,23 +48,6 @@ export class CombatantResourceChangeUpdateHandlerCommand {
         this.resourceChange.isCrit
       );
     }
-
-    const battleOption = this.clientApplication.gameContext
-      .requireParty()
-      .getBattleOption(this.clientApplication.gameContext.requireGame());
-    if (battleOption) {
-      battleOption.timeline.removeEntries(
-        this.gameUpdateCommand.removedBattleTimelineEntryIds || []
-      );
-      battleOption.timeline.refreshForecast();
-
-      const newlyActiveTracker = battleOption.timeline.requireFastestTimelineEntry();
-      if (newlyActiveTracker !== undefined) {
-        this.clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(
-          newlyActiveTracker
-        );
-      }
-    }
   }
 
   private updateResources() {
@@ -105,30 +88,8 @@ export class CombatantResourceChangeUpdateHandlerCommand {
   }
 
   private handleDeath() {
-    const { game, party } = this.clientApplication.gameContext.requireCombatantContext(
-      this.targetId
-    );
-    const battleOption = party.getBattleOption(game);
-
-    if (this.combatantDiedOnOwnTurn()) {
-      battleOption?.timeline.refreshForecast();
-    }
-
     this.postDeathMessage();
     this.targetSceneEntity?.handleDeath();
-  }
-
-  private combatantDiedOnOwnTurn() {
-    const { game, party } = this.clientApplication.gameContext.requireCombatantContext(
-      this.targetId
-    );
-
-    const battleOption = party.getBattleOption(game);
-    if (battleOption === null) {
-      return false;
-    } else {
-      return battleOption.timeline.combatantIsFirstInTurnOrder(this.targetId);
-    }
   }
 
   private postDeathMessage() {

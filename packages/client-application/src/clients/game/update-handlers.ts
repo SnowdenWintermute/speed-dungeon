@@ -50,14 +50,12 @@ export function createGameUpdateHandlers(
   const {
     targetIndicatorStore,
     gameContext,
-    combatantFocus,
     actionMenu,
     eventLogStore,
     eventLogMessageService,
     sequentialEventProcessor,
     alertsService,
     detailableEntityFocus,
-    gameClientRef,
   } = clientApplication;
 
   return {
@@ -249,6 +247,17 @@ export function createGameUpdateHandlers(
       const { party, combatant } = gameContext.requireCombatantContext(characterId);
 
       combatant.combatantProperties.inventory.dropItem(party, itemId);
+    },
+    [GameStateUpdateType.BattleTimelineEntriesRemoved]: (data) => {
+      const game = gameContext.requireGame();
+      const party = gameContext.requireParty();
+      const battle = party.requireBattle(game);
+      const { timeline } = battle;
+      timeline.removeEntries(data);
+      timeline.refreshForecast();
+
+      const fastestTimelineEntry = timeline.requireFastestTimelineEntry();
+      clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(fastestTimelineEntry);
     },
     [GameStateUpdateType.CharacterDroppedEquippedItem]: (data) => {
       const { characterId, slotId } = data;

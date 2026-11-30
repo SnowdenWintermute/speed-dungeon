@@ -20,7 +20,7 @@ const stepType = ActionResolutionStepType.RemoveTickedConditionStacks;
 export class RemoveTickedConditionStacksActionResolutionStep extends ActionResolutionStep {
   constructor(context: ActionResolutionStepContext) {
     const { actionUserContext } = context;
-    const { party, actionUser } = actionUserContext;
+    const { game, party, actionUser } = actionUserContext;
 
     const gameUpdateCommand: ActivatedTriggersGameUpdateCommand = {
       type: GameUpdateCommandType.ActivatedTriggers,
@@ -58,6 +58,14 @@ export class RemoveTickedConditionStacksActionResolutionStep extends ActionResol
         gameUpdateCommand,
         hostEntity.entityProperties.id as CombatantId
       );
+    }
+
+    const battleOption = party.getBattleOption(game);
+    if (battleOption) {
+      const { timeline } = battleOption;
+      const staleEntries = timeline.computeStaleEntries();
+      timeline.removeEntries(staleEntries);
+      gameUpdateCommand.removedBattleTimelineEntryIds = staleEntries;
     }
   }
 

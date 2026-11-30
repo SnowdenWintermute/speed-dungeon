@@ -23,6 +23,15 @@ export function gameFullUpdateHandler(
     }
   } else {
     clientApplication.gameContext.setGame(deserializedGame);
+
+    const battleOption =
+      clientApplication.gameContext.partyOption?.getBattleOption(deserializedGame);
+    if (battleOption) {
+      const { timeline } = battleOption;
+      timeline.refreshForecast();
+      const fastestTimelineEntry = timeline.requireFastestTimelineEntry();
+      clientApplication.combatantFocus.updateFocusedCharacterOnNewTurnOrder(fastestTimelineEntry);
+    }
   }
 
   clientApplication.sequentialEventProcessor.scheduleEvent({

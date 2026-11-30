@@ -16,7 +16,10 @@ import { COMBAT_ACTIONS } from "../../combat/combat-actions/action-implementatio
 import { getKillAttachedCombatantsActionIntents } from "./hit-outcome-triggers/index.js";
 import { rollIsSuccess } from "../../utility-classes/random-number-generation-policy.js";
 import { DURABILITY_LOSS_CHANCE } from "../../app-consts.js";
-import { BattleTimelineEntryIdentifier } from "../../battle/timeline-entries/index.js";
+import {
+  BattleTimelineEntryIdentifier,
+  BattleTimelineRegistration,
+} from "../../battle/timeline-entries/index.js";
 
 const stepType = ActionResolutionStepType.EvalOnUseTriggers;
 export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep {
@@ -48,10 +51,11 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
     const { petManager } = party;
     const battleOption = party.getBattleOption(game);
 
+    const battleTimelineRegistrations: BattleTimelineRegistration[] = [];
     if (petSlotsSummoned) {
-      for (const { slot, withDelay } of petSlotsSummoned) {
+      for (const slot of petSlotsSummoned) {
         const { ownerId, slotIndex } = slot;
-        const petOption = petManager.summonPetFromSlot(game, party, ownerId, slotIndex, withDelay);
+        const petOption = petManager.summonPetFromSlot(game, party, ownerId, slotIndex);
         if (petOption) {
           this.context.tracker.spawnedEntities.push({
             type: SpawnableEntityType.Combatant,
@@ -64,11 +68,20 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
           if (startFlyingIntentAndUser !== undefined) {
             this.branchingActions.push(startFlyingIntentAndUser);
           }
+
+          if (battleOption) {
+            const { timeline } = battleOption;
+            const petTimelineRegistrations = timeline.computeRegistrationsForCombatant(
+              petOption,
+              this.context.rngPolicy.initiative
+            );
+            battleTimelineRegistrations.push(...petTimelineRegistrations);
+            timeline.registerMany(petTimelineRegistrations);
+          }
         }
       }
     }
-
-    const removedBattleTimelineEntryIds: BattleTimelineEntryIdentifier[] = [];
+    gameUpdateCommand.battleTimelineRegistrations = battleTimelineRegistrations;
 
     if (petsUnsummoned) {
       for (const petId of petsUnsummoned) {
@@ -78,8 +91,6 @@ export class EvalOnUseTriggersActionResolutionStep extends ActionResolutionStep 
         this.branchingActions.push(...branchingActions);
       }
     }
-
-    gameUpdateCommand.removedBattleTimelineEntryIds = removedBattleTimelineEntryIds;
 
     if (petSlotsReleased) {
       for (const { ownerId, slotIndex } of petSlotsReleased) {

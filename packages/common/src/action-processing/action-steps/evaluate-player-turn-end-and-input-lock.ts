@@ -9,7 +9,10 @@ import {
   ActionResolutionStepContext,
   ActionResolutionStepType,
 } from "./index.js";
-import { BattleTimelineEntryUpdate } from "../../battle/timeline-entries/index.js";
+import {
+  BattleTimelineEntryIdentifier,
+  BattleTimelineEntryUpdate,
+} from "../../battle/timeline-entries/index.js";
 
 const stepType = ActionResolutionStepType.EvaluatePlayerEndTurnAndInputLock;
 export class EvaluatePlayerEndTurnAndInputLockActionResolutionStep extends ActionResolutionStep {
@@ -43,6 +46,13 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
 
   // FOR SERVER
   sequentialActionManagerRegistry.decrementInputLockReferenceCount();
+
+  const removedBattleTimelineEntryIds: BattleTimelineEntryIdentifier[] = [];
+  if (battleOption) {
+    const { timeline } = battleOption;
+    removedBattleTimelineEntryIds.push(...timeline.computeStaleEntries());
+    timeline.removeEntries(removedBattleTimelineEntryIds);
+  }
 
   // only decay threat for combatant turns ending
   // not for conditions or action entities
@@ -94,7 +104,7 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
     }
   } else if (noBlockingActionsRemain) {
     const newlyUpdatedCurrentTurnIsPlayerControlled =
-      battleOption.timeline.fastestActionUserIsPlayerControlled(party);
+      battleOption.timeline.fastestActionUserIsPlayerControlled();
 
     if (newlyUpdatedCurrentTurnIsPlayerControlled) {
       shouldUnlockInput = true;
@@ -111,6 +121,7 @@ export function evaluatePlayerEndTurnAndInputLock(context: ActionResolutionStepC
     actionName: context.tracker.actionExecutionIntent.actionName,
     step: stepType,
     completionOrderId: null,
+    removedBattleTimelineEntryIds,
   };
 
   if (!threatChanges.isEmpty()) {
