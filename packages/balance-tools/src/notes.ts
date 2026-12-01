@@ -1,89 +1,105 @@
-// purpose
-// "[numbers] don’t exist in a vacuum, but only in comparison with other numbers" - Game Balance 2022 Ian Scheiber and Brenda Romero
+// PURPOSE
+// "[numbers] don’t exist in a vacuum, but only in comparison with other numbers"
+// - Game Balance 2022 Ian Scheiber and Brenda Romero
+//
 // - develop an automated pipeline to allow for quickly balancing
 // any value or relationship between values in the game
 //
-// example situations
+// example situation
 // - we find that equipment upgrades don't feel impactful for players
 //   so we might increase the value range of affix rolls on magical
 //   equipment. Now the total attributes a character can have has increased
 //   and all monster's attributes must rebalance to account for that.
-// - We find that allocating to agility (therefore speed) contributes far
-//   more damage-per-turn than allocating equivalent points to strength/dex/spirit.
-//   We need to tune either the agility:speed ratio, or change how speed effects
-//   turn count.
 //
 //
 // Auto Balancing Pipeline - order of derivation
 // BASELINE/FLAVOR
-// - declare set of weapons with arbitrary damage ranges and no requirements
-//   - declare drop rates by encounter
 // - make attributes with arbitrary effects on attack damage
 //   - declare system by which attributes are acquired
 //     - equipment affixes
 //     - discretionary points
 //     - inherent
+// - declare set of weapons with arbitrary damage ranges and no requirements
+// - declare a set of armors with arbitrary armor class and no requirements
+// - declare equipment drop rates by encounter
+//
 // PLAYER ACCURACY
-// - calculate total accuracy available to a combatant by encounter
+// - declare the effect of attributes on accuracy. for example, "Dexterity"
+//   can equal 1.5 accuracy per point.
+// - declare the affixes on equipment, their chances to appear, and their ranges
+// - calculate total accuracy available to a combatant by encounter based on available
+//   equipment and attribute points
 // - declare a designedAccuracyAllocationPercentage
-// - derive expectedAccuracy from ( availableAccuracy * designedAccuraceyAllocationPercentage )
-// - declare a designedAverageChanceToHit
+// - derive expectedAccuracy in each encounter from (availableAccuracy * designedAccuraceyAllocationPercentage)
 // MONSTER EVASION
-// - derive monster evasion from expectedAccuracy and designedAverageChanceToHit
-// - declare a designed allocationIntensity for character's investment in attack damage
+// - declare a designedAverageChanceToHit
+// - derive monster evasion by floor from expectedAccuracy and designedAverageChanceToHit
+// MONSTER AGILITY
+// - compute from derived evasion based on the agilityToEvasionRatio
+// EQUIPMENT ATTRIBUTE REQUIREMENTS
+// - declare a designed allocationIntensity for character's investment in offensive power
+// - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
+// - create a dungeon encounter simulator in which can see
+//   - attributes available to characters after each encounter
+//   - loot drops after each encounter
+// - run hundreds of simulated dungeon runs and record after each encounter the average damage
+//   a combatant would with their attack against a "target dummy" monster with the agility/evasion
+//   derived earlier
+// - have characters assign attributes that lead to the best damage on the target dummies, limited by the
+//   designedAttackDamageAllocationIntensity
+// - record the attributes after each encounter
+// - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
+//   from floors 2-4
+// - for each weapon type we can derive the attribute requirements from
+//   - which goal their simulated run was chasing (spell damage on target dummy, attack damage on target dummy)
+//   - a percentile of the weapon's availability by encounter. for example, if we declare 0.5 for the Short Sword,
+//     we can base the requirements off the attributes an average combatant had on floor 3 after the "middle" room's
+//     encounter
+//   - the attributes we want to require (declare spirit, dexterity, strength based on the weapon's flavor)
+//   - we may base requirements off of multiple simulated run types, like a weapon that should require some spirit
+//     but mostly strength could be based off the "most melee attack damage on target dummy" run's 0.8 availability
+//     percentile for its strength requirement, and the "most ice bolt damage on target dummy" run's 0.2 availability
+//     percentile for its spirit requirement
+// - re-run the dungeon simulations with the same goals, this time including the attribute requirements for equipment
+// - goal performance numbers should be mostly the same, or slightly less
+// - armor attributes now be derived based on the same strategy
 // MONSTER ARMOR CLASS
-// - calculate average damage against target dummies, room by room, with monsterEvasion using
-//   best available equipment and allocated attributes by encounter (sampledAttackDamage)
-//   with allocated attributes and equipment affixes multiplied by designedAttackDamageAllocationIntensity
 // - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
+// - find the average attack damage on target dummy a character can do room by room
+//   using the same simulated dungeon runs as the equipment attribute requiment derivations,
+//   making sure to include attribute requirements when testing for the goal performance in
+//   each encounter
 // - derive monster armor class from averageTooltipMainHandDamage and
 //   designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
+// MONSTER HP
+// - we should already know a monster's defensive attributes against basic attacks from previous steps:
+//   evasion, agility (and therefore crit avoidance), and armor class
+// - run the simulated dungeon run with the "max attack damage on target dummy" goal, including the
+//   armor class, agility and evasion, and the equipment attribute requirements
+// - declare a designedAverageAttackActionsToKillMonster
+// - derive the average monster's hp by floor based on the average damage on target dummys on that floor
+//    and the designedAverageAttackActionTurnsToKillMonster
+// PHYSICAL COMBAT ABILITY DAMAGE
+// - declare a designedAverageCombatAbilityTurnsToKillMonster
+// - declare a baseCombatAbilityManaCost
+// - declare a baseCombatAbilityActionPointCost
+// - declare a baseCombatAbilityCooldownTurnsCount
+// - for physical damage actions, derive a damage, accuracy or armor penetration
+//   increase to the basic attack such that the average sampled damage on the target dummy satisfies the
+//   designedAverageManaCostingActionTurnsToKillMonster
+// MONSTER SPIRIT
+// - declare a spirit to magical damage reduction percentage ratio
+// - declare a designedMagicalResistancePercentageFromAverageMonsterSpirit
+// - derive an averageMonsterSpirit
+// MAGICAL COMBAT ABILITY DAMAGE
+// - for magical damage actions that can't be evaded, derive the damage from average monster hp, and assume they
+//   have no elemental affinities and averageMonsterSpirit
+// - for magical damage actions that can be evaded, increase the damage to account for monster evasion
+//
 // SPEED
-// - declare a designedAverageMonsterToCharacterTurnCountRatio (probably 1:1)
-// - calculate the total speed available to characters room by room
-// - declare a designedCharacterSpeedAllocationIntensity
-// - derive averageCharacterSpeedByRoom from
-//   designedCharacterSpeedAllocationIntensity * availableSpeed
-// - derive averageMonsterSpeedByRoom from characterSpeedByRoom
-// - declare a designedTurnsToKillMonsterWithAttackAction
-//
-//
-// - declare set of armor with arbitrary armor class
-//   - declare drop rates by encounter
-// - assign attribute requirements to the armor types based on the new sampledAttackDamage study
-//   attributes
-//   - automatically assign by the armor's availability by room
-//     and a given combatant spec's average attributes in the room
-//     which is the median of rooms in which the item could drop
-//     or some other availabilityPercentile
-//
-// - assign attribute requirements for weapons based on study's
-//   combatant average attributes when the weapons are available
-// - re-run the attack damage study with attribute requirements active
-// - compare to previous study without attribute requirements
-// - possibly tune requirements if average attributes are significantly lowered
-//
-// armor enjoyer goal
-// - copies mean attributes from a certain build in another study's table room by room
-//   - includes from gear because already those attributes are modified by an allocation intensity
-// - prunes equipment by requirements and armorclass
-// - wants highest armor class
-//
-// shield warrior
-// 	37	64	89
-// shield mage
-//  19	42	64
-// bow rogue
-// 	6   18	32
-// staff ice bolt mage
-// 	8 	25	41
+// - deferred until better understanding speed tiers
 //
 // to determine
-// - monster agility
-//  - reverse engineer from evasion
-// - monster hp
-//  - determine how many hits we want to take to kill a monster
-//  - multiply that by the average damage done to the average armored average evasioned target dummy
 // - monster attack damage
 //  - run an HP enjoyer study
 //  - run an armor enjoyer study
@@ -93,9 +109,6 @@
 // - character armor class
 //  - armor class loot solver
 //  - needs armor attribute requirements
-// - armor attribute requirements
-//  - derive from attributes an attack damage spec'd class
-//    would have on the floor an equipment is most likely to appear on
 //
 // - block chance effect
 // - shield user goals

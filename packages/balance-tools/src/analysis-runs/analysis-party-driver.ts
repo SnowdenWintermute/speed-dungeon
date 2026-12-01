@@ -132,7 +132,8 @@ export class AnalysisPartyDriver {
     this.dungeonExplorationManager.enterNextRoom(
       this.game,
       this.dungeonGenerationPolicy,
-      this.idGenerator
+      this.idGenerator,
+      this.rngPolicy.initiative
     );
   }
 

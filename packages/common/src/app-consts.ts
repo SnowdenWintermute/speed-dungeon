@@ -1,4 +1,3 @@
-import { ActionUserType } from "./action-user-context/tagged-action-user-id.js";
 import { Meters, Milliseconds, NormalizedPercentage, Percentage } from "./aliases.js";
 import { EquipmentType } from "./items/equipment/equipment-types/index.js";
 

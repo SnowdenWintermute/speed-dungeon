@@ -2,7 +2,6 @@ import { IntegrationTestFixture } from "@/fixtures/integration-test-fixture";
 import {
   BASIC_CHARACTER_FIXTURES,
   CombatActionName,
-  CombatantTurnTracker,
   invariant,
   TEST_DUNGEON_TWO_WOLF_ROOMS,
 } from "@speed-dungeon/common";
@@ -20,14 +19,14 @@ export async function testSummonedPetTurnOrder(testFixture: IntegrationTestFixtu
   await gameClientHarness.toggleReadyToExplore();
   const battle = party.getBattleOption(game);
   invariant(battle !== null, "no battle");
-  const { turnOrderManager } = battle;
+  const { timeline } = battle;
 
   await gameClientHarness.useCombatAction(CombatActionName.Attack, 1);
   await gameClientHarness.useCombatAction(CombatActionName.TamePet, 1);
   await gameClientHarness.useCombatAction(CombatActionName.SummonPetParent, 1);
 
   expect(
-    turnOrderManager.getTrackers().find((tracker) => {
+    timeline.getTrackers().find((tracker) => {
       if (!(tracker instanceof CombatantTurnTracker)) return;
       const expectedCombatant = combatantManager.requireCombatantById(tracker.getEntityId());
       if (expectedCombatant.combatantProperties.controlledBy.isPlayerPet()) return true;

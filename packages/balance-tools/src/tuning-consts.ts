@@ -21,6 +21,8 @@ export const DESIGNED_MONSTER_HIT_CHANCE_ON_TARGETS = {
   ACCURATE: 0.95,
 };
 
+export const DESIGNED_AVERAGE_ATTACK_ACTION_TURNS_TO_KILL_MONSTER = 4;
+
 // target investment percentages (melee warrior)
 // - damage - 6/10
 //   - str - 4/10

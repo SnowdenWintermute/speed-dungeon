@@ -114,8 +114,10 @@
 // - all classes start at average tier
 // - heavy armor imposes speed tier penalties
 // - agility can mitigate speed penalties
+// - passive abilities
+// - haste/slow conditions
 //
-// Combatants getSpeedTier
-// IActionUser getDelayOnTurnEnded
-// Conditions getDelay
-//
+// Armor speed tier effects
+// - Plate          -2 (-1 with trait)
+// - Mail           -1 (-0 with trait)
+// - Leather/Cloth   0 (+1 with trait)

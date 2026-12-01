@@ -1,8 +1,12 @@
 import { CombatActionName } from "../../combat/combat-actions/combat-action-names.js";
-import { SPEED_TIER_BASE_DELAY_RATES } from "../../combat/turn-order/speed-tiers.js";
+import {
+  SMALLEST_SPEED_TIER_DELAY_GAP,
+  SPEED_TIER_BASE_DELAY_RATES,
+} from "../../combat/turn-order/speed-tiers.js";
 import { CombatantTraitType } from "../../combatants/combatant-traits/trait-types.js";
 import { Combatant } from "../../combatants/index.js";
 import { RandomNumberGenerator } from "../../utility-classes/randomizers.js";
+import { randBetween } from "../../utils/rand-between.js";
 import { ITurnDelayPolicy } from "./index.js";
 
 class CombatantTurnDelayPolicy implements ITurnDelayPolicy<Combatant> {
@@ -18,8 +22,7 @@ class CombatantTurnDelayPolicy implements ITurnDelayPolicy<Combatant> {
   }
 
   private rollInitiativeExtraDelay(actionUser: Combatant, rng: RandomNumberGenerator) {
-    // @TODO -determine how initiative should be determined
-    return 0;
+    return randBetween(0, SMALLEST_SPEED_TIER_DELAY_GAP - 1, rng);
   }
 
   computeDelayOnRegistered(

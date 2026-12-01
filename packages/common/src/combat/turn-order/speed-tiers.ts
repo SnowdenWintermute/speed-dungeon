@@ -1,3 +1,5 @@
+import { iterateNumericEnum } from "../../utils/index.js";
+
 export enum SpeedTier {
   Slowest,
   Slower,
@@ -47,3 +49,19 @@ export const SPEED_TIER_BASE_DELAY_RATES: Record<SpeedTier, number> = {
     AVERAGE_SPEED_TIER_BASE_TURN_DELAY / SPEED_TIER_RATIO_ANCHORS.AVERAGE_TO_SLOWEST
   ),
 };
+
+// used for rolling initiative so that a higher tier can't get a lower delay
+// than a lower tier even if the higher tier rolls worst possible roll and lower
+// tier rolls best possible roll
+function computeSmallestSpeedTierDelayGap() {
+  let smallest = Infinity;
+  let previousDelay: number | null = null;
+  for (const tier of iterateNumericEnum(SpeedTier)) {
+    const delay = SPEED_TIER_BASE_DELAY_RATES[tier];
+    if (previousDelay !== null) smallest = Math.min(smallest, previousDelay - delay);
+    previousDelay = delay;
+  }
+  return smallest;
+}
+
+export const SMALLEST_SPEED_TIER_DELAY_GAP = computeSmallestSpeedTierDelayGap();
