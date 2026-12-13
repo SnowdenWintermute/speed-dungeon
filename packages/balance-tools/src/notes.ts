@@ -11,7 +11,7 @@
 //   equipment. Now the total attributes a character can have has increased
 //   and all monster's attributes must rebalance to account for that.
 //
-//
+
 // Auto Balancing Pipeline - order of derivation
 // BASELINE/FLAVOR
 // - make attributes with arbitrary effects on attack damage
@@ -31,11 +31,10 @@
 //   equipment and attribute points
 // - declare a designedAccuracyAllocationPercentage
 // - derive expectedAccuracy in each encounter from (availableAccuracy * designedAccuraceyAllocationPercentage)
-// MONSTER EVASION
+//   for all classes that don't tend to maximize dex for non-accuracy reasons (don't include bow users)
+// MONSTER TOTAL EVASION
 // - declare a designedAverageChanceToHit
 // - derive monster evasion by floor from expectedAccuracy and designedAverageChanceToHit
-// MONSTER AGILITY
-// - compute from derived evasion based on the agilityToEvasionRatio
 // EQUIPMENT ATTRIBUTE REQUIREMENTS
 // - declare a designed allocationIntensity for character's investment in offensive power
 // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
@@ -63,11 +62,21 @@
 // - re-run the dungeon simulations with the same goals, this time including the attribute requirements for equipment
 // - goal performance numbers should be mostly the same, or slightly less
 // - armor attributes now be derived based on the same strategy
+// MONSTER PHYSICAL CRIT AVOIDANCE
+// - derive from a designedPlayerPhysicalCritChance the designedMonsterCritAvoidance
+// MONSTER AGILITY
+// - determine existing crit chance from the attack damage studies, average on each floor
+// - assign monster agility such that their crit avoidance reaches the target
+// MONSTER FLAT EVASION
+// - determine evasion from agility
+// - add evasion to reach the monster total evasion target from the monster
+//   total evasion step
+//
 // MONSTER ARMOR CLASS
 // - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // - find the average attack damage on target dummy a character can do room by room
 //   using the same simulated dungeon runs as the equipment attribute requiment derivations,
-//   making sure to include attribute requirements when testing for the goal performance in
+//   making sure to include attribute requirements and newly calcluated agility when testing for the goal performance in
 //   each encounter
 // - derive monster armor class from averageTooltipMainHandDamage and
 //   designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
@@ -92,27 +101,39 @@
 // - declare a designedMagicalResistancePercentageFromAverageMonsterSpirit
 // - derive an averageMonsterSpirit
 // MAGICAL COMBAT ABILITY DAMAGE
-// - for magical damage actions that can't be evaded, derive the damage from average monster hp, and assume they
+// - for magical damage actions that can't be evaded, derive the damage from average monster hp and
+//   designedAverageCombatAbilityTurnsToKillMonster. Assume they
 //   have no elemental affinities and averageMonsterSpirit
 // - for magical damage actions that can be evaded, increase the damage to account for monster evasion
+// COMBAT ABILITY MANA COST
+// - declare a designedPercentageOfManaPoolPerAbilityUse
+// - for each CombatantClass, declare a designedSpiritAllocationIntensity and startingMana
+// - for each ability, declare a manaCostMultiplier based on perceived effectiveness
+// CHARACTER HP
+// - declare a designedHpAllocationIntensity
+// - run an hp enjoyer goal study
+// - find the average hp characters have at each encounter
+// MONSTER ACCURACY
+// - declare a designedMonsterHitChance
+// - determine the average evasion of player characters from the character attack damage study
+// - derive an averageMonsterAccuracy by floor
+// MONSTER ATTACK DAMAGE
+// - from the character hp study and the character attack damage study, find a character's
+//   hp, armor class, evasion, block chance and evasion in each encounter
+// - for mages, use the magic damage study
+// - create character target dummies with these stats for each floor representing an average
+//   player character on the floor
+// - declare a designedAverageTurnsMonsterToKillCharacterWithAttack
+// - derive the average attack damage from whatever number sampled against the player target dummies
+//   meets the designedAverageTurnsMonsterToKillCharacterWithAttack
+// MONSTER COMBAT ABILITY DAMAGE
+// - declare a designedAverageTurnsMonsterToKillCharacterWithCombatAbility
+
+//
 //
 // SPEED
 // - deferred until better understanding speed tiers
 //
-// to determine
-// - monster attack damage
-//  - run an HP enjoyer study
-//  - run an armor enjoyer study
-//  - determine desired player evasion allocation
-//  - determine how many hits it should take to kill a player
-//
-// - character armor class
-//  - armor class loot solver
-//  - needs armor attribute requirements
-//
 // - block chance effect
 // - shield user goals
 // - parry chance effect
-//
-// - character hp
-//
