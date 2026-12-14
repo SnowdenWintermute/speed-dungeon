@@ -35,6 +35,10 @@
 // MONSTER TOTAL EVASION
 // - declare a designedAverageChanceToHit
 // - derive monster evasion by floor from expectedAccuracy and designedAverageChanceToHit
+// MONSTER SPIRIT
+// - declare a spirit to magical damage reduction percentage ratio
+// - declare a designedMagicalResistancePercentageFromAverageMonsterSpirit
+// - derive an averageMonsterSpirit
 // EQUIPMENT ATTRIBUTE REQUIREMENTS
 // - declare a designed allocationIntensity for character's investment in offensive power
 // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
@@ -63,7 +67,7 @@
 // - goal performance numbers should be mostly the same, or slightly less
 // - armor attributes now be derived based on the same strategy
 // MONSTER PHYSICAL CRIT AVOIDANCE
-// - derive from a designedPlayerPhysicalCritChance the designedMonsterCritAvoidance
+// - derive from a designedPlayerPhysicalCritChance the designedMonsterPhysicalCritAvoidance
 // MONSTER AGILITY
 // - determine existing crit chance from the attack damage studies, average on each floor
 // - assign monster agility such that their crit avoidance reaches the target
@@ -96,10 +100,6 @@
 // - for physical damage actions, derive a damage, accuracy or armor penetration
 //   increase to the basic attack such that the average sampled damage on the target dummy satisfies the
 //   designedAverageManaCostingActionTurnsToKillMonster
-// MONSTER SPIRIT
-// - declare a spirit to magical damage reduction percentage ratio
-// - declare a designedMagicalResistancePercentageFromAverageMonsterSpirit
-// - derive an averageMonsterSpirit
 // MAGICAL COMBAT ABILITY DAMAGE
 // - for magical damage actions that can't be evaded, derive the damage from average monster hp and
 //   designedAverageCombatAbilityTurnsToKillMonster. Assume they

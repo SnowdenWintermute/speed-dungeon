@@ -15,6 +15,19 @@ const ALL_ATTRIBUTES_AS_ZERO: Record<CombatAttribute, number> = {
   [CombatAttribute.Evasion]: 0,
   [CombatAttribute.Hp]: 0,
   [CombatAttribute.Mp]: 0,
+  [CombatAttribute.KineticCritEvasion]: 0,
+  [CombatAttribute.KineticCritDefense]: 0,
+  [CombatAttribute.MagicDefense]: 0,
+  [CombatAttribute.HealingReceivedBonus]: 0,
+  [CombatAttribute.SpellPower]: 0,
+  [CombatAttribute.BlockChanceBonus]: 0,
+  [CombatAttribute.BlockEffectivenessBonus]: 0,
+  [CombatAttribute.ParryChanceBonus]: 0,
+  [CombatAttribute.CounterattackChanceBonus]: 0,
+  [CombatAttribute.MeleeCritMultiplierBonus]: 0,
+  [CombatAttribute.MeleeCritChanceBonus]: 0,
+  [CombatAttribute.MeleeKineticDamageBonus]: 0,
+  [CombatAttribute.RangedKineticDamageBonus]: 0,
 };
 
 export function initializeCombatAttributeRecord(): Record<CombatAttribute, number> {

@@ -12,6 +12,21 @@ export enum CombatAttribute {
   Accuracy,
   Evasion,
 
+  KineticCritEvasion,
+  KineticCritDefense,
+  MagicDefense,
+  HealingReceivedBonus,
+  SpellPower,
+  BlockChanceBonus,
+  BlockEffectivenessBonus,
+  ParryChanceBonus,
+  CounterattackChanceBonus,
+
+  MeleeCritMultiplierBonus,
+  MeleeCritChanceBonus,
+  MeleeKineticDamageBonus,
+  RangedKineticDamageBonus,
+
   Hp,
   Mp,
 }
@@ -52,6 +67,19 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.Hp]: "HP",
   [CombatAttribute.Mp]: "MP",
   [CombatAttribute.ArmorPenetration]: "Armor Pen.",
+  [CombatAttribute.KineticCritEvasion]: "Kinetic Crit Evasion",
+  [CombatAttribute.KineticCritDefense]: "Kinetic Crit Defense",
+  [CombatAttribute.MagicDefense]: "Magic Defense",
+  [CombatAttribute.HealingReceivedBonus]: "+ Healing Received",
+  [CombatAttribute.SpellPower]: "Spell Power",
+  [CombatAttribute.BlockChanceBonus]: "+ Block Chance",
+  [CombatAttribute.BlockEffectivenessBonus]: "+ Block Effectiveness",
+  [CombatAttribute.ParryChanceBonus]: "+ Parry Chance",
+  [CombatAttribute.CounterattackChanceBonus]: "+ Counterattack Chance",
+  [CombatAttribute.MeleeCritMultiplierBonus]: "+ Melee Crit Multiplier",
+  [CombatAttribute.MeleeCritChanceBonus]: "+ Melee Crit Chance",
+  [CombatAttribute.MeleeKineticDamageBonus]: "+ Melee Kinetic Damage",
+  [CombatAttribute.RangedKineticDamageBonus]: "+ Ranged Kinetic Damage",
 };
 
 export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
@@ -70,4 +98,18 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
   [CombatAttribute.Vitality]:
     "Increases hit points and damage reduction on shield block. Reduces incoming crit damage from all sources.",
   [CombatAttribute.Agility]: `Increases evasion, speed, chance to avoid being crit, damage reduced on block and counterattack chance.`,
+  [CombatAttribute.KineticCritEvasion]:
+    "Chance to take normal damage instead of a critical strike from kinetic attacks",
+  [CombatAttribute.KineticCritDefense]: "Reduced damage taken from kinetic critical strikes",
+  [CombatAttribute.MagicDefense]: "Damage reduced from magical attacks",
+  [CombatAttribute.HealingReceivedBonus]: "Increases healing received",
+  [CombatAttribute.SpellPower]: "Increases the damage or healing of magical abilities",
+  [CombatAttribute.BlockChanceBonus]: "",
+  [CombatAttribute.BlockEffectivenessBonus]: "",
+  [CombatAttribute.ParryChanceBonus]: "",
+  [CombatAttribute.CounterattackChanceBonus]: "",
+  [CombatAttribute.MeleeCritMultiplierBonus]: "",
+  [CombatAttribute.MeleeCritChanceBonus]: "",
+  [CombatAttribute.MeleeKineticDamageBonus]: "",
+  [CombatAttribute.RangedKineticDamageBonus]: "",
 };
