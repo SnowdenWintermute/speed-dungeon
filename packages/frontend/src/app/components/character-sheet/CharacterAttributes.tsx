@@ -131,24 +131,12 @@ export const CharacterAttributes = observer(({ widthOptionClass, hideHeader }: P
               </div>
             </li>
             <li className="flex justify-between">
-              <div>Magical healing received:</div>
-              <div>
-                +
-                {Math.floor(
-                  combatantProperties.mitigationProperties.getMagicalHealingIncrease() * 100
-                )}
-                %
-              </div>
+              <div>Magical healing received modifier:</div>
+              <div>{totalAttributes[CombatAttribute.PercentMagicalHealingReceivedModifier]}%</div>
             </li>
             <li className="flex justify-between">
               <div>Magical damage received:</div>
-              <div>
-                -
-                {Math.floor(
-                  combatantProperties.mitigationProperties.getMagicalDamageReduction() * 100
-                )}
-                %
-              </div>
+              <div>{totalAttributes[CombatAttribute.MagicDefense] * -1}%</div>
             </li>
             <li className="flex justify-between">
               <div>Lifesteal:</div>

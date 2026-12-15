@@ -9,6 +9,8 @@ export const DERIVED_ATTRIBUTE_RATIOS: Partial<
   },
   [CombatAttribute.Spirit]: {
     [CombatAttribute.Mp]: 1,
+    [CombatAttribute.PercentMagicalHealingReceivedModifier]: 1,
+    [CombatAttribute.MagicDefense]: 0.5,
   },
   [CombatAttribute.Agility]: {
     [CombatAttribute.Evasion]: 1,

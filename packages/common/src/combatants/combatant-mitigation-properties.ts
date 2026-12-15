@@ -19,8 +19,6 @@ import {
   MAX_BLOCK_REDUCTION,
   AGILITY_TO_KINETIC_CRIT_EVASION_RATIO,
   MAX_CRIT_DAMAGE_REDUCTION,
-  SPIRIT_TO_PERCENT_MAGICAL_DAMAGE_REDUCTION_RATIO,
-  SPIRIT_TO_PERCENT_MAGICAL_HEALING_INCREASE_RATIO,
   CRIT_REDUCTION_ATTRIBUTE_TO_CRIT_DAMAGE_REDUCTION_RATIO,
 } from "../app-consts.js";
 import { NormalizedPercentage } from "../aliases.js";
@@ -157,8 +155,9 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
 
   getCounterattackChance() {
     const combatantProperties = this.getCombatantProperties();
-    if (combatantProperties.isDead()) return 0;
-    if (!this.canCounterattack()) return 0;
+    if (combatantProperties.isDead() || !this.canCounterattack()) {
+      return 0;
+    }
 
     const counterattackTraitRank = combatantProperties.abilityProperties
       .getTraitProperties()
@@ -210,20 +209,20 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
     );
   }
 
-  getMagicalDamageReduction(): NormalizedPercentage {
-    const spirit = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Spirit
-    );
-    const percentReduction = spirit * SPIRIT_TO_PERCENT_MAGICAL_DAMAGE_REDUCTION_RATIO;
+  getMagicalDamageModifier(): NormalizedPercentage {
+    const modifierAsPercentage =
+      this.getCombatantProperties().attributeProperties.getAttributeValue(
+        CombatAttribute.MagicDefense
+      );
 
-    return Math.min(1, percentReduction / 100);
+    return modifierAsPercentage / 100;
   }
 
-  getMagicalHealingIncrease(): NormalizedPercentage {
-    const spirit = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Spirit
-    );
-
-    return (spirit / 100) * SPIRIT_TO_PERCENT_MAGICAL_HEALING_INCREASE_RATIO;
+  getMagicalHealingModifier(): NormalizedPercentage {
+    const modifierAsPercentage =
+      this.getCombatantProperties().attributeProperties.getAttributeValue(
+        CombatAttribute.PercentMagicalHealingReceivedModifier
+      );
+    return modifierAsPercentage / 100;
   }
 }

@@ -24,6 +24,8 @@ import {
 import { MonsterType } from "../../monsters/monster-types.js";
 import { DERIVED_ATTRIBUTE_RATIO_LIST } from "./derived-attribute-ratios.js";
 import { Equipment } from "../../items/equipment/index.js";
+import { DerivedAttributeCalculator } from "./derived-attribute-calculator.js";
+import { iterateNumericEnumKeyedRecord } from "../../utils/numeric-enum-iteration.js";
 
 export class CombatantAttributeProperties
   extends CombatantSubsystem
@@ -228,15 +230,13 @@ export class CombatantAttributeProperties
   }
 
   private addDerivedAttributes(runningTotal: CombatantAttributeRecord) {
-    for (const { mainAttribute, derivedAttribute, ratio } of DERIVED_ATTRIBUTE_RATIO_LIST) {
-      const totalMainAttributeOption = runningTotal[mainAttribute];
-      if (!totalMainAttributeOption) {
-        continue;
-      }
-      const totalDerived = runningTotal[derivedAttribute] || 0;
-      const derivedToAdd = Math.floor(totalMainAttributeOption * ratio);
-      const newTotalDerived = totalDerived + derivedToAdd;
-      runningTotal[derivedAttribute] = newTotalDerived;
+    const derivedAttributeCalculator = new DerivedAttributeCalculator(
+      this.getCombatantProperties(),
+      runningTotal
+    );
+    const scores = derivedAttributeCalculator.computeDerivedAttributes();
+    for (const [attribute, score] of iterateNumericEnumKeyedRecord(scores)) {
+      runningTotal[attribute] = score;
     }
   }
 
