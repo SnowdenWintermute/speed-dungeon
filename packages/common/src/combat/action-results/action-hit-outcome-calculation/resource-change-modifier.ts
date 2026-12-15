@@ -1,5 +1,5 @@
 import { HP_CALCLULATION_CONTEXTS } from "./hp-change-calculation-strategies/index.js";
-import { ResourceChange } from "../../hp-change-source-types.js";
+import { ResourceChange, ResourceChangeSourceCategory } from "../../hp-change-source-types.js";
 import { Percentage } from "../../../aliases.js";
 import { EPSILON } from "../../../utils/index.js";
 import { CombatActionHitOutcomeProperties } from "../../combat-actions/combat-action-hit-outcome-properties.js";
@@ -56,17 +56,22 @@ export class ResourceChangeModifier {
       critMultiplier = 1;
     }
 
-    this.resourceChange.value *= this.getCritMultiplierAfterTargetReduction(critMultiplier);
+    this.resourceChange.value *= this.getPhysicalCritMultiplierAfterTargetReduction(critMultiplier);
   }
 
-  private getCritMultiplierAfterTargetReduction(critMultiplier: number) {
-    if (!this.targetWillAttemptMitigation) return critMultiplier;
+  private getPhysicalCritMultiplierAfterTargetReduction(critMultiplier: number) {
+    if (this.resourceChange.source.category !== ResourceChangeSourceCategory.Physical) {
+      return critMultiplier;
+    }
+    if (!this.targetWillAttemptMitigation) {
+      return critMultiplier;
+    }
 
-    const reduction = this.target.mitigationProperties.getCritDamageReduction();
+    const modifier = this.target.mitigationProperties.getPhysicalCritDamageModifier();
     // only the portion above a normal hit is reduced, so a fully mitigated crit still lands as a normal hit
     const critBonusMultiplier = critMultiplier - 1;
 
-    return 1 + critBonusMultiplier * (1 - reduction);
+    return 1 + critBonusMultiplier * (1 + modifier);
   }
 
   private applyShieldBlock() {

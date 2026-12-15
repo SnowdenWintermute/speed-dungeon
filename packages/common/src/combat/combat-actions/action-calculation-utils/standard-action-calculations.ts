@@ -26,8 +26,10 @@ export function getStandardActionCritMultiplier(
   const critMultiplier = BASE_CRIT_MULTIPLIER;
   const userAttributes = actionUser.getTotalAttributes();
   let multiplierAttribute = 0;
-  if (critMultiplierAttribute !== null)
+  if (critMultiplierAttribute !== null) {
     multiplierAttribute = userAttributes[critMultiplierAttribute] || 0;
+  }
+
   return critMultiplier + multiplierAttribute / 100;
 }
 

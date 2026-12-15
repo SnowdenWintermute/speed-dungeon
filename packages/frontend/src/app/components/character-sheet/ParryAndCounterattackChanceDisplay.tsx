@@ -21,7 +21,7 @@ export const ParryAndCounterattackChanceDisplay = observer((props: Props) => {
           <HoverableTooltipWrapper tooltipText="Parry chance">
             <div className="h-6 w-6 mr-1">{SVG_ICONS[IconName.Parry]("h-6 fill-slate-400")}</div>
           </HoverableTooltipWrapper>
-          <div>{Math.floor(parryChance * 100)}%</div>
+          <div>{Math.round(parryChance * 100)}%</div>
         </div>
       ) : (
         ""
@@ -33,7 +33,7 @@ export const ParryAndCounterattackChanceDisplay = observer((props: Props) => {
               {SVG_ICONS[IconName.Counterattack]("h-6 fill-slate-400")}
             </div>
           </HoverableTooltipWrapper>
-          <div>{Math.floor(counterattackChance * 100)}%</div>
+          <div>{Math.round(counterattackChance * 100)}%</div>
         </div>
       ) : (
         ""

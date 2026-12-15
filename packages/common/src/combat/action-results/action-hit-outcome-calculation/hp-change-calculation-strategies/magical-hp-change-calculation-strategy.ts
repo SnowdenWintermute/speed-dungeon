@@ -24,7 +24,7 @@ export class MagicalResourceChangeCalculationStrategy implements ResourceChangeC
       // don't reduce incoming healing, increase it instead
       hpChange.value *= 1 + mitigationProperties.getMagicalHealingModifier();
     } else {
-      hpChange.value *= 1 - mitigationProperties.getMagicalDamageModifier();
+      hpChange.value *= 1 + mitigationProperties.getMagicalDamageModifier();
     }
   }
 }

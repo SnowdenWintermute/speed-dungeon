@@ -15,8 +15,8 @@ const ALL_ATTRIBUTES_AS_ZERO: Record<CombatAttribute, number> = {
   [CombatAttribute.Evasion]: 0,
   [CombatAttribute.Hp]: 0,
   [CombatAttribute.Mp]: 0,
-  [CombatAttribute.KineticCritEvasion]: 0,
-  [CombatAttribute.KineticCritDefense]: 0,
+  [CombatAttribute.PhysicalCritEvasion]: 0,
+  [CombatAttribute.PhysicalCritDefense]: 0,
   [CombatAttribute.MagicDefense]: 0,
   [CombatAttribute.SpellPower]: 0,
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: 0,
@@ -26,8 +26,9 @@ const ALL_ATTRIBUTES_AS_ZERO: Record<CombatAttribute, number> = {
   [CombatAttribute.CounterattackChance]: 0,
   [CombatAttribute.MeleeCritMultiplier]: 0,
   [CombatAttribute.MeleeCritChance]: 0,
-  [CombatAttribute.FlatMeleeKineticDamageModifier]: 0,
-  [CombatAttribute.FlatRangedKineticDamageModifier]: 0,
+  [CombatAttribute.ProjectileCritChance]: 0,
+  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: 0,
+  [CombatAttribute.PhysicalRangedFlatDamageModifier]: 0,
   [CombatAttribute.LifestealPercentage]: 0,
 };
 

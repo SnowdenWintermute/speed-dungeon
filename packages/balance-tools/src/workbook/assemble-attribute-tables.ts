@@ -1,7 +1,11 @@
 import ExcelJS from "exceljs";
-import { CombatAttribute, invariant, iterateNumericEnum } from "@speed-dungeon/common";
+import { CombatAttribute, invariant } from "@speed-dungeon/common";
 import type { CombatantAttributeRecord } from "@speed-dungeon/common";
-import { ATTRIBUTE_TABLE_SCHEMAS, getAttributeSheetColumns } from "./sheet-schemas.ts";
+import {
+  ATTRIBUTE_TABLE_SCHEMAS,
+  AUTHORED_ATTRIBUTES,
+  getAttributeSheetColumns,
+} from "./sheet-schemas.ts";
 import type { AttributeTableSchema } from "./sheet-schemas.ts";
 import { readSheet } from "./workbook-reader.ts";
 import type { SheetRow } from "./workbook-reader.ts";
@@ -34,7 +38,7 @@ function assembleAttributeTable(
 
 function readAttributes(row: SheetRow): CombatantAttributeRecord {
   const record: CombatantAttributeRecord = {};
-  for (const attribute of iterateNumericEnum(CombatAttribute)) {
+  for (const attribute of AUTHORED_ATTRIBUTES) {
     const value = row.getNumberOption(CombatAttribute[attribute]);
     if (value !== null) {
       record[attribute] = value;

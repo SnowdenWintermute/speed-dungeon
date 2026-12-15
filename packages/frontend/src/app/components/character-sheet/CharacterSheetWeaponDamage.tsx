@@ -73,7 +73,7 @@ export const CharacterSheetWeaponDamage = observer(
                   {SVG_ICONS[IconName.Shield]("h-full fill-slate-400")}
                 </div>
               </HoverableTooltipWrapper>
-              <div>{Math.floor(blockPropertiesOption.blockChance * 100)}%</div>
+              <div>{Math.round(blockPropertiesOption.blockChance * 100)}%</div>
             </div>
             <div className="flex ">
               <HoverableTooltipWrapper tooltipText="Blocked damage reduction">
@@ -84,7 +84,7 @@ export const CharacterSheetWeaponDamage = observer(
                   {SVG_ICONS[IconName.Shield]("h-full fill-slate-400")}
                 </div>
               </HoverableTooltipWrapper>
-              <div>{Math.floor(blockPropertiesOption.blockReduction * 100)}%</div>
+              <div>{Math.round(blockPropertiesOption.blockReduction * 100)}%</div>
             </div>
           </div>
         ) : (

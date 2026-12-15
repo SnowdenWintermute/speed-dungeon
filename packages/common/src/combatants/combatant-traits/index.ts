@@ -169,7 +169,8 @@ export const COMBATANT_TRAIT_DESCRIPTIONS: Record<CombatantTraitType, CombatantT
     summary: "Heals for a portion of melee attack damage dealt",
     createDescriptionsByLevel: (self) => {
       const toReturn = ArrayUtils.createFilledWithSequentialNumbers(self.maxLevel, 1).map(
-        (level) => `Base chance ${(COUNTERATTACK_TRAIT_CHANCE_BY_RANK.get(level) || 0) * 100}%`
+        (level) =>
+          `${MELEE_LIFESTEAL_TRAIT_PERCENTAGE_BY_RANK.get(level) || 0}% of damage returned as HP`
       );
       return toReturn;
     },

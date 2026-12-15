@@ -1,26 +1,10 @@
 import { instanceToPlain, plainToInstance } from "class-transformer";
-import { calculateBalancedAttributeSynergy } from "../utils/index.js";
 import { CombatantSubsystem } from "./combatant-subsystem.js";
 import { MagicalElement } from "../combat/magical-elements.js";
 import { KineticDamageType } from "../combat/kinetic-damage-types.js";
 import { CombatantTraitType } from "./combatant-traits/trait-types.js";
 import { Serializable, SerializedOf } from "../serialization/index.js";
-import {
-  SHIELD_SIZE_BLOCK_RATE,
-  SHIELD_SIZE_DAMAGE_REDUCTION,
-} from "../items/equipment/equipment-properties/shield-properties.js";
-import {
-  COUNTERATTACK_TRAIT_CHANCE_BY_RANK,
-  PARRY_TRAIT_CHANCE_BY_RANK,
-} from "./combatant-traits/index.js";
 import { CombatAttribute } from "./attributes/index.js";
-import {
-  MAX_BLOCK_CHANCE,
-  MAX_BLOCK_REDUCTION,
-  AGILITY_TO_KINETIC_CRIT_EVASION_RATIO,
-  MAX_CRIT_DAMAGE_REDUCTION,
-  CRIT_REDUCTION_ATTRIBUTE_TO_CRIT_DAMAGE_REDUCTION_RATIO,
-} from "../app-consts.js";
 import { NormalizedPercentage } from "../aliases.js";
 
 export class MitigationProperties extends CombatantSubsystem implements Serializable {
@@ -74,51 +58,21 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
     return combatantProperties.equipment.hotswapSlotsManager.activeSlotContainsUseableShield();
   }
 
-  getBlockChance() {
+  getBlockChance(): NormalizedPercentage {
     if (!this.canBlock()) {
       return 0;
     }
-    const shieldProperties = this.getCombatantProperties().equipment.getEquippedShieldProperties();
-    if (shieldProperties === undefined) {
-      return 0;
-    }
-
-    const baseChance = SHIELD_SIZE_BLOCK_RATE[shieldProperties.size];
-
-    const strength = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Strength
+    const chanceAsPercentage = this.getCombatantProperties().attributeProperties.getAttributeValue(
+      CombatAttribute.BlockChance
     );
-    const dexterity = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Dexterity
-    );
-
-    const attributeBonusDivisor = 700;
-    const attributeBonus = calculateBalancedAttributeSynergy(strength, dexterity);
-    const final = baseChance + attributeBonus / attributeBonusDivisor;
-
-    return Math.min(MAX_BLOCK_CHANCE, final);
+    return chanceAsPercentage / 100;
   }
 
-  getBlockReduction() {
-    const shieldPropertiesOption =
-      this.getCombatantProperties().equipment.getEquippedShieldProperties();
-    if (!shieldPropertiesOption) return 0;
-
-    const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION[shieldPropertiesOption.size];
-    const withShieldArmorClassBonus = baseDamageReduction + shieldPropertiesOption.armorClass / 300;
-
-    const vitality = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Vitality
+  getBlockReduction(): NormalizedPercentage {
+    const asPercentage = this.getCombatantProperties().attributeProperties.getAttributeValue(
+      CombatAttribute.BlockEffectiveness
     );
-    const agility = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Agility
-    );
-    const attributeBonusDivisor = 700;
-    const attributeBonus = calculateBalancedAttributeSynergy(vitality, agility);
-
-    const final = withShieldArmorClassBonus + attributeBonus / attributeBonusDivisor;
-
-    return Math.min(MAX_BLOCK_REDUCTION, final);
+    return asPercentage / 100;
   }
 
   getShieldBlockProperties() {
@@ -131,26 +85,15 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
   }
 
   getParryChance() {
-    if (!this.canParry()) return 0;
-
-    const parryTraitRank = this.getCombatantProperties()
-      .abilityProperties.getTraitProperties()
-      .getTraitRank(CombatantTraitType.Parry);
-    const baseChance = PARRY_TRAIT_CHANCE_BY_RANK.get(parryTraitRank);
-    if (baseChance === undefined) {
+    if (!this.canParry()) {
       return 0;
     }
-    const strength = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Strength
-    );
-    const dexterity = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Dexterity
-    );
-    const attributeBonusDivisor = 1400;
-    const attributeBonus = calculateBalancedAttributeSynergy(strength, dexterity);
-    const final = baseChance + attributeBonus / attributeBonusDivisor;
 
-    return final;
+    const asPercentage = this.getCombatantProperties().attributeProperties.getAttributeValue(
+      CombatAttribute.ParryChance
+    );
+
+    return asPercentage / 100;
   }
 
   getCounterattackChance() {
@@ -158,27 +101,11 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
     if (combatantProperties.isDead() || !this.canCounterattack()) {
       return 0;
     }
-
-    const counterattackTraitRank = combatantProperties.abilityProperties
-      .getTraitProperties()
-      .getTraitRank(CombatantTraitType.Counterattack);
-
-    const baseChance = COUNTERATTACK_TRAIT_CHANCE_BY_RANK.get(counterattackTraitRank);
-    if (baseChance === undefined) {
-      return 0;
-    }
-
-    const strength = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Strength
+    const asPercentage = this.getCombatantProperties().attributeProperties.getAttributeValue(
+      CombatAttribute.CounterattackChance
     );
-    const agility = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Agility
-    );
-    const attributeBonusDivisor = 1400;
-    const attributeBonus = calculateBalancedAttributeSynergy(strength, agility);
-    const final = baseChance + attributeBonus / attributeBonusDivisor;
 
-    return final;
+    return asPercentage / 100;
   }
 
   getElementalAffinities(): Partial<Record<MagicalElement, number>> {
@@ -191,22 +118,22 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
     return abilityProperties.getTraitProperties().inherentKineticDamageTypeAffinities;
   }
 
-  getKineticCritEvasion(): NormalizedPercentage {
-    const agility = this.getCombatantProperties().attributeProperties.getAttributeValue(
-      CombatAttribute.Agility
-    );
+  getPhysicalCritEvasion(): NormalizedPercentage {
+    const modifierAsPercentage =
+      this.getCombatantProperties().attributeProperties.getAttributeValue(
+        CombatAttribute.PhysicalCritEvasion
+      );
 
-    return agility * AGILITY_TO_KINETIC_CRIT_EVASION_RATIO;
+    return modifierAsPercentage / 100;
   }
 
-  getCritDamageReduction(): NormalizedPercentage {
-    const critReductionAttribute =
-      this.getCombatantProperties().attributeProperties.getAttributeValue(CombatAttribute.Vitality);
+  getPhysicalCritDamageModifier(): NormalizedPercentage {
+    const modifierAsPercentage =
+      this.getCombatantProperties().attributeProperties.getAttributeValue(
+        CombatAttribute.PhysicalCritDefense
+      );
 
-    return Math.min(
-      MAX_CRIT_DAMAGE_REDUCTION,
-      critReductionAttribute * CRIT_REDUCTION_ATTRIBUTE_TO_CRIT_DAMAGE_REDUCTION_RATIO
-    );
+    return Math.max(-1, (modifierAsPercentage / 100) * -1);
   }
 
   getMagicalDamageModifier(): NormalizedPercentage {
@@ -215,7 +142,7 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
         CombatAttribute.MagicDefense
       );
 
-    return modifierAsPercentage / 100;
+    return Math.max(-1, (modifierAsPercentage / 100) * -1);
   }
 
   getMagicalHealingModifier(): NormalizedPercentage {

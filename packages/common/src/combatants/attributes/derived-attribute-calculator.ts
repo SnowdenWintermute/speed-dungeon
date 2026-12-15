@@ -1,16 +1,24 @@
+import { MAX_BLOCK_CHANCE, MAX_BLOCK_REDUCTION } from "../../app-consts.js";
+import {
+  SHIELD_SIZE_BLOCK_RATE,
+  SHIELD_SIZE_DAMAGE_REDUCTION,
+} from "../../items/equipment/equipment-properties/shield-properties.js";
+import { calculateBalancedAttributeSynergy } from "../../utils/index.js";
 import { CombatantProperties } from "../combatant-properties.js";
+import {
+  COUNTERATTACK_TRAIT_CHANCE_BY_RANK,
+  PARRY_TRAIT_CHANCE_BY_RANK,
+} from "../combatant-traits/index.js";
+import { CombatantTraitType } from "../combatant-traits/trait-types.js";
 import { CombatantAttributeRecord } from "./combatant-attribute-record.js";
 import { DERIVED_ATTRIBUTE_RATIO_LIST } from "./derived-attribute-ratios.js";
 import { CombatAttribute } from "./index.js";
 
 export class DerivedAttributeCalculator {
-  private inherentAttributes: Record<CombatAttribute, number>;
   constructor(
-    combatantProperties: CombatantProperties,
+    private combatantProperties: CombatantProperties,
     private totalsBeforeDerivation: Partial<Record<CombatAttribute, number>>
-  ) {
-    this.inherentAttributes = combatantProperties.attributeProperties.getInherentAttributes();
-  }
+  ) {}
 
   private computeSimpleDerivations() {
     const result: CombatantAttributeRecord = {};
@@ -28,15 +36,110 @@ export class DerivedAttributeCalculator {
     return result;
   }
 
-  private computeSpellPower() {
-    const totalSpiritOption = this.totalsBeforeDerivation[CombatAttribute.Spirit];
-    const spirit = totalSpiritOption || 0;
-    return spirit + this.inherentAttributes[CombatAttribute.SpellPower];
+  private computeSynergyDerivedAttribute(options: {
+    attribute: CombatAttribute;
+    baseValue: number;
+    synergyAttributeA: CombatAttribute;
+    synergyAttributeB: CombatAttribute;
+    synergyDivisor: number;
+  }) {
+    const { attribute, baseValue, synergyAttributeA, synergyAttributeB, synergyDivisor } = options;
+    const flatModifier = this.totalsBeforeDerivation[attribute] || 0;
+    const valueA = this.totalsBeforeDerivation[synergyAttributeA] || 0;
+    const valueB = this.totalsBeforeDerivation[synergyAttributeB] || 0;
+    const synergy = calculateBalancedAttributeSynergy(valueA, valueB);
+    return flatModifier + baseValue + synergy / synergyDivisor;
+  }
+
+  private computeBlockChance() {
+    const shieldProperties = this.combatantProperties.equipment.getEquippedShieldProperties();
+    if (shieldProperties === undefined) {
+      return 0;
+    }
+
+    const basePercentage = SHIELD_SIZE_BLOCK_RATE[shieldProperties.size] * 100;
+
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.BlockChance,
+      baseValue: basePercentage,
+      synergyAttributeA: CombatAttribute.Strength,
+      synergyAttributeB: CombatAttribute.Dexterity,
+      synergyDivisor: 7,
+    });
+
+    return Math.min(MAX_BLOCK_CHANCE * 100, final);
+  }
+
+  private computeBlockEffectiveness() {
+    const shieldProperties = this.combatantProperties.equipment.getEquippedShieldProperties();
+    if (shieldProperties === undefined) {
+      return 0;
+    }
+
+    const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION[shieldProperties.size] * 100;
+    const withShieldArmorClassBonus = baseDamageReduction + shieldProperties.armorClass / 3;
+
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.BlockEffectiveness,
+      baseValue: withShieldArmorClassBonus,
+      synergyAttributeA: CombatAttribute.Vitality,
+      synergyAttributeB: CombatAttribute.Agility,
+      synergyDivisor: 7,
+    });
+
+    return Math.min(MAX_BLOCK_REDUCTION * 100, final);
+  }
+
+  private computeParryChance() {
+    const parryTraitRank = this.combatantProperties.abilityProperties
+      .getTraitProperties()
+      .getTraitRank(CombatantTraitType.Parry);
+
+    const baseChance = PARRY_TRAIT_CHANCE_BY_RANK.get(parryTraitRank);
+    if (baseChance === undefined) {
+      return 0;
+    }
+    const basePercentage = baseChance * 100;
+
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.ParryChance,
+      baseValue: basePercentage,
+      synergyAttributeA: CombatAttribute.Strength,
+      synergyAttributeB: CombatAttribute.Dexterity,
+      synergyDivisor: 14,
+    });
+
+    return final;
+  }
+
+  private computeCounterattackChance() {
+    const counterattackTraitRank = this.combatantProperties.abilityProperties
+      .getTraitProperties()
+      .getTraitRank(CombatantTraitType.Counterattack);
+
+    const baseChance = COUNTERATTACK_TRAIT_CHANCE_BY_RANK.get(counterattackTraitRank);
+    if (baseChance === undefined) {
+      return 0;
+    }
+    const basePercentage = baseChance * 100;
+
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.CounterattackChance,
+      baseValue: basePercentage,
+      synergyAttributeA: CombatAttribute.Strength,
+      synergyAttributeB: CombatAttribute.Agility,
+      synergyDivisor: 14,
+    });
+
+    return final;
   }
 
   computeDerivedAttributes(): CombatantAttributeRecord {
     const bespokeDerivationScores = {
-      [CombatAttribute.SpellPower]: this.computeSpellPower(),
+      [CombatAttribute.BlockChance]: this.computeBlockChance(),
+      [CombatAttribute.BlockEffectiveness]: this.computeBlockEffectiveness(),
+      [CombatAttribute.ParryChance]: this.computeParryChance(),
+      [CombatAttribute.CounterattackChance]: this.computeCounterattackChance(),
     };
 
     const simpleDerivedAttributeScores = this.computeSimpleDerivations();

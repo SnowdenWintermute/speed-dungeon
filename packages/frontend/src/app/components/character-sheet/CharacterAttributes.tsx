@@ -114,21 +114,15 @@ export const CharacterAttributes = observer(({ widthOptionClass, hideHeader }: P
         <div>
           <ul>
             <li className="flex justify-between">
-              <div>Kinetic crit evasion:</div>
+              <div>Physical crit evasion:</div>
               <div>
-                {Math.floor(combatantProperties.mitigationProperties.getKineticCritEvasion() * 100)}
+                {Math.round(combatantProperties.mitigationProperties.getPhysicalCritEvasion() * 100)}
                 %
               </div>
             </li>
             <li className="flex justify-between">
-              <div>Incoming crit damage:</div>
-              <div>
-                -
-                {Math.floor(
-                  combatantProperties.mitigationProperties.getCritDamageReduction() * 100
-                )}
-                %
-              </div>
+              <div>Physical crit bonus damage received:</div>
+              <div>{totalAttributes[CombatAttribute.PhysicalCritDefense] * -1}%</div>
             </li>
             <li className="flex justify-between">
               <div>Magical healing received modifier:</div>

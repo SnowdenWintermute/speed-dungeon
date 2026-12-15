@@ -5,27 +5,28 @@ export enum CombatAttribute {
   Dexterity,
   Spirit,
   Vitality,
-
   Agility,
+
   ArmorClass,
   ArmorPenetration,
   Accuracy,
   Evasion,
 
-  KineticCritEvasion,
-  KineticCritDefense,
+  PhysicalCritEvasion, //
+  PhysicalCritDefense, //
   MagicDefense, //
   PercentMagicalHealingReceivedModifier, //
   SpellPower, //
-  BlockChance,
-  BlockEffectiveness,
-  ParryChance,
-  CounterattackChance,
+  BlockChance, //
+  BlockEffectiveness, //
+  ParryChance, //
+  CounterattackChance, //
 
   MeleeCritMultiplier,
   MeleeCritChance,
-  FlatMeleeKineticDamageModifier,
-  FlatRangedKineticDamageModifier,
+  ProjectileCritChance,
+  PhysicalMeleeFlatDamageModifier,
+  PhysicalRangedFlatDamageModifier,
   LifestealPercentage, // percentage of damage dealt returned as hp
 
   Hp,
@@ -68,8 +69,8 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.Hp]: "HP",
   [CombatAttribute.Mp]: "MP",
   [CombatAttribute.ArmorPenetration]: "Armor Pen.",
-  [CombatAttribute.KineticCritEvasion]: "Kinetic Crit Evasion",
-  [CombatAttribute.KineticCritDefense]: "Kinetic Crit Defense",
+  [CombatAttribute.PhysicalCritEvasion]: "Physical Crit Evasion",
+  [CombatAttribute.PhysicalCritDefense]: "Physical Crit Defense",
   [CombatAttribute.MagicDefense]: "Magic Defense",
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: "Healing Received Modifer",
   [CombatAttribute.SpellPower]: "Spell Power",
@@ -79,9 +80,10 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.CounterattackChance]: "Counterattack Chance",
   [CombatAttribute.MeleeCritMultiplier]: "Melee Crit Multiplier",
   [CombatAttribute.MeleeCritChance]: "Melee Crit Chance",
-  [CombatAttribute.FlatMeleeKineticDamageModifier]: "Melee Kinetic Damage",
-  [CombatAttribute.FlatRangedKineticDamageModifier]: "Ranged Kinetic Damage",
-  [CombatAttribute.LifestealPercentage]: "Kinetic Lifesteal",
+  [CombatAttribute.ProjectileCritChance]: "Projectile Crit Chance",
+  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: "Melee Physical Damage",
+  [CombatAttribute.PhysicalRangedFlatDamageModifier]: "Ranged Physical Damage",
+  [CombatAttribute.LifestealPercentage]: "Physical Lifesteal",
 };
 
 export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
@@ -98,11 +100,11 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
   [CombatAttribute.Strength]:
     "Increases damage, crit chance, crit multiplier and armor penetration for melee attacks. Increases block, parry and counterattack chance.",
   [CombatAttribute.Vitality]:
-    "Increases hit points and damage reduction on shield block. Reduces incoming crit damage from all sources.",
+    "Increases hit points and damage reduction on shield block. Reduces incoming crit damage from physical sources.",
   [CombatAttribute.Agility]: `Increases evasion, speed, chance to avoid being crit, damage reduced on block and counterattack chance.`,
-  [CombatAttribute.KineticCritEvasion]:
-    "Chance to take normal damage instead of a critical strike from kinetic attacks",
-  [CombatAttribute.KineticCritDefense]: "Reduced damage taken from kinetic critical strikes",
+  [CombatAttribute.PhysicalCritEvasion]:
+    "Chance to take normal damage instead of a critical strike from physical attacks",
+  [CombatAttribute.PhysicalCritDefense]: "Reduced damage taken from physical critical strikes",
   [CombatAttribute.MagicDefense]: "Damage reduced from magical attacks",
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: "Increases healing received",
   [CombatAttribute.SpellPower]: "Increases the damage or healing of magical abilities",
@@ -112,7 +114,8 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
   [CombatAttribute.CounterattackChance]: "",
   [CombatAttribute.MeleeCritMultiplier]: "",
   [CombatAttribute.MeleeCritChance]: "",
-  [CombatAttribute.FlatMeleeKineticDamageModifier]: "",
-  [CombatAttribute.FlatRangedKineticDamageModifier]: "",
+  [CombatAttribute.ProjectileCritChance]: "",
+  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: "",
+  [CombatAttribute.PhysicalRangedFlatDamageModifier]: "",
   [CombatAttribute.LifestealPercentage]: "",
 };

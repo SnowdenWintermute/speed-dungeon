@@ -9,7 +9,6 @@ import {
   PREFIX_TYPES,
   SUFFIX_TYPES,
   invariant,
-  iterateNumericEnum,
 } from "@speed-dungeon/common";
 import { assembleEnumMemberLookup } from "./workbook-reader.ts";
 
@@ -150,10 +149,25 @@ export const ATTRIBUTE_TABLE_SCHEMAS: AttributeTableSchema[] = [
   },
 ];
 
-/** every attribute is a column, and a blank cell means the entity has no value for it */
+/** the attributes authored by hand. the rest are only ever derived, so they have no column */
+export const AUTHORED_ATTRIBUTES = [
+  CombatAttribute.Strength,
+  CombatAttribute.Dexterity,
+  CombatAttribute.Spirit,
+  CombatAttribute.Vitality,
+  CombatAttribute.Agility,
+  CombatAttribute.ArmorClass,
+  CombatAttribute.ArmorPenetration,
+  CombatAttribute.Accuracy,
+  CombatAttribute.Evasion,
+  CombatAttribute.Hp,
+  CombatAttribute.Mp,
+];
+
+/** a blank cell means the entity has no value for that attribute */
 export function getAttributeSheetColumns(schema: AttributeTableSchema) {
   return [
     schema.keyColumn,
-    ...iterateNumericEnum(CombatAttribute).map((attribute) => CombatAttribute[attribute]),
+    ...AUTHORED_ATTRIBUTES.map((attribute) => CombatAttribute[attribute]),
   ];
 }

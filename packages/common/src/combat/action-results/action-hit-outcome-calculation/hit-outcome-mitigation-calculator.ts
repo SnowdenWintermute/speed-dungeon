@@ -9,7 +9,11 @@ import { CombatActionResource } from "../../combat-actions/combat-action-hit-out
 import { CombatActionComponent } from "../../combat-actions/index.js";
 import { ResourceChangePropertiesStrategy } from "../../combat-actions/action-implementations/resource-change-properties-strategy.js";
 import { ProhibitedTargetCombatantStates } from "../../combat-actions/prohibited-target-combatant-states.js";
-import { ResourceChange, ResourceChangeSource } from "../../hp-change-source-types.js";
+import {
+  ResourceChange,
+  ResourceChangeSource,
+  ResourceChangeSourceCategory,
+} from "../../hp-change-source-types.js";
 import { CombatantProperties } from "../../../combatants/combatant-properties.js";
 import { CombatantTraitType } from "../../../combatants/combatant-traits/trait-types.js";
 import { CombatActionRequiredRange } from "../../combat-actions/combat-action-range.js";
@@ -307,13 +311,13 @@ export class HitOutcomeMitigationCalculator {
 
     const critIsAvoidable =
       targetWillAttemptMitigation &&
-      HitOutcomeMitigationCalculator.resourceChangeIsKineticDamageToHitPoints(
+      HitOutcomeMitigationCalculator.resourceChangeIsPhysicalDamageToHitPoints(
         resourceType,
         resourceChangeSource
       );
 
     const targetCritAvoidance = critIsAvoidable
-      ? target.mitigationProperties.getKineticCritEvasion()
+      ? target.mitigationProperties.getPhysicalCritEvasion()
       : 0;
 
     const finalUnroundedCritChance = (actionBaseCritChance || 0) - targetCritAvoidance;
@@ -322,7 +326,7 @@ export class HitOutcomeMitigationCalculator {
     return bounded;
   }
 
-  static resourceChangeIsKineticDamageToHitPoints(
+  static resourceChangeIsPhysicalDamageToHitPoints(
     resourceType: CombatActionResource,
     resourceChangeSource: ResourceChangeSource
   ) {
@@ -333,7 +337,7 @@ export class HitOutcomeMitigationCalculator {
       return false;
     }
 
-    return resourceChangeSource.kineticDamageTypeOption !== undefined;
+    return resourceChangeSource.category === ResourceChangeSourceCategory.Physical;
   }
 
   static getParryChance(aggressor: IActionUser, defender: Combatant): NormalizedPercentage {
