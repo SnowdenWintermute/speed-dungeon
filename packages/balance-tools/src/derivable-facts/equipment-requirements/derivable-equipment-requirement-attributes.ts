@@ -8,7 +8,7 @@ export const DERIVABLE_EQUIPMENT_REQUIREMENT_ATTRIBUTES: Record<
   [DungeonRunAnalysis.MaxAccuracy]: [],
   [DungeonRunAnalysis.SampledDamage]: [
     CombatAttribute.Strength,
-    CombatAttribute.Dexterity,
+    CombatAttribute.Technique,
     CombatAttribute.Spirit,
   ],
   [DungeonRunAnalysis.ArmorClass]: [],

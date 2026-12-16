@@ -42,7 +42,7 @@ export const ARMOR_CLASS_TABLE_COLUMNS: DataTableColumn<ArmorClassTableRow>[] = 
   bySlotColumn("head", EquipmentSlotId.Head),
   bySlotColumn("shield", EquipmentSlotId.OffHand),
   copiedAttributeColumn("str", CombatAttribute.Strength),
-  copiedAttributeColumn("dex", CombatAttribute.Dexterity),
+  copiedAttributeColumn("tec", CombatAttribute.Technique),
   copiedAttributeColumn("spr", CombatAttribute.Spirit),
   {
     header: "worn",

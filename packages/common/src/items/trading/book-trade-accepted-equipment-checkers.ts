@@ -22,7 +22,7 @@ export const BOOK_TRADE_ACCEPTED_EQUIPMENT_CHECKERS: Record<
 
     const { equipmentType } = equipment.equipmentBaseItemProperties;
 
-    // allow slashing 1h weapons with dex or accuracy
+    // allow slashing 1h weapons with tec or accuracy
     if (equipmentType === EquipmentType.OneHandedMeleeWeapon) {
       let isSlashing = false;
 
@@ -33,15 +33,15 @@ export const BOOK_TRADE_ACCEPTED_EQUIPMENT_CHECKERS: Record<
 
       if (!isSlashing) return false;
 
-      const requiredAttributes = [CombatAttribute.Dexterity, CombatAttribute.Accuracy];
+      const requiredAttributes = [CombatAttribute.Technique, CombatAttribute.Accuracy];
 
       if (equipment.hasAffixWithAttributes(requiredAttributes)) return true;
     }
 
-    // allow bows with dex, accuracy or evasion
+    // allow bows with tec, accuracy or evasion
     if (equipmentType === EquipmentType.TwoHandedRangedWeapon) {
       const requiredAttributes = [
-        CombatAttribute.Dexterity,
+        CombatAttribute.Technique,
         CombatAttribute.Accuracy,
         CombatAttribute.Evasion,
       ];

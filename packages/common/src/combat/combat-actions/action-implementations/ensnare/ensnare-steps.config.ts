@@ -208,10 +208,10 @@ export function getWebMaxHp(actionUser: IActionUser, actionRank: number) {
   const baseHpPerRank = 10;
   let hp = baseHpPerRank * actionRank;
 
-  // get action user's dex/str bonus for balanced values
+  // get action user's tec/str bonus for balanced values
   const strength = actionUser.getTotalAttributes()[CombatAttribute.Strength] || 0;
-  const dexterity = actionUser.getTotalAttributes()[CombatAttribute.Dexterity] || 0;
-  const attributeValueBonus = calculateBalancedAttributeSynergy(strength, dexterity);
+  const technique = actionUser.getTotalAttributes()[CombatAttribute.Technique] || 0;
+  const attributeValueBonus = calculateBalancedAttributeSynergy(strength, technique);
 
   hp += attributeValueBonus;
 

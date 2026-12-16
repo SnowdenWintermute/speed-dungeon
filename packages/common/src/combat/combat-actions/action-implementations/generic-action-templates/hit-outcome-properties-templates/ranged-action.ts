@@ -1,6 +1,5 @@
 import cloneDeep from "lodash.clonedeep";
 import { IActionUser } from "../../../../../action-user-context/action-user.js";
-import { CombatAttribute } from "../../../../../combatants/attributes/index.js";
 import {
   getStandardActionArmorPenetration,
   getStandardActionCritChance,
@@ -13,10 +12,10 @@ export const RANGED_ACTION_HIT_OUTCOME_PROPERTIES: CombatActionHitOutcomePropert
   ...cloneDeep(BASIC_ATTACK_HIT_OUTCOME_PROPERTIES),
   accuracyModifier: 0.9,
   getUnmodifiedCritChance: function (user: IActionUser): number {
-    return getStandardActionCritChance(user, [CombatAttribute.Dexterity]);
+    return getStandardActionCritChance(user);
   },
   getCritMultiplier: function (user: IActionUser): number {
-    return getStandardActionCritMultiplier(user, null);
+    return getStandardActionCritMultiplier(user);
   },
   getArmorPenetration: function (user: IActionUser): number {
     return getStandardActionArmorPenetration(user);

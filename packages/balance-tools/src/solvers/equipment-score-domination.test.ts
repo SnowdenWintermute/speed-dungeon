@@ -10,7 +10,7 @@ import { BestImprovementEquipmentSolver } from "./best-improvement.ts";
 import { EquipmentScoreDominationSolver } from "./equipment-score-domination.ts";
 import {
   EquipmentSolverTestItems,
-  totalDexterity,
+  totalTechnique,
   totalStrength,
 } from "./equipment-solver-test-items.ts";
 
@@ -46,9 +46,9 @@ class EquipmentScoreDominationFixture {
 
 describe("equipment score domination class", () => {
   it("filters simple case", () => {
-    const fixture = new EquipmentScoreDominationFixture([totalDexterity, totalStrength]);
-    const ringsFillingCapacity = Array.from({ length: 6 }, () => fixture.items.dexterityRing(2));
-    const dominatedRing = fixture.items.dexterityRing(1);
+    const fixture = new EquipmentScoreDominationFixture([totalTechnique, totalStrength]);
+    const ringsFillingCapacity = Array.from({ length: 6 }, () => fixture.items.techniqueRing(2));
+    const dominatedRing = fixture.items.techniqueRing(1);
 
     const unused = fixture.getCapacityDominatedEquipment([...ringsFillingCapacity, dominatedRing]);
 
@@ -57,13 +57,13 @@ describe("equipment score domination class", () => {
   });
 
   it("considers items with multiple axes", () => {
-    const fixture = new EquipmentScoreDominationFixture([totalDexterity, totalStrength]);
-    const dexterityRings = Array.from({ length: 6 }, () => fixture.items.dexterityRing(3));
+    const fixture = new EquipmentScoreDominationFixture([totalTechnique, totalStrength]);
+    const techniqueRings = Array.from({ length: 6 }, () => fixture.items.techniqueRing(3));
     const strengthRings = Array.from({ length: 6 }, () => fixture.items.strengthRing(3));
-    const hybridRing = fixture.items.dexterityAndStrengthRing(1, 1);
+    const hybridRing = fixture.items.techniqueAndStrengthRing(1, 1);
 
     const unused = fixture.getCapacityDominatedEquipment([
-      ...dexterityRings,
+      ...techniqueRings,
       ...strengthRings,
       hybridRing,
     ]);
@@ -72,9 +72,9 @@ describe("equipment score domination class", () => {
   });
 
   it("considers equipment that are compatible with multiple slot types", () => {
-    const fixture = new EquipmentScoreDominationFixture([totalDexterity]);
-    const greatAxes = Array.from({ length: 3 }, () => fixture.items.dexterityGreatAxe(2));
-    const shortSwords = Array.from({ length: 6 }, () => fixture.items.dexterityShortSword(1));
+    const fixture = new EquipmentScoreDominationFixture([totalTechnique]);
+    const greatAxes = Array.from({ length: 3 }, () => fixture.items.techniqueGreatAxe(2));
+    const shortSwords = Array.from({ length: 6 }, () => fixture.items.techniqueShortSword(1));
 
     const unused = fixture.getCapacityDominatedEquipment([...greatAxes, ...shortSwords]);
 
@@ -82,9 +82,9 @@ describe("equipment score domination class", () => {
   });
 
   it("marks dominated items that don't fit within multi-slot capacity", () => {
-    const fixture = new EquipmentScoreDominationFixture([totalDexterity]);
-    const swordsFillingCapacity = Array.from({ length: 6 }, () => fixture.items.dexterityShortSword(2));
-    const dominatedSword = fixture.items.dexterityShortSword(1);
+    const fixture = new EquipmentScoreDominationFixture([totalTechnique]);
+    const swordsFillingCapacity = Array.from({ length: 6 }, () => fixture.items.techniqueShortSword(2));
+    const dominatedSword = fixture.items.techniqueShortSword(1);
 
     const unused = fixture.getCapacityDominatedEquipment([
       ...swordsFillingCapacity,
@@ -96,7 +96,7 @@ describe("equipment score domination class", () => {
   });
 
   it("filters items with zero score on all axes", () => {
-    const fixture = new EquipmentScoreDominationFixture([totalDexterity]);
+    const fixture = new EquipmentScoreDominationFixture([totalTechnique]);
     const unscoredSword = fixture.items.plainShortSword();
 
     const unused = fixture.getCapacityDominatedEquipment([unscoredSword]);

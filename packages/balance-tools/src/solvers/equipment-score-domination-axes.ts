@@ -7,8 +7,8 @@ export const EQUIPMENT_SCORE_DOMINATION_AXES: Record<
 > = {
   [EquipmentScoreDominationAxis.Strength]: (equipment) =>
     equipment.getAffixAttributeValue(AffixType.Strength, CombatAttribute.Strength),
-  [EquipmentScoreDominationAxis.Dexterity]: (equipment) =>
-    equipment.getAffixAttributeValue(AffixType.Dexterity, CombatAttribute.Dexterity),
+  [EquipmentScoreDominationAxis.Technique]: (equipment) =>
+    equipment.getAffixAttributeValue(AffixType.Technique, CombatAttribute.Technique),
   [EquipmentScoreDominationAxis.Spirit]: (equipment) =>
     equipment.getAffixAttributeValue(AffixType.Spirit, CombatAttribute.Spirit),
   [EquipmentScoreDominationAxis.Accuracy]: (equipment) =>

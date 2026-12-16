@@ -6,7 +6,7 @@ import {
 } from "@speed-dungeon/common";
 import { GoalPerformanceChecker } from "./index.ts";
 
-/** the attribute scored is not always one that can be allocated: accuracy is bought with dexterity,
+/** the attribute scored is not always one that can be allocated: accuracy is bought with technique,
  * and that derivation may stop being one for one */
 export class TotalAttributeGoalPerformanceChecker implements GoalPerformanceChecker {
   constructor(

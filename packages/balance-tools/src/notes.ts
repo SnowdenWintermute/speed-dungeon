@@ -24,14 +24,14 @@
 // - declare equipment drop rates by encounter
 //
 // PLAYER ACCURACY
-// - declare the effect of attributes on accuracy. for example, "Dexterity"
+// - declare the effect of attributes on accuracy. for example, "Technique"
 //   can equal 1.5 accuracy per point.
 // - declare the affixes on equipment, their chances to appear, and their ranges
 // - calculate total accuracy available to a combatant by encounter based on available
 //   equipment and attribute points
 // - declare a designedAccuracyAllocationPercentage
 // - derive expectedAccuracy in each encounter from (availableAccuracy * designedAccuraceyAllocationPercentage)
-//   for all classes that don't tend to maximize dex for non-accuracy reasons (don't include bow users)
+//   for all classes that don't tend to maximize tec for non-accuracy reasons (don't include bow users)
 // MONSTER TOTAL EVASION
 // - declare a designedAverageChanceToHit
 // - derive monster evasion by floor from expectedAccuracy and designedAverageChanceToHit
@@ -58,7 +58,7 @@
 //   - a percentile of the weapon's availability by encounter. for example, if we declare 0.5 for the Short Sword,
 //     we can base the requirements off the attributes an average combatant had on floor 3 after the "middle" room's
 //     encounter
-//   - the attributes we want to require (declare spirit, dexterity, strength based on the weapon's flavor)
+//   - the attributes we want to require (declare spirit, technique, strength based on the weapon's flavor)
 //   - we may base requirements off of multiple simulated run types, like a weapon that should require some spirit
 //     but mostly strength could be based off the "most melee attack damage on target dummy" run's 0.8 availability
 //     percentile for its strength requirement, and the "most ice bolt damage on target dummy" run's 0.2 availability

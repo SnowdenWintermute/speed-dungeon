@@ -13,7 +13,7 @@ export class MaxAccuracyTable extends AnalysisSampleTable<MaxAccuracySample, Max
 
     return {
       fromAccuracyAffixOnGear: averageOf((bySource) => bySource.fromAccuracyAffixOnGear),
-      fromDexterityAffixOnGear: averageOf((bySource) => bySource.fromDexterityAffixOnGear),
+      fromTechniqueAffixOnGear: averageOf((bySource) => bySource.fromTechniqueAffixOnGear),
       fromAllocated: averageOf((bySource) => bySource.fromAllocated),
       fromInherent: averageOf((bySource) => bySource.fromInherent),
     };
@@ -23,7 +23,7 @@ export class MaxAccuracyTable extends AnalysisSampleTable<MaxAccuracySample, Max
     return Distribution.of(
       samples.map(
         ({ accuracyBySource }) =>
-          accuracyBySource.fromAccuracyAffixOnGear + accuracyBySource.fromDexterityAffixOnGear
+          accuracyBySource.fromAccuracyAffixOnGear + accuracyBySource.fromTechniqueAffixOnGear
       )
     );
   }

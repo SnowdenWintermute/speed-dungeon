@@ -2,17 +2,17 @@ import { iterateNumericEnum } from "../../utils/numeric-enum-iteration.js";
 
 export enum CombatAttribute {
   Strength,
-  Dexterity,
+  Technique,
   Spirit,
-  Vitality,
+  Fitness,
 
   ArmorClass,
   ArmorPenetration,
   Accuracy,
-  Evasion,
+  Evasion, //
 
-  PhysicalCritEvasion, //
-  PhysicalCritDefense, //
+  CritEvasion, //
+  CritDefense, //
   MagicDefense, //
   PercentMagicalHealingReceivedModifier, //
   SpellPower, //
@@ -21,11 +21,10 @@ export enum CombatAttribute {
   ParryChance, //
   CounterattackChance, //
 
-  MeleeCritMultiplier,
-  MeleeCritChance,
-  ProjectileCritChance,
-  PhysicalMeleeFlatDamageModifier,
-  PhysicalRangedFlatDamageModifier,
+  CritMultiplier, //
+  CritChance, //
+
+  FlatDamageModifier,
   LifestealPercentage, // percentage of damage dealt returned as hp
 
   Hp,
@@ -38,17 +37,17 @@ export enum CombatAttribute {
 export const COMBAT_ATTRIBUTES = iterateNumericEnum(CombatAttribute);
 
 export const CORE_ATTRIBUTES = [
-  CombatAttribute.Dexterity,
+  CombatAttribute.Technique,
   CombatAttribute.Spirit,
   CombatAttribute.Strength,
-  CombatAttribute.Vitality,
+  CombatAttribute.Fitness,
 ];
 
 export const ATTRIBUTE_POINT_ASSIGNABLE_ATTRIBUTES = [
   CombatAttribute.Strength,
-  CombatAttribute.Dexterity,
+  CombatAttribute.Technique,
   CombatAttribute.Spirit,
-  CombatAttribute.Vitality,
+  CombatAttribute.Fitness,
 ] as const;
 
 export type AttributePointAssignableAttributes =
@@ -56,17 +55,17 @@ export type AttributePointAssignableAttributes =
 
 export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.ArmorClass]: "Armor Class",
-  [CombatAttribute.Dexterity]: "Dexterity",
+  [CombatAttribute.Technique]: "Technique",
   [CombatAttribute.Strength]: "Strength",
   [CombatAttribute.Spirit]: "Spirit",
-  [CombatAttribute.Vitality]: "Vitality",
+  [CombatAttribute.Fitness]: "Fitness",
   [CombatAttribute.Accuracy]: "Accuracy",
   [CombatAttribute.Evasion]: "Evasion",
   [CombatAttribute.Hp]: "HP",
   [CombatAttribute.Mp]: "MP",
   [CombatAttribute.ArmorPenetration]: "Armor Pen.",
-  [CombatAttribute.PhysicalCritEvasion]: "Physical Crit Evasion",
-  [CombatAttribute.PhysicalCritDefense]: "Physical Crit Defense",
+  [CombatAttribute.CritEvasion]: "Crit Evasion",
+  [CombatAttribute.CritDefense]: "Crit Defense",
   [CombatAttribute.MagicDefense]: "Magic Defense",
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: "Healing Received Modifer",
   [CombatAttribute.SpellPower]: "Spell Power",
@@ -74,12 +73,10 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.BlockEffectiveness]: "Block Effectiveness",
   [CombatAttribute.ParryChance]: "Parry Chance",
   [CombatAttribute.CounterattackChance]: "Counterattack Chance",
-  [CombatAttribute.MeleeCritMultiplier]: "Melee Crit Multiplier",
-  [CombatAttribute.MeleeCritChance]: "Melee Crit Chance",
-  [CombatAttribute.ProjectileCritChance]: "Projectile Crit Chance",
-  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: "Melee Physical Damage",
-  [CombatAttribute.PhysicalRangedFlatDamageModifier]: "Ranged Physical Damage",
-  [CombatAttribute.LifestealPercentage]: "Physical Lifesteal",
+  [CombatAttribute.CritChance]: "Crit Chance",
+  [CombatAttribute.CritMultiplier]: "Crit Multiplier",
+  [CombatAttribute.FlatDamageModifier]: "Damage Modifier",
+  [CombatAttribute.LifestealPercentage]: "Lifesteal",
 };
 
 export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
@@ -89,17 +86,12 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
   [CombatAttribute.Evasion]: "Chance to avoid being hit.",
   [CombatAttribute.Hp]: "If reduced to zero the combatant can no longer take actions.",
   [CombatAttribute.Mp]: "The primary resource for using abilities.",
-  [CombatAttribute.Dexterity]:
-    "Increases accuracy, crit chance of melee and projectile attacks, kinetic projectile damage, block and parry chance.",
-  [CombatAttribute.Spirit]:
-    "Increases mana, spell damage and magical healing received. Reduces magical damage received.",
-  [CombatAttribute.Strength]:
-    "Increases damage, crit chance, crit multiplier and armor penetration for melee attacks. Increases block, parry and counterattack chance.",
-  [CombatAttribute.Vitality]:
-    "Increases hit points and damage reduction on shield block. Reduces incoming crit damage from physical sources.",
-  [CombatAttribute.PhysicalCritEvasion]:
-    "Chance to take normal damage instead of a critical strike from physical attacks",
-  [CombatAttribute.PhysicalCritDefense]: "Reduced damage taken from physical critical strikes",
+  [CombatAttribute.Technique]: "",
+  [CombatAttribute.Spirit]: "",
+  [CombatAttribute.Strength]: "",
+  [CombatAttribute.Fitness]: "",
+  [CombatAttribute.CritDefense]: "",
+  [CombatAttribute.CritEvasion]: "",
   [CombatAttribute.MagicDefense]: "Damage reduced from magical attacks",
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: "Increases healing received",
   [CombatAttribute.SpellPower]: "Increases the damage or healing of magical abilities",
@@ -107,10 +99,8 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
   [CombatAttribute.BlockEffectiveness]: "",
   [CombatAttribute.ParryChance]: "",
   [CombatAttribute.CounterattackChance]: "",
-  [CombatAttribute.MeleeCritMultiplier]: "",
-  [CombatAttribute.MeleeCritChance]: "",
-  [CombatAttribute.ProjectileCritChance]: "",
-  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: "",
-  [CombatAttribute.PhysicalRangedFlatDamageModifier]: "",
+  [CombatAttribute.CritChance]: "",
+  [CombatAttribute.CritMultiplier]: "",
+  [CombatAttribute.FlatDamageModifier]: "",
   [CombatAttribute.LifestealPercentage]: "",
 };

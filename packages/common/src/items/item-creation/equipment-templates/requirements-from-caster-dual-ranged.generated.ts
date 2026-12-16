@@ -44,111 +44,111 @@ export const EQUIPMENT_REQUIREMENTS_FROM_CASTER_DUAL_RANGED: EquipmentRequiremen
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.ShortSword,
     },
-    requirements: { [CombatAttribute.Strength]: 11, [CombatAttribute.Dexterity]: 6 },
+    requirements: { [CombatAttribute.Strength]: 11, [CombatAttribute.Technique]: 6 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.Blade,
     },
-    requirements: { [CombatAttribute.Strength]: 19, [CombatAttribute.Dexterity]: 11 },
+    requirements: { [CombatAttribute.Strength]: 19, [CombatAttribute.Technique]: 11 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.BroadSword,
     },
-    requirements: { [CombatAttribute.Strength]: 34, [CombatAttribute.Dexterity]: 21 },
+    requirements: { [CombatAttribute.Strength]: 34, [CombatAttribute.Technique]: 21 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.BastardSword,
     },
-    requirements: { [CombatAttribute.Strength]: 42, [CombatAttribute.Dexterity]: 24 },
+    requirements: { [CombatAttribute.Strength]: 42, [CombatAttribute.Technique]: 24 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.Dagger,
     },
-    requirements: { [CombatAttribute.Strength]: 3, [CombatAttribute.Dexterity]: 1 },
+    requirements: { [CombatAttribute.Strength]: 3, [CombatAttribute.Technique]: 1 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.Rapier,
     },
-    requirements: { [CombatAttribute.Strength]: 21, [CombatAttribute.Dexterity]: 13 },
+    requirements: { [CombatAttribute.Strength]: 21, [CombatAttribute.Technique]: 13 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.ShortSpear,
     },
-    requirements: { [CombatAttribute.Strength]: 35, [CombatAttribute.Dexterity]: 21 },
+    requirements: { [CombatAttribute.Strength]: 35, [CombatAttribute.Technique]: 21 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.Spear,
     },
-    requirements: { [CombatAttribute.Dexterity]: 8 },
+    requirements: { [CombatAttribute.Technique]: 8 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.SplittingMaul,
     },
-    requirements: { [CombatAttribute.Strength]: 22, [CombatAttribute.Dexterity]: 13 },
+    requirements: { [CombatAttribute.Strength]: 22, [CombatAttribute.Technique]: 13 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.BattleAxe,
     },
-    requirements: { [CombatAttribute.Strength]: 30, [CombatAttribute.Dexterity]: 17 },
+    requirements: { [CombatAttribute.Strength]: 30, [CombatAttribute.Technique]: 17 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.Glaive,
     },
-    requirements: { [CombatAttribute.Strength]: 36, [CombatAttribute.Dexterity]: 21 },
+    requirements: { [CombatAttribute.Strength]: 36, [CombatAttribute.Technique]: 21 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.Shield,
       baseItemType: Shield.CabinetDoor,
     },
-    requirements: { [CombatAttribute.Strength]: 2, [CombatAttribute.Dexterity]: 1 },
+    requirements: { [CombatAttribute.Strength]: 2, [CombatAttribute.Technique]: 1 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.Shield,
       baseItemType: Shield.Heater,
     },
-    requirements: { [CombatAttribute.Strength]: 14, [CombatAttribute.Dexterity]: 8 },
+    requirements: { [CombatAttribute.Strength]: 14, [CombatAttribute.Technique]: 8 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.Shield,
       baseItemType: Shield.Aspis,
     },
-    requirements: { [CombatAttribute.Strength]: 28, [CombatAttribute.Dexterity]: 15 },
+    requirements: { [CombatAttribute.Strength]: 28, [CombatAttribute.Technique]: 15 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.Shield,
       baseItemType: Shield.KiteShield,
     },
-    requirements: { [CombatAttribute.Strength]: 35, [CombatAttribute.Dexterity]: 21 },
+    requirements: { [CombatAttribute.Strength]: 35, [CombatAttribute.Technique]: 21 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.Shield,
       baseItemType: Shield.GothicShield,
     },
-    requirements: { [CombatAttribute.Strength]: 50, [CombatAttribute.Dexterity]: 30 },
+    requirements: { [CombatAttribute.Strength]: 50, [CombatAttribute.Technique]: 30 },
   },
 ];

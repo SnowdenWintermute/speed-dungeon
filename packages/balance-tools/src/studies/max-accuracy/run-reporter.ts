@@ -2,7 +2,7 @@ import {
   Combatant,
   CombatantProperties,
   CombatAttribute,
-  DEX_TO_ACCURACY_RATIO,
+  TECHNIQUE_TO_ACCURACY_RATIO,
   Equipment,
 } from "@speed-dungeon/common";
 import {
@@ -10,10 +10,10 @@ import {
   RoomReportingRunReporter,
 } from "../../analysis-runs/analysis-run-reporter.ts";
 
-/** every field is accuracy, including the ones dexterity supplies, so they read against each other */
+/** every field is accuracy, including the ones technique supplies, so they read against each other */
 export interface AccuracyBySource {
   fromAccuracyAffixOnGear: number;
-  fromDexterityAffixOnGear: number;
+  fromTechniqueAffixOnGear: number;
   fromAllocated: number;
   fromInherent: number;
 }
@@ -21,7 +21,7 @@ export interface AccuracyBySource {
 export interface MaxAccuracyCombatantReport extends AnalysisCombatantReport {
   /**
    * Read from the combatant. The sources below attribute it and will not re-sum to it exactly:
-   * getCombatantTotalAttributes derives accuracy from *total* dexterity and floors the result once,
+   * getCombatantTotalAttributes derives accuracy from *total* technique and floors the result once,
    * where attributing per source floors each source separately.
    */
   totalAccuracy: number;
@@ -41,7 +41,7 @@ export class MaxAccuracyRunReporter extends RoomReportingRunReporter<MaxAccuracy
     ]);
 
     return {
-      dexterity: fromEquipment[CombatAttribute.Dexterity],
+      technique: fromEquipment[CombatAttribute.Technique],
       fromAccuracyAffix: fromEquipment[CombatAttribute.Accuracy],
     };
   }
@@ -61,12 +61,12 @@ export class MaxAccuracyRunReporter extends RoomReportingRunReporter<MaxAccuracy
       totalAccuracy,
       accuracyBySource: {
         fromAccuracyAffixOnGear: gear.fromAccuracyAffix,
-        fromDexterityAffixOnGear: gear.dexterity * DEX_TO_ACCURACY_RATIO,
-        // accuracy itself is not point assignable, so every allocated point of it comes via dexterity
-        fromAllocated: allocated[CombatAttribute.Dexterity] * DEX_TO_ACCURACY_RATIO,
+        fromTechniqueAffixOnGear: gear.technique * TECHNIQUE_TO_ACCURACY_RATIO,
+        // accuracy itself is not point assignable, so every allocated point of it comes via technique
+        fromAllocated: allocated[CombatAttribute.Technique] * TECHNIQUE_TO_ACCURACY_RATIO,
         fromInherent:
           inherent[CombatAttribute.Accuracy] +
-          inherent[CombatAttribute.Dexterity] * DEX_TO_ACCURACY_RATIO,
+          inherent[CombatAttribute.Technique] * TECHNIQUE_TO_ACCURACY_RATIO,
       },
     };
   }

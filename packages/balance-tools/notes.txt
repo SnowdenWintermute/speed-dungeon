@@ -45,7 +45,7 @@ worries/complexities
 
 - some monsters are hard to kill because of a certain attribute like high evasion or armor class
   or magic resistence,
-  and visualizing that would require the dev sliding the character's allocation toward more dex
+  and visualizing that would require the dev sliding the character's allocation toward more tec
   or int
 - will need a similar chart as weapons for the various spells for damage tuning
     - feed action list into the min/max damage table
@@ -189,7 +189,7 @@ Unknowns to determine
   - How should armor class ranges be adjusted to meet desired outcomes
   - What attributes are characters likely to have room-by-room
     - and therefore what are reasonable attribute requirements for each equipment
-  - How should derived attributes be adjusted such as dex to accuracy
+  - How should derived attributes be adjusted such as tec to accuracy
   Hypothetical ranges and limits of power
     - How much stronger are parties with gear access in the high end 2nd and 3rd standard deviations
     - How much weaker are parties with gear access in the low end 2nd and 3rd standard deviations
@@ -285,25 +285,25 @@ Alternate approach to available auto attack damage
   - 1h melee
   - 2h melee
   - bow
-- find average available dex, str and accuracy per character equipment slot room by room
+- find average available tec, str and accuracy per character equipment slot room by room
   - example, on room 4 there are two body armors that have a total of +6 strength between them
   - there are three characters in the party and therefore 3 body armor slots to fill
   - +strength per slot in that run in that room is +2
   - on floor 6 we now have many body armors. the best 3 for +strength give a total of +15 between them
   - +strength per slot is +5 in that run in that room
-- from this we can know the average available str or dex on a full gear set, room by room
+- from this we can know the average available str or tec on a full gear set, room by room
 - for each character specialty, room by room
   - give them a fake weapon with the damage range equal to the average available range
     of their specialty's weapon type at that room. dual wielders get two fake 1h weapons.
   - have them take n/100ths (where n=a tuneable constant, their damage optimization intensity) of the
     average available desired attributes on gear sets. This will be avg available 
-    ( str + dex + ( accuracy/ DERIVED_ATTRIBUTE_MULTIPLIER )  )/ 3 of "generic offensive attributes"
+    ( str + tec + ( accuracy/ DERIVED_ATTRIBUTE_MULTIPLIER )  )/ 3 of "generic offensive attributes"
   - with their "generic offensive attributes", have them choose optimally between a mix of Strength
-    and dexterity and accuracy (1 point of accuracy from the pool = 1*DERIVED_ATTRIBUTE_MULTIPLIER)
+    and technique and accuracy (1 point of accuracy from the pool = 1*DERIVED_ATTRIBUTE_MULTIPLIER)
     to deal the most aveage damage per turn with their Attack action on a target dummy
     on that floor
   - do not allow their allocations to exceed average percentage of the pool the allocated attribute takes up.
-    For example, plain accuracy may take up about 20% of the average offensive attribute pool, and str/dex take 40% each.
+    For example, plain accuracy may take up about 20% of the average offensive attribute pool, and str/tec take 40% each.
     Their hypothetical allocations into each attribute should not exceed those counts.
   - then add their expected available discretionary points * n/100 as optimally distributed for damage
 
@@ -321,9 +321,9 @@ Columns, by room for a given specialty/class combo:
   - avg damage on target median
   - avg damage on target 90th percentile
   - runs excluded (for specialties that don't have their weapon available)
-  - avg str/dex/acc/flat available from gear/percent allocated
-  - str/dex from discretionary points/percent allocated
-  - str/dex from inherent attributes (subjob included)
+  - avg str/tec/acc/flat available from gear/percent allocated
+  - str/tec from discretionary points/percent allocated
+  - str/tec from inherent attributes (subjob included)
   - selected weapons by percent (in floor 2-4, Short Bow 24%, Composite Bow 55%)
   - weapons in specialty available by percent
 
@@ -369,7 +369,7 @@ RunReportAggregator
 
 BestImprovementEquipmentSolver
 - drop all items on ground
-- filter out dominated items (if exists seven +2 dex rings and one +1 dex ring, no one will want that +1 dex ring)
+- filter out dominated items (if exists seven +2 tec rings and one +1 tec ring, no one will want that +1 tec ring)
   - add them to the UnusedEquipment pile
 - sort equipment slots in random order
 - for each slot
@@ -398,8 +398,8 @@ BestImprovementEquipmentSolver
 AttackActionTable (by room, by CharacterBuildSpecification)
 - p10,median,p90 avg sampled damage on target dummy
 - avg across runs: 
-  - dex/str/acc/flatDmg on worn equipment
-  - dex/str allocated
-  - dex/str total (includes inherent)
+  - tec/str/acc/flatDmg on worn equipment
+  - tec/str allocated
+  - tec/str total (includes inherent)
   - holdables considered by percent
   - holdables worn mh/oh by percent

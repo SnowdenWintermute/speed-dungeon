@@ -5,17 +5,15 @@ import { CombatAttribute } from "./index.js";
 // the literal it replaced
 const ALL_ATTRIBUTES_AS_ZERO: Record<CombatAttribute, number> = {
   [CombatAttribute.Strength]: 0,
-  [CombatAttribute.Dexterity]: 0,
+  [CombatAttribute.Technique]: 0,
   [CombatAttribute.Spirit]: 0,
-  [CombatAttribute.Vitality]: 0,
+  [CombatAttribute.Fitness]: 0,
   [CombatAttribute.ArmorClass]: 0,
   [CombatAttribute.ArmorPenetration]: 0,
   [CombatAttribute.Accuracy]: 0,
   [CombatAttribute.Evasion]: 0,
   [CombatAttribute.Hp]: 0,
   [CombatAttribute.Mp]: 0,
-  [CombatAttribute.PhysicalCritEvasion]: 0,
-  [CombatAttribute.PhysicalCritDefense]: 0,
   [CombatAttribute.MagicDefense]: 0,
   [CombatAttribute.SpellPower]: 0,
   [CombatAttribute.PercentMagicalHealingReceivedModifier]: 0,
@@ -23,12 +21,12 @@ const ALL_ATTRIBUTES_AS_ZERO: Record<CombatAttribute, number> = {
   [CombatAttribute.BlockEffectiveness]: 0,
   [CombatAttribute.ParryChance]: 0,
   [CombatAttribute.CounterattackChance]: 0,
-  [CombatAttribute.MeleeCritMultiplier]: 0,
-  [CombatAttribute.MeleeCritChance]: 0,
-  [CombatAttribute.ProjectileCritChance]: 0,
-  [CombatAttribute.PhysicalMeleeFlatDamageModifier]: 0,
-  [CombatAttribute.PhysicalRangedFlatDamageModifier]: 0,
+  [CombatAttribute.FlatDamageModifier]: 0,
   [CombatAttribute.LifestealPercentage]: 0,
+  [CombatAttribute.CritEvasion]: 0,
+  [CombatAttribute.CritDefense]: 0,
+  [CombatAttribute.CritMultiplier]: 0,
+  [CombatAttribute.CritChance]: 0,
 };
 
 export function initializeCombatAttributeRecord(): Record<CombatAttribute, number> {

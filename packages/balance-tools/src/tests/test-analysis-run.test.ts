@@ -114,7 +114,7 @@ function mockCopiedProfileRooms() {
       room: 1,
       attributes: {
         [CombatAttribute.Strength]: floor * 5,
-        [CombatAttribute.Dexterity]: floor * 5,
+        [CombatAttribute.Technique]: floor * 5,
         [CombatAttribute.Spirit]: floor * 5,
       },
     });

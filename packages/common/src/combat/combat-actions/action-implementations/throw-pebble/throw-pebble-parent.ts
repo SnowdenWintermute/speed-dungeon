@@ -55,7 +55,7 @@ const hitOutcomeProperties = createHitOutcomeProperties(
           hitOutcomeProperties,
           actionRank,
           primaryTargetCombatantProperties,
-          CombatAttribute.Dexterity,
+          CombatAttribute.Technique,
           { usableWeaponsOnly: false, forceUnarmed: true }
         ),
     },

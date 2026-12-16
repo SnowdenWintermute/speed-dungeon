@@ -21,14 +21,14 @@ const SUFFIX_NAMES: Record<SuffixType, Record<number, string>> = {
     [4]: "Attunement",
     [5]: "Enlightenment",
   },
-  [AffixType.Dexterity]: {
-    [1]: "Dexterity",
+  [AffixType.Technique]: {
+    [1]: "Technique",
     [2]: "Proficiency",
     [3]: "Finesse",
     [4]: "Mastery",
     [5]: "Perfection",
   },
-  [AffixType.Vitality]: {
+  [AffixType.Fitness]: {
     [1]: "Fitness",
     [2]: "Conditioning",
     [3]: "Resilience",
@@ -55,6 +55,13 @@ const SUFFIX_NAMES: Record<SuffixType, Record<number, string>> = {
     [3]: "Destruction",
     [4]: "Devestation",
     [5]: "Annihilation",
+  },
+  [AffixType.FlatWeaponDamage]: {
+    [1]: "damage tier 1",
+    [2]: "damage tier 2",
+    [3]: "damage tier 3",
+    [4]: "damage tier 4",
+    [5]: "damage tier 5",
   },
   [AffixType.Durability]: {
     [1]: "Sturdiness",

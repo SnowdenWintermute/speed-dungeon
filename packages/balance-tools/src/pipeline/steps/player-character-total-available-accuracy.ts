@@ -29,10 +29,10 @@ export class PlayerCharacterTotalAvailableAccuracyBalanceStep implements Balanci
 
   compute(): PlayerCharacterTotalAvailableAccuracyByFloor {
     // from declared game constants we know
-    // - dex to accuracy ratio
+    // - tec to accuracy ratio
     // simulate dungeon runs to determine
-    // - average available loot on each floor and the dex/accuracy it provides on average
-    // - how much inherent dex/acc a player character has per character level
+    // - average available loot on each floor and the tec/accuracy it provides on average
+    // - how much inherent tec/acc a player character has per character level
     // - the average level a character will be on each floor
     // - the available allocatable attribute points a character has access to on each floor
     throw new Error("Method not implemented.");

@@ -193,9 +193,9 @@ export class AffixGenerator {
 
 const CORE_ATTRIBUTE_AFFIXES = [
   AffixType.Strength,
-  AffixType.Dexterity,
+  AffixType.Technique,
   AffixType.Spirit,
-  AffixType.Vitality,
+  AffixType.Fitness,
 ];
 
 const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
@@ -216,8 +216,8 @@ const ATTRIBUTE_AFFIX_ATTRIBUTES: Partial<Record<AffixType, CombatAttribute>> = 
   [AffixType.ArmorPenetration]: CombatAttribute.ArmorPenetration,
   [AffixType.Strength]: CombatAttribute.Strength,
   [AffixType.Spirit]: CombatAttribute.Spirit,
-  [AffixType.Dexterity]: CombatAttribute.Dexterity,
-  [AffixType.Vitality]: CombatAttribute.Vitality,
+  [AffixType.Technique]: CombatAttribute.Technique,
+  [AffixType.Fitness]: CombatAttribute.Fitness,
   [AffixType.Hp]: CombatAttribute.Hp,
 };
 

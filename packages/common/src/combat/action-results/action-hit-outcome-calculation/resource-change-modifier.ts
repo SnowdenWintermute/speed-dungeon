@@ -56,18 +56,15 @@ export class ResourceChangeModifier {
       critMultiplier = 1;
     }
 
-    this.resourceChange.value *= this.getPhysicalCritMultiplierAfterTargetReduction(critMultiplier);
+    this.resourceChange.value *= this.getCritMultiplierAfterTargetReduction(critMultiplier);
   }
 
-  private getPhysicalCritMultiplierAfterTargetReduction(critMultiplier: number) {
-    if (this.resourceChange.source.category !== ResourceChangeSourceCategory.Physical) {
-      return critMultiplier;
-    }
+  private getCritMultiplierAfterTargetReduction(critMultiplier: number) {
     if (!this.targetWillAttemptMitigation) {
       return critMultiplier;
     }
 
-    const modifier = this.target.mitigationProperties.getPhysicalCritDamageModifier();
+    const modifier = this.target.mitigationProperties.getCritDamageTakenModifier();
     // only the portion above a normal hit is reduced, so a fully mitigated crit still lands as a normal hit
     const critBonusMultiplier = critMultiplier - 1;
 

@@ -15,10 +15,10 @@ const BOOK_TRADE_ACCEPTED_EQUIPMENT_DESCRIPTIONS: Record<BookConsumableType, Rea
     <span>
       a{" "}
       <span className="font-bold">
-        one handed slashing melee weapon with the dexterity or accuracy attribute
+        one handed slashing melee weapon with the technique or accuracy attribute
       </span>{" "}
       OR a{" "}
-      <span className="font-bold">bow with the dexterity, accuracy or evasion attribute</span>
+      <span className="font-bold">bow with the technique, accuracy or evasion attribute</span>
     </span>
   ),
   [ConsumableType.MageSkillbook]: (

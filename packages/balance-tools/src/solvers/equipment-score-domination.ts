@@ -133,7 +133,7 @@ export class EquipmentScoreDominationSolver {
     return rankByEquipmentByAxisIndex;
   }
 
-  // if exists seven +2 dex rings and one +1 dex ring, no one will want that +1 dex ring
+  // if exists seven +2 tec rings and one +1 tec ring, no one will want that +1 tec ring
   getCapacityDominatedEquipment(equipmentBySlotType: Record<EquipmentSlotType, Equipment[]>) {
     const unusedEquipmentBySlotType = new Map<EquipmentSlotType, Set<Equipment>>();
 
@@ -143,7 +143,7 @@ export class EquipmentScoreDominationSolver {
 
       // An equipment may not be in the top capacity list for either score but it may be just below
       // the threshold on multiple capacities, so we can't discount it like a ring that gives
-      // +2 str +2 dex competing against six +3 dex and six +3 str rings when the party slot capacity
+      // +2 str +2 tec competing against six +3 tec and six +3 str rings when the party slot capacity
       // for rings is 6. Only discount it if it has a score on only one axis, and is not within the total
       // capacity across slot types for that equipment type.
       //

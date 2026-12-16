@@ -9,7 +9,7 @@ import {
   invariant,
 } from "@speed-dungeon/common";
 import { BestImprovementEquipmentSolver } from "./best-improvement.ts";
-import { EquipmentSolverTestItems, totalDexterity } from "./equipment-solver-test-items.ts";
+import { EquipmentSolverTestItems, totalTechnique } from "./equipment-solver-test-items.ts";
 import { AnalysisCharacterSpecification } from "../analysis-subjects/analysis-character-specification.ts";
 import { CharacterWeaponSpecialty } from "../analysis-subjects/character-weapon-specialty.ts";
 import { ALLOCATED_TOWARD_GOAL } from "../analysis-subjects/attribute-source.ts";
@@ -22,15 +22,15 @@ import { AnalysisGoal } from "../goal-performance-checkers/analysis-goal.ts";
 const PARTY_CHARACTER_COUNT = 2;
 const FINGER_SLOT_IDS = [EquipmentSlotId.FingerMain, EquipmentSlotId.FingerAlternate];
 
-const dexterityChecker: GoalPerformanceChecker = {
-  allocatableAttributes: [CombatAttribute.Dexterity],
-  equipmentScoreAxes: [totalDexterity],
+const techniqueChecker: GoalPerformanceChecker = {
+  allocatableAttributes: [CombatAttribute.Technique],
+  equipmentScoreAxes: [totalTechnique],
   checkPerformance: (combatant: Combatant) =>
-    combatant.getTotalAttributes()[CombatAttribute.Dexterity] ?? 0,
+    combatant.getTotalAttributes()[CombatAttribute.Technique] ?? 0,
 };
 
-/** every goal scores dexterity, so the solver is exercised without an attribute formula in the way */
-const constructDexterityChecker: GoalPerformanceCheckerConstructor = () => dexterityChecker;
+/** every goal scores technique, so the solver is exercised without an attribute formula in the way */
+const constructTechniqueChecker: GoalPerformanceCheckerConstructor = () => techniqueChecker;
 
 class BestImprovementFixture {
   private idGenerator = new IdGeneratorSequential({ saveHistory: false });
@@ -58,7 +58,7 @@ class BestImprovementFixture {
     const { party, analysisSpecsByCombatantId } = new AnalysisPartyBuilder().build(characterSpecs);
     const analysisSubjects = new AnalysisSubjects(
       analysisSpecsByCombatantId,
-      constructDexterityChecker,
+      constructTechniqueChecker,
       false
     );
 
@@ -102,8 +102,8 @@ describe("best improvement equipment solver", () => {
   it("equips rings in alternate finger slots after filling main finger slots", () => {
     const fixture = new BestImprovementFixture();
     // one ring per finger slot in the party, each an improvement over an empty slot
-    const rings = [8, 6, 4, 2].map((dexterity) =>
-      fixture.dropInRoom(fixture.items.dexterityRing(dexterity))
+    const rings = [8, 6, 4, 2].map((technique) =>
+      fixture.dropInRoom(fixture.items.techniqueRing(technique))
     );
 
     fixture.solve();
@@ -117,12 +117,12 @@ describe("best improvement equipment solver", () => {
   it("leaves equipped gear in place when a dropped item improves no one", () => {
     const fixture = new BestImprovementFixture();
     const startingRings = [
-      fixture.equipToCharacter(0, fixture.items.dexterityRing(8), EquipmentSlotId.FingerMain),
-      fixture.equipToCharacter(0, fixture.items.dexterityRing(7), EquipmentSlotId.FingerAlternate),
-      fixture.equipToCharacter(1, fixture.items.dexterityRing(6), EquipmentSlotId.FingerMain),
-      fixture.equipToCharacter(1, fixture.items.dexterityRing(5), EquipmentSlotId.FingerAlternate),
+      fixture.equipToCharacter(0, fixture.items.techniqueRing(8), EquipmentSlotId.FingerMain),
+      fixture.equipToCharacter(0, fixture.items.techniqueRing(7), EquipmentSlotId.FingerAlternate),
+      fixture.equipToCharacter(1, fixture.items.techniqueRing(6), EquipmentSlotId.FingerMain),
+      fixture.equipToCharacter(1, fixture.items.techniqueRing(5), EquipmentSlotId.FingerAlternate),
     ];
-    const unimprovingRing = fixture.dropInRoom(fixture.items.dexterityRing(4));
+    const unimprovingRing = fixture.dropInRoom(fixture.items.techniqueRing(4));
 
     const { unusedEquipment } = fixture.solve();
 
@@ -137,12 +137,12 @@ describe("best improvement equipment solver", () => {
   it("displaces a worn ring for a better one and reports the displaced ring as unused", () => {
     const fixture = new BestImprovementFixture();
     const startingRings = [
-      fixture.equipToCharacter(0, fixture.items.dexterityRing(2), EquipmentSlotId.FingerMain),
-      fixture.equipToCharacter(0, fixture.items.dexterityRing(2), EquipmentSlotId.FingerAlternate),
-      fixture.equipToCharacter(1, fixture.items.dexterityRing(2), EquipmentSlotId.FingerMain),
-      fixture.equipToCharacter(1, fixture.items.dexterityRing(2), EquipmentSlotId.FingerAlternate),
+      fixture.equipToCharacter(0, fixture.items.techniqueRing(2), EquipmentSlotId.FingerMain),
+      fixture.equipToCharacter(0, fixture.items.techniqueRing(2), EquipmentSlotId.FingerAlternate),
+      fixture.equipToCharacter(1, fixture.items.techniqueRing(2), EquipmentSlotId.FingerMain),
+      fixture.equipToCharacter(1, fixture.items.techniqueRing(2), EquipmentSlotId.FingerAlternate),
     ];
-    const upgrade = fixture.dropInRoom(fixture.items.dexterityRing(9));
+    const upgrade = fixture.dropInRoom(fixture.items.techniqueRing(9));
 
     const { unusedEquipment } = fixture.solve();
 

@@ -118,19 +118,19 @@ export class MitigationProperties extends CombatantSubsystem implements Serializ
     return abilityProperties.getTraitProperties().inherentKineticDamageTypeAffinities;
   }
 
-  getPhysicalCritEvasion(): NormalizedPercentage {
+  getCritEvasion(): NormalizedPercentage {
     const modifierAsPercentage =
       this.getCombatantProperties().attributeProperties.getAttributeValue(
-        CombatAttribute.PhysicalCritEvasion
+        CombatAttribute.CritEvasion
       );
 
     return modifierAsPercentage / 100;
   }
 
-  getPhysicalCritDamageModifier(): NormalizedPercentage {
+  getCritDamageTakenModifier(): NormalizedPercentage {
     const modifierAsPercentage =
       this.getCombatantProperties().attributeProperties.getAttributeValue(
-        CombatAttribute.PhysicalCritDefense
+        CombatAttribute.CritDefense
       );
 
     return Math.max(-1, (modifierAsPercentage / 100) * -1);

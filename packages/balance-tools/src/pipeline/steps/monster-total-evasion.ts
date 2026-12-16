@@ -23,7 +23,7 @@ export class MonsterTotalEvasionBalanceStep implements BalancingStep<
   ): AverageMonsterTotalEvasionByFloor {
     // - derive expectedAccuracy in each encounter from
     //   (total available allocatable accuracy * designedAccuraceyAllocationPercentage)
-    //   for all classes that don't tend to maximize dex for non-accuracy reasons (don't include bow users)
+    //   for all classes that don't tend to maximize tec for non-accuracy reasons (don't include bow users)
     throw new Error("Method not implemented.");
   }
 }

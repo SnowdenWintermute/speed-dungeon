@@ -311,14 +311,12 @@ export class HitOutcomeMitigationCalculator {
 
     const critIsAvoidable =
       targetWillAttemptMitigation &&
-      HitOutcomeMitigationCalculator.resourceChangeIsPhysicalDamageToHitPoints(
+      HitOutcomeMitigationCalculator.resourceChangeIsDamageToHitPoints(
         resourceType,
         resourceChangeSource
       );
 
-    const targetCritAvoidance = critIsAvoidable
-      ? target.mitigationProperties.getPhysicalCritEvasion()
-      : 0;
+    const targetCritAvoidance = critIsAvoidable ? target.mitigationProperties.getCritEvasion() : 0;
 
     const finalUnroundedCritChance = (actionBaseCritChance || 0) - targetCritAvoidance;
     const bounded = Math.max(0, Math.min(MAX_CRIT_CHANCE, finalUnroundedCritChance));
@@ -326,7 +324,7 @@ export class HitOutcomeMitigationCalculator {
     return bounded;
   }
 
-  static resourceChangeIsPhysicalDamageToHitPoints(
+  static resourceChangeIsDamageToHitPoints(
     resourceType: CombatActionResource,
     resourceChangeSource: ResourceChangeSource
   ) {
@@ -336,8 +334,6 @@ export class HitOutcomeMitigationCalculator {
     if (resourceChangeSource.isHealing) {
       return false;
     }
-
-    return resourceChangeSource.category === ResourceChangeSourceCategory.Physical;
   }
 
   static getParryChance(aggressor: IActionUser, defender: Combatant): NormalizedPercentage {

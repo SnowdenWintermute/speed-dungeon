@@ -29,7 +29,7 @@ export const MAX_ACCURACY_TABLE_COLUMNS: DataTableColumn<MaxAccuracyTableRow>[] 
   },
   { header: "gearMed", renderCell: (row) => Math.floor(row.accuracyFromEquipment.median) },
   bySourceColumn("fromAccGear", "fromAccuracyAffixOnGear"),
-  bySourceColumn("fromDexGear", "fromDexterityAffixOnGear"),
+  bySourceColumn("fromTecGear", "fromTechniqueAffixOnGear"),
   bySourceColumn("fromAlloc", "fromAllocated"),
   bySourceColumn("fromInher", "fromInherent"),
   {

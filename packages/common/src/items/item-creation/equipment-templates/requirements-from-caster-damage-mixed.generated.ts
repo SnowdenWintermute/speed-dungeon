@@ -102,21 +102,21 @@ export const EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED: EquipmentRequireme
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.RuneSword,
     },
-    requirements: { [CombatAttribute.Dexterity]: 22, [CombatAttribute.Spirit]: 24 },
+    requirements: { [CombatAttribute.Technique]: 22, [CombatAttribute.Spirit]: 24 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.EtherBlade,
     },
-    requirements: { [CombatAttribute.Dexterity]: 20, [CombatAttribute.Spirit]: 22 },
+    requirements: { [CombatAttribute.Technique]: 20, [CombatAttribute.Spirit]: 22 },
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.IceBlade,
     },
-    requirements: { [CombatAttribute.Dexterity]: 10, [CombatAttribute.Spirit]: 8 },
+    requirements: { [CombatAttribute.Technique]: 10, [CombatAttribute.Spirit]: 8 },
   },
   {
     baseItem: {
@@ -172,6 +172,6 @@ export const EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED: EquipmentRequireme
       equipmentType: EquipmentType.TwoHandedRangedWeapon,
       baseItemType: TwoHandedRangedWeapon.EtherBow,
     },
-    requirements: { [CombatAttribute.Dexterity]: 27, [CombatAttribute.Spirit]: 32 },
+    requirements: { [CombatAttribute.Technique]: 27, [CombatAttribute.Spirit]: 32 },
   },
 ];

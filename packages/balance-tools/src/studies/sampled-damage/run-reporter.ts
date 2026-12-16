@@ -3,7 +3,7 @@ import {
   Combatant,
   CombatantProperties,
   CombatAttribute,
-  DEX_TO_ACCURACY_RATIO,
+  TECHNIQUE_TO_ACCURACY_RATIO,
   Equipment,
   EquipmentSlotId,
   getTooltipOffensiveSpec,
@@ -22,7 +22,7 @@ import { SampledAction } from "../../goal-performance-checkers/sampled-action-se
 
 export enum SampledDamageContributingAttribute {
   Strength,
-  Dexterity,
+  Technique,
   Spirit,
   Accuracy,
   FlatDamage,
@@ -116,11 +116,11 @@ export class SampledDamageRunReporter extends RoomReportingRunReporter<SampledDa
     const fromEquipment = Equipment.getAttributesOnEquipmentList(equippedItems);
 
     result[SampledDamageContributingAttribute.Strength] = fromEquipment[CombatAttribute.Strength];
-    result[SampledDamageContributingAttribute.Dexterity] = fromEquipment[CombatAttribute.Dexterity];
+    result[SampledDamageContributingAttribute.Technique] = fromEquipment[CombatAttribute.Technique];
     result[SampledDamageContributingAttribute.Spirit] = fromEquipment[CombatAttribute.Spirit];
     result[SampledDamageContributingAttribute.Accuracy] =
       fromEquipment[CombatAttribute.Accuracy] +
-      fromEquipment[CombatAttribute.Dexterity] * DEX_TO_ACCURACY_RATIO;
+      fromEquipment[CombatAttribute.Technique] * TECHNIQUE_TO_ACCURACY_RATIO;
 
     // flat damage is not an attribute, so it is not in that record. weapon flat damage is already
     // inside the weapon's damage range, so only rings and amulets with +damage are counted here
@@ -138,13 +138,13 @@ export class SampledDamageRunReporter extends RoomReportingRunReporter<SampledDa
   ): ContributionsByAttribute {
     return {
       [SampledDamageContributingAttribute.Strength]: attributes[CombatAttribute.Strength],
-      [SampledDamageContributingAttribute.Dexterity]: attributes[CombatAttribute.Dexterity],
+      [SampledDamageContributingAttribute.Technique]: attributes[CombatAttribute.Technique],
       [SampledDamageContributingAttribute.Spirit]: attributes[CombatAttribute.Spirit],
       // you can't allocate to accuracy, but reading it the same way as inherent keeps the two
       // sources comparable
       [SampledDamageContributingAttribute.Accuracy]:
         attributes[CombatAttribute.Accuracy] +
-        attributes[CombatAttribute.Dexterity] * DEX_TO_ACCURACY_RATIO,
+        attributes[CombatAttribute.Technique] * TECHNIQUE_TO_ACCURACY_RATIO,
       [SampledDamageContributingAttribute.FlatDamage]: 0,
     };
   }

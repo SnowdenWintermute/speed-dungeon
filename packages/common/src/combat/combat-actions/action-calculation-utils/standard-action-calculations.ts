@@ -1,36 +1,13 @@
-import {
-  BASE_CRIT_CHANCE,
-  BASE_CRIT_MULTIPLIER,
-  CRIT_ATTRIBUTE_TO_CRIT_CHANCE_RATIO,
-} from "../../../app-consts.js";
 import { CombatAttribute } from "../../../combatants/attributes/index.js";
 import { IActionUser } from "../../../action-user-context/action-user.js";
 
-export function getStandardActionCritChance(
-  actionUser: IActionUser,
-  critChanceAttributes: CombatAttribute[]
-) {
-  const userAttributes = actionUser.getTotalAttributes();
-  let total = 0;
-  for (const attribute of critChanceAttributes) {
-    total += (userAttributes[attribute] || 0) * CRIT_ATTRIBUTE_TO_CRIT_CHANCE_RATIO;
-  }
-
-  return total + BASE_CRIT_CHANCE;
+export function getStandardActionCritChance(actionUser: IActionUser) {
+  return actionUser.getTotalAttributes()[CombatAttribute.CritChance] || 0;
 }
 
-export function getStandardActionCritMultiplier(
-  actionUser: IActionUser,
-  critMultiplierAttribute: null | CombatAttribute
-) {
-  const critMultiplier = BASE_CRIT_MULTIPLIER;
-  const userAttributes = actionUser.getTotalAttributes();
-  let multiplierAttribute = 0;
-  if (critMultiplierAttribute !== null) {
-    multiplierAttribute = userAttributes[critMultiplierAttribute] || 0;
-  }
-
-  return critMultiplier + multiplierAttribute / 100;
+export function getStandardActionCritMultiplier(actionUser: IActionUser) {
+  const asPercentage = actionUser.getTotalAttributes()[CombatAttribute.CritMultiplier] || 0;
+  return asPercentage / 100;
 }
 
 export function getStandardActionArmorPenetration(user: IActionUser) {

@@ -45,7 +45,7 @@ const hitOutcomeProperties = createHitOutcomeProperties(
 
 const config: CombatActionComponentConfig = {
   description:
-    "Throw a net that forces flyers to the ground, reduces their evasion and forces them to only target the net or themself. Net's hit points are based on user's level and a combination of their dexterity and strength with a balance of both being the most effective.",
+    "Throw a net that forces flyers to the ground, reduces their evasion and forces them to only target the net or themself. Net's hit points are based on user's level and a combination of their technique and strength with a balance of both being the most effective.",
   prerequisiteAbilities: [],
   getByRankDescriptions: (user) => {
     const toReturn: Record<number, string> = {};

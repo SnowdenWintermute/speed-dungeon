@@ -14,9 +14,9 @@ import { assembleEnumMemberLookup } from "./workbook-reader.ts";
 
 const REQUIREMENT_COLUMNS: Partial<Record<CombatAttribute, string>> = {
   [CombatAttribute.Strength]: "reqStr",
-  [CombatAttribute.Dexterity]: "reqDex",
+  [CombatAttribute.Technique]: "reqTec",
   [CombatAttribute.Spirit]: "reqSpr",
-  [CombatAttribute.Vitality]: "reqVit",
+  [CombatAttribute.Fitness]: "reqFit",
 };
 
 export function getRequirementColumn(attribute: CombatAttribute) {
@@ -85,7 +85,7 @@ export const AFFIX_OVERRIDES_SHEET = {
 
 /**
  * Which build each equipment is meant for, and how deep into its drop curve to read that build from.
- * The reqStr..reqVit columns on the equipment sheets stay as manual overrides of what this derives.
+ * The reqStr..reqFit columns on the equipment sheets stay as manual overrides of what this derives.
  */
 const STUDY_COLUMN = "study";
 
@@ -151,9 +151,9 @@ export const ATTRIBUTE_TABLE_SCHEMAS: AttributeTableSchema[] = [
 /** the attributes authored by hand. the rest are only ever derived, so they have no column */
 export const AUTHORED_ATTRIBUTES = [
   CombatAttribute.Strength,
-  CombatAttribute.Dexterity,
+  CombatAttribute.Technique,
   CombatAttribute.Spirit,
-  CombatAttribute.Vitality,
+  CombatAttribute.Fitness,
   CombatAttribute.ArmorClass,
   CombatAttribute.ArmorPenetration,
   CombatAttribute.Accuracy,

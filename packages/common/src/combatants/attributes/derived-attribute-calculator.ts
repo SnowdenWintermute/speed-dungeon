@@ -1,4 +1,9 @@
-import { MAX_BLOCK_CHANCE, MAX_BLOCK_REDUCTION } from "../../app-consts.js";
+import {
+  BASE_CRIT_CHANCE,
+  BASE_CRIT_MULTIPLIER,
+  MAX_BLOCK_CHANCE,
+  MAX_BLOCK_REDUCTION,
+} from "../../app-consts.js";
 import {
   SHIELD_SIZE_BLOCK_RATE,
   SHIELD_SIZE_DAMAGE_REDUCTION,
@@ -63,7 +68,7 @@ export class DerivedAttributeCalculator {
       attribute: CombatAttribute.BlockChance,
       baseValue: basePercentage,
       synergyAttributeA: CombatAttribute.Strength,
-      synergyAttributeB: CombatAttribute.Dexterity,
+      synergyAttributeB: CombatAttribute.Technique,
       synergyDivisor: 7,
     });
 
@@ -82,8 +87,8 @@ export class DerivedAttributeCalculator {
     const final = this.computeSynergyDerivedAttribute({
       attribute: CombatAttribute.BlockEffectiveness,
       baseValue: withShieldArmorClassBonus,
-      synergyAttributeA: CombatAttribute.Vitality,
-      synergyAttributeB: CombatAttribute.Dexterity,
+      synergyAttributeA: CombatAttribute.Fitness,
+      synergyAttributeB: CombatAttribute.Technique,
       synergyDivisor: 7,
     });
 
@@ -105,7 +110,7 @@ export class DerivedAttributeCalculator {
       attribute: CombatAttribute.ParryChance,
       baseValue: basePercentage,
       synergyAttributeA: CombatAttribute.Strength,
-      synergyAttributeB: CombatAttribute.Dexterity,
+      synergyAttributeB: CombatAttribute.Technique,
       synergyDivisor: 14,
     });
 
@@ -127,8 +132,32 @@ export class DerivedAttributeCalculator {
       attribute: CombatAttribute.CounterattackChance,
       baseValue: basePercentage,
       synergyAttributeA: CombatAttribute.Strength,
-      synergyAttributeB: CombatAttribute.Vitality,
+      synergyAttributeB: CombatAttribute.Fitness,
       synergyDivisor: 14,
+    });
+
+    return final;
+  }
+
+  private computeEvasion() {
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.Evasion,
+      baseValue: 0,
+      synergyAttributeA: CombatAttribute.Technique,
+      synergyAttributeB: CombatAttribute.Fitness,
+      synergyDivisor: 2,
+    });
+
+    return final;
+  }
+
+  private computeMagicDefense() {
+    const final = this.computeSynergyDerivedAttribute({
+      attribute: CombatAttribute.MagicDefense,
+      baseValue: 0,
+      synergyAttributeA: CombatAttribute.Spirit,
+      synergyAttributeB: CombatAttribute.Fitness,
+      synergyDivisor: 5,
     });
 
     return final;
@@ -140,6 +169,10 @@ export class DerivedAttributeCalculator {
       [CombatAttribute.BlockEffectiveness]: this.computeBlockEffectiveness(),
       [CombatAttribute.ParryChance]: this.computeParryChance(),
       [CombatAttribute.CounterattackChance]: this.computeCounterattackChance(),
+      [CombatAttribute.Evasion]: this.computeEvasion(),
+      [CombatAttribute.CritChance]: BASE_CRIT_CHANCE,
+      [CombatAttribute.CritMultiplier]: BASE_CRIT_MULTIPLIER,
+      [CombatAttribute.MagicDefense]: this.computeMagicDefense(),
     };
 
     const simpleDerivedAttributeScores = this.computeSimpleDerivations();

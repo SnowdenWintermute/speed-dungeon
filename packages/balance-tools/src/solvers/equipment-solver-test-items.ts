@@ -12,8 +12,8 @@ import {
   TwoHandedMeleeWeapon,
 } from "@speed-dungeon/common";
 
-export const totalDexterity = (equipment: Equipment) =>
-  equipment.getAffixAttributeValue(AffixType.Dexterity, CombatAttribute.Dexterity);
+export const totalTechnique = (equipment: Equipment) =>
+  equipment.getAffixAttributeValue(AffixType.Technique, CombatAttribute.Technique);
 
 export const totalStrength = (equipment: Equipment) =>
   equipment.getAffixAttributeValue(AffixType.Strength, CombatAttribute.Strength);
@@ -32,10 +32,10 @@ export class EquipmentSolverTestItems {
     return { combatAttributes: { [attribute]: value }, equipmentTraits: {}, tier: 1 };
   }
 
-  dexterityRing(dexterity: number) {
+  techniqueRing(technique: number) {
     return this.itemBuilder
       .ring()
-      .suffix(AffixType.Dexterity, this.attributeAffix(CombatAttribute.Dexterity, dexterity))
+      .suffix(AffixType.Technique, this.attributeAffix(CombatAttribute.Technique, technique))
       .build(this.idGenerator);
   }
 
@@ -46,18 +46,18 @@ export class EquipmentSolverTestItems {
       .build(this.idGenerator);
   }
 
-  dexterityAndStrengthRing(dexterity: number, strength: number) {
+  techniqueAndStrengthRing(technique: number, strength: number) {
     return this.itemBuilder
       .ring()
-      .suffix(AffixType.Dexterity, this.attributeAffix(CombatAttribute.Dexterity, dexterity))
+      .suffix(AffixType.Technique, this.attributeAffix(CombatAttribute.Technique, technique))
       .suffix(AffixType.Strength, this.attributeAffix(CombatAttribute.Strength, strength))
       .build(this.idGenerator);
   }
 
-  dexterityShortSword(dexterity: number) {
+  techniqueShortSword(technique: number) {
     return this.itemBuilder
       .oneHandedMeleeWeapon(OneHandedMeleeWeapon.ShortSword)
-      .suffix(AffixType.Dexterity, this.attributeAffix(CombatAttribute.Dexterity, dexterity))
+      .suffix(AffixType.Technique, this.attributeAffix(CombatAttribute.Technique, technique))
       .build(this.idGenerator);
   }
 
@@ -67,10 +67,10 @@ export class EquipmentSolverTestItems {
       .build(this.idGenerator);
   }
 
-  dexterityGreatAxe(dexterity: number) {
+  techniqueGreatAxe(technique: number) {
     return this.itemBuilder
       .twoHandedMeleeWeapon(TwoHandedMeleeWeapon.GreatAxe)
-      .suffix(AffixType.Dexterity, this.attributeAffix(CombatAttribute.Dexterity, dexterity))
+      .suffix(AffixType.Technique, this.attributeAffix(CombatAttribute.Technique, technique))
       .build(this.idGenerator);
   }
 }

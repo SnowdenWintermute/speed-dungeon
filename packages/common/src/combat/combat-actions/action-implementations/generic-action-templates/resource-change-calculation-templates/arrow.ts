@@ -19,7 +19,7 @@ export const ARROW_RESOURCE_CHANGE_CALCULATORS = {
       hitOutcomeProperties,
       actionRank,
       primaryTargetCombatantProperties,
-      CombatAttribute.Dexterity,
+      CombatAttribute.Technique,
       // allow unusable weapons because it may be the case that the bow breaks
       // but the projectile has yet to caluclate it's hit, and it should still consider
       // the bow it was fired from

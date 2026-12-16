@@ -25,12 +25,12 @@ const ICE_BOLT_RANK = 1 as ActionRank;
 export const ANALYSIS_GOAL_SPECS: Record<AnalysisGoal, GoalPerformanceCheckerSpec> = {
   [AnalysisGoal.TotalAccuracy]: {
     typeConfig: { type: GoalPerformanceCheckerType.TotalAccuracy },
-    allocatableAttributes: [CombatAttribute.Dexterity],
+    allocatableAttributes: [CombatAttribute.Technique],
     // every build starts holding something other than its specialty, so requiring it here would zero
     // out inherent, allocated and ring accuracy in exactly the rooms no specialty weapon dropped in
     requiresHoldableSpecialty: false,
     equipmentScoreAxes: [
-      EquipmentScoreDominationAxis.Dexterity,
+      EquipmentScoreDominationAxis.Technique,
       EquipmentScoreDominationAxis.Accuracy,
     ],
   },
@@ -40,11 +40,11 @@ export const ANALYSIS_GOAL_SPECS: Record<AnalysisGoal, GoalPerformanceCheckerSpe
       type: GoalPerformanceCheckerType.SampledDamageOnTargetDummy,
       actionSelection: { type: SampledActionSelectionType.WeaponAttacks },
     },
-    allocatableAttributes: [CombatAttribute.Strength, CombatAttribute.Dexterity],
+    allocatableAttributes: [CombatAttribute.Strength, CombatAttribute.Technique],
     requiresHoldableSpecialty: true,
     equipmentScoreAxes: [
       EquipmentScoreDominationAxis.Strength,
-      EquipmentScoreDominationAxis.Dexterity,
+      EquipmentScoreDominationAxis.Technique,
       EquipmentScoreDominationAxis.Accuracy,
       EquipmentScoreDominationAxis.NonWeaponFlatDamage,
       EquipmentScoreDominationAxis.WeaponDamageAverage,
@@ -66,12 +66,12 @@ export const ANALYSIS_GOAL_SPECS: Record<AnalysisGoal, GoalPerformanceCheckerSpe
       },
     },
 
-    allocatableAttributes: [CombatAttribute.Spirit, CombatAttribute.Dexterity],
+    allocatableAttributes: [CombatAttribute.Spirit, CombatAttribute.Technique],
     requiresHoldableSpecialty: true,
     equipmentScoreAxes: [
       EquipmentScoreDominationAxis.Spirit,
       EquipmentScoreDominationAxis.Accuracy,
-      EquipmentScoreDominationAxis.Dexterity,
+      EquipmentScoreDominationAxis.Technique,
     ],
   },
 
