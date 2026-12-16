@@ -13,7 +13,7 @@ export function getModifiedWeaponDamageRange(
   const finalDamageMultiplier = 1 + traitPercentDamageBonus / 100;
 
   const suffixes = affixes[AffixCategory.Suffix];
-  const flatDamageSuffix = suffixes?.[AffixType.FlatDamage];
+  const flatDamageSuffix = suffixes?.[AffixType.FlatWeaponDamage];
   const flatDamageBonus =
     flatDamageSuffix?.equipmentTraits?.[EquipmentTraitType.FlatDamageAdditive]?.value || 0;
 

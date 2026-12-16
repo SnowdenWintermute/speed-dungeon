@@ -131,7 +131,7 @@ export const CharacterAttributes = observer(({ widthOptionClass, hideHeader }: P
             </li>
             <li className="flex justify-between">
               <div>Lifesteal:</div>
-              <div>{combatantProperties.equipment.getEquippedLifestealPercentage()}%</div>
+              <div>{totalAttributes[CombatAttribute.LifestealPercentage]}%</div>
             </li>
           </ul>
         </div>

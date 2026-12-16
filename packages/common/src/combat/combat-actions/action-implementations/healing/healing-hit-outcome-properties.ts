@@ -1,3 +1,4 @@
+import { BASE_SPELL_LEVEL_HP_CHANGE_VALUE_MODIFIER } from "../../../../app-consts.js";
 import { CombatAttribute } from "../../../../combatants/attributes/index.js";
 import { NumberRange } from "../../../../primatives/number-range.js";
 import { addCombatantLevelScaledAttributeToRange } from "../../../action-results/action-hit-outcome-calculation/add-combatant-level-scaled-attribute-to-range.js";
@@ -17,8 +18,6 @@ import {
   HIT_OUTCOME_PROPERTIES_TEMPLATE_GETTERS,
 } from "../generic-action-templates/hit-outcome-properties-templates/index.js";
 
-const spellLevelHpChangeValueModifier = 0.5;
-
 const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {};
 hitOutcomeOverrides.resourceChangePropertiesGetters = {
   [CombatActionResource.HitPoints]: (user, hitOutcomeProperties, actionLevel, _primaryTarget) => {
@@ -31,7 +30,7 @@ hitOutcomeOverrides.resourceChangePropertiesGetters = {
     };
 
     const baseValues = new NumberRange(4, 8);
-    baseValues.mult(1 + spellLevelHpChangeValueModifier * (actionLevel - 1));
+    baseValues.mult(1 + BASE_SPELL_LEVEL_HP_CHANGE_VALUE_MODIFIER * (actionLevel - 1));
 
     // just get some extra damage for combatant level
     baseValues.add(user.getLevel() - 1);
@@ -40,7 +39,7 @@ hitOutcomeOverrides.resourceChangePropertiesGetters = {
       range: baseValues,
       userTotalAttributes: user.getTotalAttributes(),
       userLevel: user.getLevel(),
-      attribute: CombatAttribute.Spirit,
+      attribute: CombatAttribute.SpellPower,
       normalizedAttributeScalingByCombatantLevel: 1,
     });
 

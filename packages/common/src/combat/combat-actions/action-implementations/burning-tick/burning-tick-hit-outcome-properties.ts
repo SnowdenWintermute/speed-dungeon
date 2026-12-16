@@ -15,7 +15,9 @@ import {
   HIT_OUTCOME_PROPERTIES_TEMPLATE_GETTERS,
 } from "../generic-action-templates/hit-outcome-properties-templates/index.js";
 
-const overrides: Partial<CombatActionHitOutcomeProperties> = {};
+const overrides: Partial<CombatActionHitOutcomeProperties> = {
+  appliesLifesteal: false,
+};
 overrides.getIsBlockable = () => false;
 
 overrides.resourceChangePropertiesGetters = {

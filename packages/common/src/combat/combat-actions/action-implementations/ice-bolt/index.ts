@@ -6,7 +6,6 @@ import {
 import { CosmeticEffectNames } from "../../../../action-entities/cosmetic-effect.js";
 import { ICE_BOLT_HIT_OUTCOME_PROPERTIES } from "./ice-bolt-hit-outcome-properties.js";
 import { CombatActionCostPropertiesConfig } from "../../combat-action-cost-properties.js";
-import { AbilityType } from "../../../../abilities/index.js";
 import { ACTION_STEPS_CONFIG_TEMPLATE_GETTERS } from "../generic-action-templates/step-config-templates/index.js";
 import {
   COST_PROPERTIES_TEMPLATE_GETTERS,

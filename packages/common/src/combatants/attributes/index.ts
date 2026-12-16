@@ -75,7 +75,7 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.CounterattackChance]: "Counterattack Chance",
   [CombatAttribute.CritChance]: "Crit Chance",
   [CombatAttribute.CritMultiplier]: "Crit Multiplier",
-  [CombatAttribute.FlatDamageModifier]: "Damage Modifier",
+  [CombatAttribute.FlatDamageModifier]: "Damage",
   [CombatAttribute.LifestealPercentage]: "Lifesteal",
 };
 

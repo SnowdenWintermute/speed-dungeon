@@ -111,7 +111,9 @@ export class SampledDamageRunReporter extends RoomReportingRunReporter<SampledDa
   private getGearContributions(combatantProperties: CombatantProperties): ContributionsByAttribute {
     const result = numericEnumKeyedRecord(SampledDamageContributingAttribute, () => 0);
     const equippedItems = [
-      ...combatantProperties.equipment.getAllEquippedItems({ includeUnselectedHotswapSlots: false }),
+      ...combatantProperties.equipment.getAllEquippedItems({
+        includeUnselectedHotswapSlots: false,
+      }),
     ];
     const fromEquipment = Equipment.getAttributesOnEquipmentList(equippedItems);
 
@@ -121,14 +123,6 @@ export class SampledDamageRunReporter extends RoomReportingRunReporter<SampledDa
     result[SampledDamageContributingAttribute.Accuracy] =
       fromEquipment[CombatAttribute.Accuracy] +
       fromEquipment[CombatAttribute.Technique] * TECHNIQUE_TO_ACCURACY_RATIO;
-
-    // flat damage is not an attribute, so it is not in that record. weapon flat damage is already
-    // inside the weapon's damage range, so only rings and amulets with +damage are counted here
-    for (const equipment of equippedItems) {
-      if (!equipment.isWeapon()) {
-        result[SampledDamageContributingAttribute.FlatDamage] += equipment.getFlatDamageBonus();
-      }
-    }
 
     return result;
   }
@@ -174,12 +168,9 @@ export class SampledDamageRunReporter extends RoomReportingRunReporter<SampledDa
 
     // the combatant has not changed since the solvers last scored it, so this re-reads the same
     // attacks sampledDamageOnDummy was averaged from rather than rolling new ones
-    const { primaryUseCount, primaryLandedHitCount, primaryCriticalHitCount } = this
-      .requireSampler(combatant)
-      .sampleActionsOnTargetDummy(
-        combatant,
-        this.party.dungeonExplorationManager.getCurrentFloor()
-      );
+    const { primaryUseCount, primaryLandedHitCount, primaryCriticalHitCount } = this.requireSampler(
+      combatant
+    ).sampleActionsOnTargetDummy(combatant, this.party.dungeonExplorationManager.getCurrentFloor());
 
     return {
       ...this.commonCombatantFields(combatant),

@@ -1,6 +1,5 @@
 export enum EquipmentTraitType {
   ArmorClassPercentage,
-  LifeSteal,
   DamagePercentage,
   FlatDamageAdditive,
   FlatDurabilityAdditive,
@@ -21,11 +20,6 @@ export interface FlatDamageAdditiveTrait {
   value: number;
 }
 
-export interface LifeStealTrait {
-  equipmentTraitType: EquipmentTraitType.LifeSteal;
-  value: number;
-}
-
 export interface FlatDurabilityAdditiveTrait {
   equipmentTraitType: EquipmentTraitType.FlatDurabilityAdditive;
   value: number;
@@ -33,7 +27,6 @@ export interface FlatDurabilityAdditiveTrait {
 
 export type EquipmentTrait =
   | ArmorClassPercentageTrait
-  | LifeStealTrait
   | DamagePercentageTrait
   | FlatDamageAdditiveTrait
   | FlatDurabilityAdditiveTrait;

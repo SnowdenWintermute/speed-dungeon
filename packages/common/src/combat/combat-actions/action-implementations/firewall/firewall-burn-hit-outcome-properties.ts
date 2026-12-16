@@ -16,7 +16,9 @@ import { CombatActionResourceChangeProperties } from "../../combat-action-resour
 import { createHitOutcomeProperties } from "../generic-action-templates/hit-outcome-properties-templates/index.js";
 import { CombatAttribute } from "../../../../combatants/attributes/index.js";
 
-const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {};
+const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {
+  appliesLifesteal: false,
+};
 hitOutcomeOverrides.resourceChangePropertiesGetters = {
   [CombatActionResource.HitPoints]: (user, hitOutcomeProperties, actionLevel, primaryTarget) => {
     const hpChangeSourceConfig: ResourceChangeSourceConfig = {
@@ -36,7 +38,7 @@ hitOutcomeOverrides.resourceChangePropertiesGetters = {
       range: baseValues,
       userTotalAttributes,
       userLevel: actionLevel,
-      attribute: CombatAttribute.Spirit,
+      attribute: CombatAttribute.SpellPower,
       normalizedAttributeScalingByCombatantLevel: 1,
     });
 

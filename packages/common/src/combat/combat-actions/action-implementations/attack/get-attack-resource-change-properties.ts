@@ -23,6 +23,7 @@ export function getAttackResourceChangeProperties(
   options = { usableWeaponsOnly: true, forceUnarmed: false }
 ) {
   const weaponSlot = hitOutcomeProperties.addsPropertiesFromHoldableSlot;
+  const userTotalAttributes = user.getTotalAttributes();
 
   const hpChangeSourceConfig: ResourceChangeSourceConfig = {
     category: ResourceChangeSourceCategory.Physical,
@@ -39,7 +40,7 @@ export function getAttackResourceChangeProperties(
   // get greater benefits from a certain attribute the higher level a combatant is
   addCombatantLevelScaledAttributeToRange({
     range: baseValues,
-    userTotalAttributes: user.getTotalAttributes(),
+    userTotalAttributes,
     userLevel: user.getLevel(),
     attribute: scalingAttribute,
     normalizedAttributeScalingByCombatantLevel: 1,
@@ -72,10 +73,7 @@ export function getAttackResourceChangeProperties(
     hpChangeProperties.resourceChangeSource.kineticDamageTypeOption = KineticDamageType.Blunt;
   }
 
-  const equipmentOption = user.getEquipmentOption();
-  if (equipmentOption) {
-    baseValues.add(equipmentOption.getEquippedNonWeaponFlatDamageBonus());
-  }
+  baseValues.add(userTotalAttributes[CombatAttribute.FlatDamageModifier] || 0);
 
   baseValues.floor(1);
 

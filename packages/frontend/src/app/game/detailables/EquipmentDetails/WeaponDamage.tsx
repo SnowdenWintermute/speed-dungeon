@@ -48,9 +48,10 @@ export const WeaponDamage = observer(({ equipment }: Props) => {
 
   if (
     equipment.affixes[AffixCategory.Prefix]?.[AffixType.PercentDamage] !== undefined ||
-    equipment.affixes[AffixCategory.Suffix]?.[AffixType.FlatDamage]
-  )
+    equipment.affixes[AffixCategory.Suffix]?.[AffixType.FlatWeaponDamage]
+  ) {
     damageStyles = "text-blue-300";
+  }
 
   return (
     <>

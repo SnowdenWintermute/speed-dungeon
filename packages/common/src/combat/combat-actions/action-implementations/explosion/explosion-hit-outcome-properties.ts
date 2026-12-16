@@ -15,7 +15,9 @@ import {
   HIT_OUTCOME_PROPERTIES_TEMPLATE_GETTERS,
 } from "../generic-action-templates/hit-outcome-properties-templates/index.js";
 
-const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {};
+const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {
+  appliesLifesteal: false,
+};
 hitOutcomeOverrides.getArmorPenetration = (user, self) => 15;
 hitOutcomeOverrides.resourceChangePropertiesGetters = {
   [CombatActionResource.HitPoints]: (user, hitOutcomeProperties, actionLevel) => {

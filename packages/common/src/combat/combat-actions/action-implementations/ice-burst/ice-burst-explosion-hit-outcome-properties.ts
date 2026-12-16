@@ -19,7 +19,9 @@ import { FriendOrFoe } from "../../targeting-schemes-and-categories.js";
 import { CombatantCondition, CombatantConditionName, CombatAttribute } from "../../../../index.js";
 import { addCombatantLevelScaledAttributeToRange } from "../../../action-results/action-hit-outcome-calculation/add-combatant-level-scaled-attribute-to-range.js";
 
-const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {};
+const hitOutcomeOverrides: Partial<CombatActionHitOutcomeProperties> = {
+  appliesLifesteal: false,
+};
 hitOutcomeOverrides.getArmorPenetration = (user, actionLevel, self) => 15;
 hitOutcomeOverrides.resourceChangePropertiesGetters = {
   [CombatActionResource.HitPoints]: (user, hitOutomeProperties, actionLevel) => {
@@ -46,7 +48,7 @@ hitOutcomeOverrides.resourceChangePropertiesGetters = {
       range: baseValues,
       userTotalAttributes,
       userLevel: actionLevel,
-      attribute: CombatAttribute.Spirit,
+      attribute: CombatAttribute.SpellPower,
       normalizedAttributeScalingByCombatantLevel: 1,
     });
 

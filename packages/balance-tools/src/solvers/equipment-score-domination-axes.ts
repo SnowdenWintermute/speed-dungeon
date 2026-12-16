@@ -13,13 +13,8 @@ export const EQUIPMENT_SCORE_DOMINATION_AXES: Record<
     equipment.getAffixAttributeValue(AffixType.Spirit, CombatAttribute.Spirit),
   [EquipmentScoreDominationAxis.Accuracy]: (equipment) =>
     equipment.getAffixAttributeValue(AffixType.Accuracy, CombatAttribute.Accuracy),
-  [EquipmentScoreDominationAxis.NonWeaponFlatDamage]: (equipment) => {
-    if (equipment.isWeapon()) {
-      // checked by the actual weapon's final damage
-      return 0;
-    } else {
-      return equipment.getFlatDamageBonus();
-    }
+  [EquipmentScoreDominationAxis.FlatDamage]: (equipment) => {
+    return equipment.getAttributes()[CombatAttribute.FlatDamageModifier];
   },
   // base armor class folded together with the flat and percent armor class affixes, which is what a
   // wearer actually gets. zero for anything but body armor, head gear and shields

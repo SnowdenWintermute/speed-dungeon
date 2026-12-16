@@ -110,13 +110,6 @@ export class AffixGenerator {
         max = range.max;
       }
 
-      // lifesteal handled uniquely: tier 1 lands around 5-10%, the highest tier (5) around 15-20%.
-      // two-handed weapons get the doubled rangeMultiplier so they aren't overshadowed by dual wielding
-      if (traitTypeOption === EquipmentTraitType.LifeSteal) {
-        min = Math.round(2.5 * (tier + 1) * rangeMultiplier);
-        max = Math.round(2.5 * (tier + 3) * rangeMultiplier);
-      }
-
       const value = randBetween(min, max, this.rngPolicy.affixValue);
 
       const equipmentTraits = affix.equipmentTraits ?? {};
@@ -202,6 +195,8 @@ const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
   [AffixType.Accuracy]: 1.5,
   [AffixType.Evasion]: 1.5,
   [AffixType.FlatDamage]: 0.5,
+  [AffixType.FlatWeaponDamage]: 0.5,
+  [AffixType.LifeSteal]: 1,
   [AffixType.Mp]: 2,
   [AffixType.Hp]: 2.5,
   [AffixType.ArmorPenetration]: 2.5,
@@ -219,12 +214,13 @@ const ATTRIBUTE_AFFIX_ATTRIBUTES: Partial<Record<AffixType, CombatAttribute>> = 
   [AffixType.Technique]: CombatAttribute.Technique,
   [AffixType.Fitness]: CombatAttribute.Fitness,
   [AffixType.Hp]: CombatAttribute.Hp,
+  [AffixType.FlatDamage]: CombatAttribute.FlatDamageModifier,
+  [AffixType.LifeSteal]: CombatAttribute.LifestealPercentage,
 };
 
 const TRAIT_AFFIX_TRAITS: Partial<Record<AffixType, EquipmentTraitType>> = {
   [AffixType.PercentDamage]: EquipmentTraitType.DamagePercentage,
-  [AffixType.FlatDamage]: EquipmentTraitType.FlatDamageAdditive,
-  [AffixType.LifeSteal]: EquipmentTraitType.LifeSteal,
+  [AffixType.FlatWeaponDamage]: EquipmentTraitType.FlatDamageAdditive,
   [AffixType.Durability]: EquipmentTraitType.FlatDurabilityAdditive,
   [AffixType.PercentArmorClass]: EquipmentTraitType.ArmorClassPercentage,
 };

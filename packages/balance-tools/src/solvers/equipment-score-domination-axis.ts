@@ -4,7 +4,7 @@ export enum EquipmentScoreDominationAxis {
   Technique,
   Spirit,
   Accuracy,
-  NonWeaponFlatDamage,
+  FlatDamage,
   WeaponDamageAverage,
   ArmorClass,
 }

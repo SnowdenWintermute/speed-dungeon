@@ -106,6 +106,9 @@ export const MIN_HIT_CHANCE: Percentage = 5;
 export const COMBATANT_LEVEL_ACTION_VALUE_LEVEL_MODIFIER = 20;
 export const ARMOR_CLASS_EQUATION_MODIFIER = 2.5;
 
+// how much a higher action level effects hp change in a spell's hit outcomes
+export const BASE_SPELL_LEVEL_HP_CHANGE_VALUE_MODIFIER: NormalizedPercentage = 0.5;
+
 export const DURABILITY_LOSS_CHANCE = 0.6;
 
 export const MELEE_START_ATTACK_RANGE = 0.5;

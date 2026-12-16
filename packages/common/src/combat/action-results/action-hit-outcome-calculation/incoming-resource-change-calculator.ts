@@ -18,6 +18,7 @@ import { CombatantProperties } from "../../../combatants/combatant-properties.js
 import { randBetween } from "../../../utils/rand-between.js";
 import { ResourceChangePropertiesStrategy } from "../../combat-actions/action-implementations/resource-change-properties-strategy.js";
 import { ResourceChangePropertiesGetters } from "../../../types.js";
+import { CombatAttribute } from "../../../combatants/attributes/index.js";
 
 export interface ResourceChangesPerTarget {
   value: number;
@@ -65,7 +66,7 @@ export class IncomingResourceChangesCalculator {
     actionResource: CombatActionResource,
     resourceChangeProperties: CombatActionResourceChangeProperties
   ) {
-    const noLifesteal = !hitOutcomeProperties.addsLifestealFromEquipment;
+    const noLifesteal = !hitOutcomeProperties.appliesLifesteal;
     const notChangingHitpoints = actionResource !== CombatActionResource.HitPoints;
     const isHealing = resourceChangeProperties.resourceChangeSource.isHealing;
 
@@ -73,14 +74,14 @@ export class IncomingResourceChangesCalculator {
       return;
     }
 
-    const equippedLifestealPercentage = user.getEquipmentLifestealPercentage();
-    if (equippedLifestealPercentage === 0) {
+    const lifestealPercentage = user.getTotalAttributes()[CombatAttribute.LifestealPercentage] || 0;
+    if (lifestealPercentage === 0) {
       return;
     }
 
     const { resourceChangeSource } = resourceChangeProperties;
     const currentPercentage = resourceChangeSource.lifestealPercentage ?? 0;
-    resourceChangeSource.lifestealPercentage = currentPercentage + equippedLifestealPercentage;
+    resourceChangeSource.lifestealPercentage = currentPercentage + lifestealPercentage;
   }
 
   /** made static 8/23/26 to be used in analysis runs for checking attack damage on target dummies */
@@ -134,9 +135,7 @@ export class IncomingResourceChangesCalculator {
     const resourceChangePropertiesGetters =
       this.resourceChangePropertiesStrategy.getResourceChangePropertiesGetters(actionName);
 
-    for (const [actionResource] of iterateNumericEnumKeyedRecord(
-      resourceChangePropertiesGetters
-    )) {
+    for (const [actionResource] of iterateNumericEnumKeyedRecord(resourceChangePropertiesGetters)) {
       const onPrimaryTarget =
         IncomingResourceChangesCalculator.rollBaseIncomingResourceChangesOnPrimaryTarget(
           user,

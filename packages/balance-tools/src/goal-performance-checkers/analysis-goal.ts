@@ -46,7 +46,7 @@ export const ANALYSIS_GOAL_SPECS: Record<AnalysisGoal, GoalPerformanceCheckerSpe
       EquipmentScoreDominationAxis.Strength,
       EquipmentScoreDominationAxis.Technique,
       EquipmentScoreDominationAxis.Accuracy,
-      EquipmentScoreDominationAxis.NonWeaponFlatDamage,
+      EquipmentScoreDominationAxis.FlatDamage,
       EquipmentScoreDominationAxis.WeaponDamageAverage,
     ],
   },

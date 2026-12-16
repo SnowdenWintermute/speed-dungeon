@@ -1,6 +1,7 @@
 import {
   AffixCategory,
   COMBAT_ATTRIBUTE_STRINGS,
+  CombatAttribute,
   Equipment,
   EquipmentTraitType,
   iterateNumericEnumKeyedRecord,
@@ -66,7 +67,11 @@ function formatAffixCombatAttributeBonuses(
   const toReturn = [];
 
   for (const [attribute, value] of iterateNumericEnumKeyedRecord(affix.combatAttributes)) {
-    toReturn.push(`+${value} ${COMBAT_ATTRIBUTE_STRINGS[attribute]}`);
+    if (attribute === CombatAttribute.LifestealPercentage) {
+      toReturn.push(`+${value} ${COMBAT_ATTRIBUTE_STRINGS[attribute]}%`);
+    } else {
+      toReturn.push(`+${value} ${COMBAT_ATTRIBUTE_STRINGS[attribute]}`);
+    }
   }
 
   return toReturn;
@@ -88,9 +93,6 @@ function formatAffixEquipmentTraits(affix: Affix): string[] {
         break;
       case EquipmentTraitType.ArmorClassPercentage:
         toReturn.push(`+${equipmentTrait.value}% armor class`);
-        break;
-      case EquipmentTraitType.LifeSteal:
-        toReturn.push(`Heal for ${equipmentTrait.value}% of damage dealt`);
         break;
       case EquipmentTraitType.DamagePercentage:
         toReturn.push(`+${equipmentTrait.value}% weapon damage`);
