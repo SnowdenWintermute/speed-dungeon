@@ -13,10 +13,6 @@ export const DERIVED_ATTRIBUTE_RATIOS: Partial<
     [CombatAttribute.MagicDefense]: 0.5,
     [CombatAttribute.SpellPower]: 1,
   },
-  [CombatAttribute.Agility]: {
-    [CombatAttribute.Evasion]: 1,
-    [CombatAttribute.PhysicalCritEvasion]: 1,
-  },
   [CombatAttribute.Vitality]: {
     [CombatAttribute.Hp]: 2,
     [CombatAttribute.PhysicalCritDefense]: 0.5,
@@ -25,8 +21,6 @@ export const DERIVED_ATTRIBUTE_RATIOS: Partial<
 
 export const DEX_TO_ACCURACY_RATIO =
   DERIVED_ATTRIBUTE_RATIOS?.[CombatAttribute.Dexterity]?.[CombatAttribute.Accuracy] || 1;
-export const AGILITY_TO_EVASION_RATIO =
-  DERIVED_ATTRIBUTE_RATIOS?.[CombatAttribute.Agility]?.[CombatAttribute.Evasion] || 1;
 
 // flattened once or every attribute lookup costs nested iterateNumericEnumKeyedRecord
 // which proved expensive in the analysis runs when we need many hundreds of lookups

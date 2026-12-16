@@ -29,7 +29,6 @@ export enum AffixType {
   LifeSteal,
   Evasion,
   ArmorPenetration,
-  Agility,
   Strength,
   Spirit,
   Dexterity,
@@ -48,7 +47,6 @@ export const AFFIX_TYPE_STRINGS: Record<AffixType, string> = {
   [AffixType.LifeSteal]: "LifeSteal",
   [AffixType.Evasion]: "Evasion",
   [AffixType.ArmorPenetration]: "ArmorPenetration",
-  [AffixType.Agility]: "Agility",
   [AffixType.Strength]: "Strength",
   [AffixType.Spirit]: "Spirit",
   [AffixType.Dexterity]: "Dexterity",
@@ -67,7 +65,6 @@ export const PREFIX_TYPES = [
   AffixType.LifeSteal,
   AffixType.Evasion,
   AffixType.ArmorPenetration,
-  AffixType.Agility,
 ] as const;
 
 export type PrefixType = (typeof PREFIX_TYPES)[number];

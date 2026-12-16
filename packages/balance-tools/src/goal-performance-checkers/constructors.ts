@@ -28,17 +28,9 @@ export const constructGoalPerformanceChecker: GoalPerformanceCheckerConstructor 
   );
 
   switch (spec.typeConfig.type) {
-    // one class, several checker types: AnalysisSubjects refuses a party whose goals score in different
-    // units, and points of accuracy are not points of speed
     case GoalPerformanceCheckerType.TotalAccuracy:
       return new TotalAttributeGoalPerformanceChecker(
         CombatAttribute.Accuracy,
-        spec.allocatableAttributes,
-        equipmentScoreAxes
-      );
-    case GoalPerformanceCheckerType.TotalAgility:
-      return new TotalAttributeGoalPerformanceChecker(
-        CombatAttribute.Agility,
         spec.allocatableAttributes,
         equipmentScoreAxes
       );

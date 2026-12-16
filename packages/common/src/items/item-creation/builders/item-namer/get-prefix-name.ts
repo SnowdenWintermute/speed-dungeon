@@ -56,11 +56,4 @@ const PREFIX_NAMES: Record<PrefixType, Record<number, string>> = {
     [4]: "Puncturing",
     [5]: "Penetrating",
   },
-  [AffixType.Agility]: {
-    [1]: "Maneuverable",
-    [2]: "Lightweight",
-    [3]: "Ultralight",
-    [4]: "Featherlight",
-    [5]: "Weightless",
-  },
 };

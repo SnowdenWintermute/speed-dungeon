@@ -46,7 +46,7 @@
 //   - attributes available to characters after each encounter
 //   - loot drops after each encounter
 // - run hundreds of simulated dungeon runs and record after each encounter the average damage
-//   a combatant would with their attack against a "target dummy" monster with the agility/evasion
+//   a combatant would with their attack against a "target dummy" monster with the evasion
 //   derived earlier
 // - have characters assign attributes that lead to the best damage on the target dummies, limited by the
 //   designedAttackDamageAllocationIntensity
@@ -68,27 +68,24 @@
 // - armor attributes now be derived based on the same strategy
 // MONSTER PHYSICAL CRIT AVOIDANCE
 // - derive from a designedPlayerPhysicalCritChance the designedMonsterPhysicalCritAvoidance
-// MONSTER AGILITY
 // - determine existing crit chance from the attack damage studies, average on each floor
-// - assign monster agility such that their crit avoidance reaches the target
-// MONSTER FLAT EVASION
-// - determine evasion from agility
-// - add evasion to reach the monster total evasion target from the monster
-//   total evasion step
+// - assign monster crit avoidance such that it reaches the target
+// MONSTER EVASION
+// - assign the monster total evasion target from the monster total evasion step
 //
 // MONSTER ARMOR CLASS
 // - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // - find the average attack damage on target dummy a character can do room by room
 //   using the same simulated dungeon runs as the equipment attribute requiment derivations,
-//   making sure to include attribute requirements and newly calcluated agility when testing for the goal performance in
+//   making sure to include attribute requirements and newly calculated crit avoidance when testing for the goal performance in
 //   each encounter
 // - derive monster armor class from averageTooltipMainHandDamage and
 //   designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // MONSTER HP
 // - we should already know a monster's defensive attributes against basic attacks from previous steps:
-//   evasion, agility (and therefore crit avoidance), and armor class
+//   evasion, crit avoidance, and armor class
 // - run the simulated dungeon run with the "max attack damage on target dummy" goal, including the
-//   armor class, agility and evasion, and the equipment attribute requirements
+//   armor class, crit avoidance and evasion, and the equipment attribute requirements
 // - declare a designedAverageAttackActionsToKillMonster
 // - derive the average monster's hp by floor based on the average damage on target dummys on that floor
 //    and the designedAverageAttackActionTurnsToKillMonster

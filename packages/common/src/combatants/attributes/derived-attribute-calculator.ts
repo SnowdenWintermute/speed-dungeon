@@ -83,7 +83,7 @@ export class DerivedAttributeCalculator {
       attribute: CombatAttribute.BlockEffectiveness,
       baseValue: withShieldArmorClassBonus,
       synergyAttributeA: CombatAttribute.Vitality,
-      synergyAttributeB: CombatAttribute.Agility,
+      synergyAttributeB: CombatAttribute.Dexterity,
       synergyDivisor: 7,
     });
 
@@ -127,7 +127,7 @@ export class DerivedAttributeCalculator {
       attribute: CombatAttribute.CounterattackChance,
       baseValue: basePercentage,
       synergyAttributeA: CombatAttribute.Strength,
-      synergyAttributeB: CombatAttribute.Agility,
+      synergyAttributeB: CombatAttribute.Vitality,
       synergyDivisor: 14,
     });
 

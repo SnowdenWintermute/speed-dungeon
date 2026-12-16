@@ -29,11 +29,11 @@ const SUFFIX_NAMES: Record<SuffixType, Record<number, string>> = {
     [5]: "Perfection",
   },
   [AffixType.Vitality]: {
-    [1]: "of Vitality",
-    [2]: "of Zest",
-    [3]: "of Vim",
-    [4]: "of Vigor",
-    [5]: "of Life",
+    [1]: "Fitness",
+    [2]: "Conditioning",
+    [3]: "Resilience",
+    [4]: "Vitality",
+    [5]: "Life",
   },
   // [AffixType.AllBase]: {
   //   [1]: "the Sky",

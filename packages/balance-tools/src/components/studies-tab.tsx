@@ -5,7 +5,6 @@ import { STUDY_NAME_SLUGS, StudyName } from "../studies/study-name.ts";
 import { MaxAccuracyPanel } from "../studies/max-accuracy/panel.tsx";
 import { SampledDamagePanel } from "../studies/sampled-damage/panel.tsx";
 import { ArmorClassPanel } from "../studies/armor-class/panel.tsx";
-import { MaxAgilityPanel } from "../studies/max-agility/panel.tsx";
 import { useBalanceToolsApplication } from "../state/context.tsx";
 
 function studyRadioOption(studyName: StudyName) {
@@ -20,7 +19,6 @@ const STUDY_PANELS: Record<StudyName, FunctionComponent> = {
   [StudyName.CasterDualWieldRanged]: () => SampledDamagePanel(StudyName.CasterDualWieldRanged),
   [StudyName.ArmorClassMixed]: () => ArmorClassPanel(StudyName.ArmorClassMixed),
   [StudyName.ArmorClassGroupThree]: () => ArmorClassPanel(StudyName.ArmorClassGroupThree),
-  [StudyName.MaxAgilityGroupThree]: MaxAgilityPanel,
 };
 
 export const StudiesTab = observer(() => {
@@ -37,10 +35,7 @@ export const StudiesTab = observer(() => {
               title="Study"
               value={studies.studyName}
               setValue={(studyName) => studies.setStudyName(studyName)}
-              options={[
-                studyRadioOption(StudyName.MaxAccuracyMixed),
-                studyRadioOption(StudyName.MaxAgilityGroupThree),
-              ]}
+              options={[studyRadioOption(StudyName.MaxAccuracyMixed)]}
             />
           </StudySelectionGroup>
           <StudySelectionGroup title="Damage">

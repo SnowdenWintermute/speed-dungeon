@@ -2,7 +2,6 @@ import { CombatantClass } from "@speed-dungeon/common";
 import type { NormalizedPercentage } from "@speed-dungeon/common";
 import { FULL_ALLOCATION_INTENSITY } from "../analysis-runs/allocation-intensity.ts";
 import {
-  DESIGNED_AGILITY_INVESTMENT_PERCENTAGE,
   DESIGNED_ARMOR_CLASS_ALLOCATION_PERCENTAGE,
   DESIGNED_OFFENSIVE_ALLOCATION_PERCENTAGE,
 } from "../tuning-consts.ts";
@@ -27,8 +26,6 @@ export interface StudyRunControlPins {
   /** set by a study whose derivation only means anything at one intensity; absent lets the user pick */
   fixedAllocationIntensity?: NormalizedPercentage;
   defaultAllocationIntensity?: NormalizedPercentage;
-  /** the share the study's goal is designed to be spent at, quoted beside whatever is dialed in */
-  designedAllocationIntensity?: NormalizedPercentage;
   /** set by a study that is only itself with requirements handled one way; absent lets the user pick */
   fixedHonorsEquipmentRequirements?: boolean;
   /** set by a study whose goal never samples against a dummy, so the toggle would do nothing */
@@ -153,21 +150,5 @@ export const STUDY_CONFIGURATIONS: Record<StudyName, StudyConfiguration> = {
       () => StudyName.MixedDamageGroupThree
     ),
     runControls: ARMOR_CLASS_RUN_CONTROLS,
-  },
-  [StudyName.MaxAgilityGroupThree]: {
-    characterSpecs: CHARACTER_BUILDS_GROUP_THREE.map(
-      ({ name, build }) =>
-        new AnalysisCharacterSpecification(
-          name,
-          build,
-          AnalysisGoal.TotalAgility,
-          ALLOCATED_TOWARD_GOAL
-        )
-    ),
-    runControls: {
-      defaultAllocationIntensity: DESIGNED_AGILITY_INVESTMENT_PERCENTAGE,
-      designedAllocationIntensity: DESIGNED_AGILITY_INVESTMENT_PERCENTAGE,
-      fixedTargetDummiesHaveArmorClass: false,
-    },
   },
 };

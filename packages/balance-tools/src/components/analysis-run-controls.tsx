@@ -43,9 +43,6 @@ export const AnalysisRunControls = observer(({ panel }: Props) => {
           disabled={runControls.fixedAllocationIntensity !== undefined}
         />
         <span className="text-theme-emphasis">{intensityPercent(panel.allocationIntensity)}%</span>
-        {runControls.designedAllocationIntensity !== undefined && (
-          <span>designed {intensityPercent(runControls.designedAllocationIntensity)}%</span>
-        )}
       </div>
       <div className="flex items-end gap-4">
         <div className="flex flex-col text-sm text-theme-muted">

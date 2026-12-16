@@ -11,7 +11,6 @@ export enum AnalysisGoal {
   WeaponAttackDamage,
   IceBoltDamage,
   ArmorClass,
-  TotalAgility,
 }
 
 export const ANALYSIS_GOAL_STRINGS: Record<AnalysisGoal, string> = {
@@ -19,7 +18,6 @@ export const ANALYSIS_GOAL_STRINGS: Record<AnalysisGoal, string> = {
   [AnalysisGoal.WeaponAttackDamage]: "weapon attack damage",
   [AnalysisGoal.IceBoltDamage]: "ice bolt damage",
   [AnalysisGoal.ArmorClass]: "armor class",
-  [AnalysisGoal.TotalAgility]: "total agility",
 };
 
 const ICE_BOLT_RANK = 1 as ActionRank;
@@ -87,17 +85,5 @@ export const ANALYSIS_GOAL_SPECS: Record<AnalysisGoal, GoalPerformanceCheckerSpe
     allocatableAttributes: [],
     requiresHoldableSpecialty: false,
     equipmentScoreAxes: [EquipmentScoreDominationAxis.ArmorClass],
-  },
-
-  /**
-   * No specialty is required for the same reason accuracy requires none: agility rolls on every
-   * weapon, shield, ring and amulet (and most armor, though not plate or the heavier helms), so
-   * ratcheting a weapon would zero out every room none had dropped in.
-   */
-  [AnalysisGoal.TotalAgility]: {
-    typeConfig: { type: GoalPerformanceCheckerType.TotalAgility },
-    allocatableAttributes: [CombatAttribute.Agility],
-    requiresHoldableSpecialty: false,
-    equipmentScoreAxes: [EquipmentScoreDominationAxis.Agility],
   },
 };

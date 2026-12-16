@@ -5,7 +5,6 @@ export enum CombatAttribute {
   Dexterity,
   Spirit,
   Vitality,
-  Agility,
 
   ArmorClass,
   ArmorPenetration,
@@ -43,7 +42,6 @@ export const CORE_ATTRIBUTES = [
   CombatAttribute.Spirit,
   CombatAttribute.Strength,
   CombatAttribute.Vitality,
-  CombatAttribute.Agility,
 ];
 
 export const ATTRIBUTE_POINT_ASSIGNABLE_ATTRIBUTES = [
@@ -51,7 +49,6 @@ export const ATTRIBUTE_POINT_ASSIGNABLE_ATTRIBUTES = [
   CombatAttribute.Dexterity,
   CombatAttribute.Spirit,
   CombatAttribute.Vitality,
-  CombatAttribute.Agility,
 ] as const;
 
 export type AttributePointAssignableAttributes =
@@ -63,7 +60,6 @@ export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.Strength]: "Strength",
   [CombatAttribute.Spirit]: "Spirit",
   [CombatAttribute.Vitality]: "Vitality",
-  [CombatAttribute.Agility]: "Agility",
   [CombatAttribute.Accuracy]: "Accuracy",
   [CombatAttribute.Evasion]: "Evasion",
   [CombatAttribute.Hp]: "HP",
@@ -101,7 +97,6 @@ export const COMBAT_ATTRIBUTE_DESCRIPTIONS: Record<CombatAttribute, string> = {
     "Increases damage, crit chance, crit multiplier and armor penetration for melee attacks. Increases block, parry and counterattack chance.",
   [CombatAttribute.Vitality]:
     "Increases hit points and damage reduction on shield block. Reduces incoming crit damage from physical sources.",
-  [CombatAttribute.Agility]: `Increases evasion, speed, chance to avoid being crit, damage reduced on block and counterattack chance.`,
   [CombatAttribute.PhysicalCritEvasion]:
     "Chance to take normal damage instead of a critical strike from physical attacks",
   [CombatAttribute.PhysicalCritDefense]: "Reduced damage taken from physical critical strikes",

@@ -196,7 +196,6 @@ const CORE_ATTRIBUTE_AFFIXES = [
   AffixType.Dexterity,
   AffixType.Spirit,
   AffixType.Vitality,
-  AffixType.Agility,
 ];
 
 const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
@@ -215,7 +214,6 @@ const ATTRIBUTE_AFFIX_ATTRIBUTES: Partial<Record<AffixType, CombatAttribute>> = 
   [AffixType.Accuracy]: CombatAttribute.Accuracy,
   [AffixType.Evasion]: CombatAttribute.Evasion,
   [AffixType.ArmorPenetration]: CombatAttribute.ArmorPenetration,
-  [AffixType.Agility]: CombatAttribute.Agility,
   [AffixType.Strength]: CombatAttribute.Strength,
   [AffixType.Spirit]: CombatAttribute.Spirit,
   [AffixType.Dexterity]: CombatAttribute.Dexterity,

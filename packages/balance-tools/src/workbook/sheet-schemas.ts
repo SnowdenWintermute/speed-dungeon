@@ -17,7 +17,6 @@ const REQUIREMENT_COLUMNS: Partial<Record<CombatAttribute, string>> = {
   [CombatAttribute.Dexterity]: "reqDex",
   [CombatAttribute.Spirit]: "reqSpr",
   [CombatAttribute.Vitality]: "reqVit",
-  [CombatAttribute.Agility]: "reqAgi",
 };
 
 export function getRequirementColumn(attribute: CombatAttribute) {
@@ -86,7 +85,7 @@ export const AFFIX_OVERRIDES_SHEET = {
 
 /**
  * Which build each equipment is meant for, and how deep into its drop curve to read that build from.
- * The reqStr..reqAgi columns on the equipment sheets stay as manual overrides of what this derives.
+ * The reqStr..reqVit columns on the equipment sheets stay as manual overrides of what this derives.
  */
 const STUDY_COLUMN = "study";
 
@@ -155,7 +154,6 @@ export const AUTHORED_ATTRIBUTES = [
   CombatAttribute.Dexterity,
   CombatAttribute.Spirit,
   CombatAttribute.Vitality,
-  CombatAttribute.Agility,
   CombatAttribute.ArmorClass,
   CombatAttribute.ArmorPenetration,
   CombatAttribute.Accuracy,

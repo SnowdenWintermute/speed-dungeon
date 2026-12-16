@@ -113,7 +113,6 @@
 // What decides speed tier
 // - all classes start at average tier
 // - heavy armor imposes speed tier penalties
-// - agility can mitigate speed penalties
 // - passive abilities
 // - haste/slow conditions
 //
