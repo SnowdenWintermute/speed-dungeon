@@ -57,11 +57,11 @@ const SUFFIX_NAMES: Record<SuffixType, Record<number, string>> = {
     [5]: "Annihilation",
   },
   [AffixType.FlatWeaponDamage]: {
-    [1]: "damage tier 1",
-    [2]: "damage tier 2",
-    [3]: "damage tier 3",
-    [4]: "damage tier 4",
-    [5]: "damage tier 5",
+    [1]: "Harm",
+    [2]: "Ruin",
+    [3]: "Destruction",
+    [4]: "Devestation",
+    [5]: "Annihilation",
   },
   [AffixType.Durability]: {
     [1]: "Sturdiness",

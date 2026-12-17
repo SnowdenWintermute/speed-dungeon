@@ -9,11 +9,18 @@ import {
 
 export function balancePipeline() {
   const availableAccuracy = new PlayerCharacterTotalAvailableAccuracyBalanceStep({
+    // one with support class and one without to get a measurement in between having and
+    // not having a support class
     measuredBuilds: [
       {
         mainClass: CombatantClass.Warrior,
-        supportClass: CombatantClass.Rogue,
+        supportClass: null,
         weaponSpecialty: CharacterWeaponSpecialty.Shields,
+      },
+      {
+        mainClass: CombatantClass.Mage,
+        supportClass: CombatantClass.Rogue,
+        weaponSpecialty: CharacterWeaponSpecialty.TwoHandedMelee,
       },
     ],
   }).compute();

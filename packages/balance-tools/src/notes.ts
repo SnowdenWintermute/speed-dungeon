@@ -35,10 +35,6 @@
 // MONSTER TOTAL EVASION
 // - declare a designedAverageChanceToHit
 // - derive monster evasion by floor from expectedAccuracy and designedAverageChanceToHit
-// MONSTER SPIRIT
-// - declare a spirit to magical damage reduction percentage ratio
-// - declare a designedMagicalResistancePercentageFromAverageMonsterSpirit
-// - derive an averageMonsterSpirit
 // EQUIPMENT ATTRIBUTE REQUIREMENTS
 // - declare a designed allocationIntensity for character's investment in offensive power
 // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
@@ -127,6 +123,11 @@
 // - declare a designedAverageTurnsMonsterToKillCharacterWithCombatAbility
 
 //
+// --- DEFERRED ---
+//
+// MONSTER MAGICAL DAMAGE REDUCTION
+// - deferred, most monsters won't have this
+// - can later design a magically resistent monster
 //
 // SPEED
 // - deferred until better understanding speed tiers

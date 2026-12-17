@@ -1,5 +1,9 @@
 import Divider from "@speed-dungeon/ui/atoms/Divider";
-import { iterateNumericEnumKeyedRecord } from "@speed-dungeon/common";
+import {
+  CHARACTER_SHEET_FIRST_PAGE_ATTRIBUTES,
+  CHARACTER_SHEET_SECOND_PAGE_ATTRIBUTES,
+  COMBAT_ATTRIBUTE_STRINGS,
+} from "@speed-dungeon/common";
 import { CombatAttribute } from "@speed-dungeon/common";
 import React, { useState } from "react";
 import { AttributeListItem } from "./AttributeListItem";
@@ -35,22 +39,18 @@ export const CharacterAttributes = observer(({ widthOptionClass, hideHeader }: P
     hasUnspentAttributePoints && isPlayerControlled && allocateAttributePointOption !== null;
 
   const totalAttributes = combatantProperties.attributeProperties.getTotalAttributes();
-  let totalAttributesSortedArray: [CombatAttribute, number][] = iterateNumericEnumKeyedRecord(
-    totalAttributes
-  ).map(([attribute, value]) => {
-    return [attribute, value];
-  });
+  const firstPageAttributesArray: [CombatAttribute, number][] = [];
+  for (const attribute of CHARACTER_SHEET_FIRST_PAGE_ATTRIBUTES) {
+    firstPageAttributesArray.push([attribute, totalAttributes[attribute]]);
+  }
 
-  totalAttributesSortedArray = totalAttributesSortedArray.filter(
-    ([attribute, _value]) => attribute !== CombatAttribute.Hp && attribute !== CombatAttribute.Mp
-  );
-
-  totalAttributesSortedArray.sort((a, b) => a[0] - b[0]);
-  const numberOfAttributes = totalAttributesSortedArray.length;
+  const firstPageAttributeCount = firstPageAttributesArray.length;
   const halfNumberOfAttributes =
-    numberOfAttributes % 2 === 0 ? numberOfAttributes / 2 : (numberOfAttributes - 1) / 2;
+    firstPageAttributeCount % 2 === 0
+      ? firstPageAttributeCount / 2
+      : (firstPageAttributeCount - 1) / 2;
 
-  const listItems = totalAttributesSortedArray.map(([attribute, value]) => (
+  const listItems = firstPageAttributesArray.map(([attribute, value]) => (
     <AttributeListItem
       key={attribute}
       attribute={attribute}
@@ -113,26 +113,15 @@ export const CharacterAttributes = observer(({ widthOptionClass, hideHeader }: P
       ) : (
         <div>
           <ul>
-            <li className="flex justify-between">
-              <div>Crit evasion:</div>
-              <div>{totalAttributes[CombatAttribute.CritEvasion]}%</div>
-            </li>
-            <li className="flex justify-between">
-              <div>Crit defense:</div>
-              <div>{totalAttributes[CombatAttribute.CritDefense] * -1}%</div>
-            </li>
-            <li className="flex justify-between">
-              <div>Magical healing received modifier:</div>
-              <div>{totalAttributes[CombatAttribute.PercentMagicalHealingReceivedModifier]}%</div>
-            </li>
-            <li className="flex justify-between">
-              <div>Magical damage received:</div>
-              <div>{totalAttributes[CombatAttribute.MagicDefense] * -1}%</div>
-            </li>
-            <li className="flex justify-between">
-              <div>Lifesteal:</div>
-              <div>{totalAttributes[CombatAttribute.LifestealPercentage]}%</div>
-            </li>
+            {CHARACTER_SHEET_SECOND_PAGE_ATTRIBUTES.map((attribute) => (
+              <AttributeListItem
+                key={attribute}
+                attribute={attribute}
+                value={totalAttributes[attribute]}
+                combatantHasUnspentAttributePoints={hasUnspentAttributePoints}
+                onAllocatePointOption={allocateAttributePointOption}
+              />
+            ))}
           </ul>
         </div>
       )}

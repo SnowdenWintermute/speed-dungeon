@@ -9,20 +9,20 @@ export enum CombatAttribute {
   ArmorClass,
   ArmorPenetration,
   Accuracy,
-  Evasion, //
+  Evasion,
 
-  CritEvasion, //
-  CritDefense, //
-  MagicDefense, //
-  PercentMagicalHealingReceivedModifier, //
-  SpellPower, //
-  BlockChance, //
-  BlockEffectiveness, //
-  ParryChance, //
-  CounterattackChance, //
+  CritEvasion,
+  CritDefense,
+  MagicDefense,
+  PercentMagicalHealingReceivedModifier,
+  SpellPower,
+  BlockChance,
+  BlockEffectiveness,
+  ParryChance,
+  CounterattackChance,
 
-  CritMultiplier, //
-  CritChance, //
+  CritMultiplier,
+  CritChance,
 
   FlatDamageModifier,
   LifestealPercentage, // percentage of damage dealt returned as hp
@@ -37,9 +37,9 @@ export enum CombatAttribute {
 export const COMBAT_ATTRIBUTES = iterateNumericEnum(CombatAttribute);
 
 export const CORE_ATTRIBUTES = [
+  CombatAttribute.Strength,
   CombatAttribute.Technique,
   CombatAttribute.Spirit,
-  CombatAttribute.Strength,
   CombatAttribute.Fitness,
 ];
 
@@ -52,6 +52,27 @@ export const ATTRIBUTE_POINT_ASSIGNABLE_ATTRIBUTES = [
 
 export type AttributePointAssignableAttributes =
   (typeof ATTRIBUTE_POINT_ASSIGNABLE_ATTRIBUTES)[number];
+
+export const CHARACTER_SHEET_FIRST_PAGE_ATTRIBUTES = [
+  CombatAttribute.Strength,
+  CombatAttribute.Technique,
+  CombatAttribute.Spirit,
+  CombatAttribute.Fitness,
+  CombatAttribute.ArmorClass,
+  CombatAttribute.ArmorPenetration,
+  CombatAttribute.Accuracy,
+  CombatAttribute.Evasion,
+];
+
+export const CHARACTER_SHEET_SECOND_PAGE_ATTRIBUTES = [
+  CombatAttribute.CritEvasion,
+  CombatAttribute.CritDefense,
+  CombatAttribute.MagicDefense,
+  CombatAttribute.PercentMagicalHealingReceivedModifier,
+  CombatAttribute.SpellPower,
+  CombatAttribute.FlatDamageModifier,
+  CombatAttribute.LifestealPercentage,
+];
 
 export const COMBAT_ATTRIBUTE_STRINGS: Record<CombatAttribute, string> = {
   [CombatAttribute.ArmorClass]: "Armor Class",

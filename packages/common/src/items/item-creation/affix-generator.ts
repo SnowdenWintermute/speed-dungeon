@@ -194,7 +194,6 @@ const CORE_ATTRIBUTE_AFFIXES = [
 const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
   [AffixType.Accuracy]: 1.5,
   [AffixType.Evasion]: 1.5,
-  [AffixType.FlatDamage]: 0.5,
   [AffixType.FlatWeaponDamage]: 0.5,
   [AffixType.LifeSteal]: 1,
   [AffixType.Mp]: 2,
@@ -214,7 +213,6 @@ const ATTRIBUTE_AFFIX_ATTRIBUTES: Partial<Record<AffixType, CombatAttribute>> = 
   [AffixType.Technique]: CombatAttribute.Technique,
   [AffixType.Fitness]: CombatAttribute.Fitness,
   [AffixType.Hp]: CombatAttribute.Hp,
-  [AffixType.FlatDamage]: CombatAttribute.FlatDamageModifier,
   [AffixType.LifeSteal]: CombatAttribute.LifestealPercentage,
 };
 

@@ -1763,7 +1763,7 @@ export const EQUIPMENT_TEMPLATE_SPECS: EquipmentTemplateSpec[] = [
     requirements: {},
     possibleAffixes: {
       prefix: { [AffixType.Mp]: 5, [AffixType.Accuracy]: 5, [AffixType.LifeSteal]: 5, [AffixType.Evasion]: 5, [AffixType.ArmorPenetration]: 5 },
-      suffix: { [AffixType.Strength]: 5, [AffixType.Spirit]: 5, [AffixType.Technique]: 5, [AffixType.Fitness]: 5, [AffixType.Hp]: 5, [AffixType.FlatDamage]: 5 },
+      suffix: { [AffixType.Strength]: 5, [AffixType.Spirit]: 5, [AffixType.Technique]: 5, [AffixType.Fitness]: 5, [AffixType.Hp]: 5 },
     },
     damage: null,
     damageClassificationsCount: null,
@@ -1782,7 +1782,7 @@ export const EQUIPMENT_TEMPLATE_SPECS: EquipmentTemplateSpec[] = [
     requirements: {},
     possibleAffixes: {
       prefix: { [AffixType.Mp]: 5, [AffixType.Accuracy]: 5, [AffixType.LifeSteal]: 5, [AffixType.Evasion]: 5, [AffixType.ArmorPenetration]: 5 },
-      suffix: { [AffixType.Strength]: 5, [AffixType.Spirit]: 5, [AffixType.Technique]: 5, [AffixType.Fitness]: 5, [AffixType.Hp]: 5, [AffixType.FlatDamage]: 5 },
+      suffix: { [AffixType.Strength]: 5, [AffixType.Spirit]: 5, [AffixType.Technique]: 5, [AffixType.Fitness]: 5, [AffixType.Hp]: 5 },
     },
     damage: null,
     damageClassificationsCount: null,
