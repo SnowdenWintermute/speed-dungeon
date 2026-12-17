@@ -3,6 +3,8 @@ import {
   DEEPEST_FLOOR,
   DungeonRoomType,
   Equipment,
+  EQUIPMENT_TEMPLATE_SPECS,
+  EquipmentTemplateCatalog,
   SpeedDungeonGame,
   throwIfLoopLimitReached,
 } from "@speed-dungeon/common";
@@ -16,6 +18,7 @@ import { ComparisonRollScope } from "./comparison-roll-scope.ts";
 
 export class AnalysisRun<TCombatantReport> {
   private partyDriver: AnalysisPartyDriver;
+  private equipmentTemplateCatalog: EquipmentTemplateCatalog;
 
   constructor(
     private game: SpeedDungeonGame,
@@ -25,18 +28,32 @@ export class AnalysisRun<TCombatantReport> {
     private comparisonRollScope: ComparisonRollScope,
     private runReporter: AnalysisRunReporter<TCombatantReport>,
     allocationIntensity: AllocationIntensity,
-    private options: AnalysisRunOptions
+    options: AnalysisRunOptions
   ) {
     this.game.addParty(this.party);
     this.partyDriver = new AnalysisPartyDriver(this.game, this.party, allocationIntensity);
+
+    this.equipmentTemplateCatalog = new EquipmentTemplateCatalog(
+      EQUIPMENT_TEMPLATE_SPECS,
+      options.equipmentAttributeRequirements
+    );
   }
 
-  private removeRequirementsFrom(equipment: Equipment[]) {
-    if (this.options.honorsEquipmentRequirements) {
-      return;
+  private setAttributeRequirements(equipmentList: Equipment[]) {
+    for (const equipment of equipmentList) {
+      equipment.requirements = this.equipmentTemplateCatalog.getTemplate(
+        equipment.equipmentBaseItemProperties
+      ).requirements;
     }
-    for (const item of equipment) {
-      item.requirements = {};
+  }
+
+  /** characters are created wearing gear built from the game's own catalog, not this run's */
+  private setStartingEquipmentRequirements() {
+    for (const combatant of this.party.combatantManager.getPartyMemberCharacters()) {
+      const { equipment } = combatant.getCombatantProperties();
+      this.setAttributeRequirements(
+        equipment.getAllEquippedItems({ includeUnselectedHotswapSlots: true })
+      );
     }
   }
 
@@ -49,6 +66,7 @@ export class AnalysisRun<TCombatantReport> {
   /** returns dungeon run analysis report */
   simulateRun(toIncludedFloor: number = DEEPEST_FLOOR) {
     try {
+      this.setStartingEquipmentRequirements();
       this.partyDriver.moveToNextRoom({ isDescending: false });
 
       let safetyCounter = 0;
@@ -60,7 +78,7 @@ export class AnalysisRun<TCombatantReport> {
         this.partyDriver.clearCurrentRoom();
 
         const equipmentDroppedThisRoom = [...this.party.currentRoom.inventory.equipment];
-        this.removeRequirementsFrom(equipmentDroppedThisRoom);
+        this.setAttributeRequirements(equipmentDroppedThisRoom);
 
         this.comparisonRollScope.begin();
         if (roomHoldsLootAuction) {

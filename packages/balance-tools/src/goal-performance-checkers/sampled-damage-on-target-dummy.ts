@@ -18,7 +18,7 @@ import {
 import { GoalPerformanceChecker } from "./index.ts";
 import { SampledActionSelector } from "./sampled-action-selection.ts";
 import { ComparisonRollScope } from "../analysis-runs/comparison-roll-scope.ts";
-import { TargetDummyProvider } from "../analysis-runs/target-dummy-provider.ts";
+import { TargetDummyCache } from "../analysis-runs/target-dummy-cache.ts";
 
 /** the counts are raw so a caller pooling several of these divides once, at the end */
 export interface SampledActionsOnTargetDummy {
@@ -39,7 +39,7 @@ export class SampledDamageOnTargetDummyGoalPerformanceChecker implements GoalPer
     readonly allocatableAttributes: AttributePointAssignableAttributes[],
     readonly equipmentScoreAxes: ((equipment: Equipment) => number)[],
     private comparisonRollScope: ComparisonRollScope,
-    private targetDummyProvider: TargetDummyProvider
+    private targetDummyCache: TargetDummyCache
   ) {}
 
   private requireAttributesMemo(combatant: Combatant) {
@@ -135,7 +135,7 @@ export class SampledDamageOnTargetDummyGoalPerformanceChecker implements GoalPer
   ): SampledActionsOnTargetDummy {
     this.comparisonRollScope.rewind();
 
-    const targetDummy = this.targetDummyProvider.requireForFloor(partyCurrentFloor);
+    const targetDummy = this.targetDummyCache.requireForFloor(partyCurrentFloor);
     const { primary, additional } = this.selectActions(combatant);
 
     const damageSamples: number[] = [];

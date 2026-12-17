@@ -1,8 +1,7 @@
 import {
+  BaseItemAttributeRequirement,
   CombatAttribute,
-  EquipmentRequirementEntry,
   EquipmentType,
-  iterateNumericEnumKeyedRecord,
 } from "@speed-dungeon/common";
 import {
   DERIVED_REQUIREMENTS_DIRECTORY,
@@ -38,30 +37,24 @@ export function generatedRequirementsConstName(studyName: StudyName) {
   return `EQUIPMENT_REQUIREMENTS_FROM_${STUDY_NAME_SLUGS[studyName].toUpperCase().replaceAll("-", "_")}`;
 }
 
-function emitRequirements(requirements: EquipmentRequirementEntry["requirements"]) {
-  const entries = iterateNumericEnumKeyedRecord(requirements).map(
-    ([attribute, value]) => `[CombatAttribute.${CombatAttribute[attribute]}]: ${value}`
-  );
-  return entries.length === 0 ? "{}" : `{ ${entries.join(", ")} }`;
-}
-
-function emitEntry(entry: EquipmentRequirementEntry) {
+function emitRequirement({ baseItem, attribute, value }: BaseItemAttributeRequirement) {
   return `  {
     baseItem: {
-      equipmentType: EquipmentType.${EquipmentType[entry.baseItem.equipmentType]},
-      baseItemType: ${getBaseItemReference(entry.baseItem)},
+      equipmentType: EquipmentType.${EquipmentType[baseItem.equipmentType]},
+      baseItemType: ${getBaseItemReference(baseItem)},
     },
-    requirements: ${emitRequirements(entry.requirements)},
+    attribute: CombatAttribute.${CombatAttribute[attribute]},
+    value: ${value},
   }`;
 }
 
 export function emitEquipmentRequirementsModule(
   studyName: StudyName,
-  entries: EquipmentRequirementEntry[]
+  requirements: BaseItemAttributeRequirement[]
 ) {
   const body = `
-export const ${generatedRequirementsConstName(studyName)}: EquipmentRequirementEntry[] = [
-${entries.map(emitEntry).join(",\n")}${entries.length === 0 ? "" : ","}
+export const ${generatedRequirementsConstName(studyName)}: BaseItemAttributeRequirement[] = [
+${requirements.map(emitRequirement).join(",\n")}${requirements.length === 0 ? "" : ","}
 ];
 `;
 
@@ -72,7 +65,7 @@ ${entries.map(emitEntry).join(",\n")}${entries.length === 0 ? "" : ","}
       {
         from: "./game-data-dependencies.js",
         names: selectUsedImports(IMPORT_CANDIDATES, body),
-        typeNames: ["EquipmentRequirementEntry"],
+        typeNames: ["BaseItemAttributeRequirement"],
       },
     ],
   });

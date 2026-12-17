@@ -10,168 +10,223 @@ import {
   TwoHandedMeleeWeapon,
   TwoHandedRangedWeapon,
 } from "./game-data-dependencies.js";
-import type { EquipmentRequirementEntry } from "./game-data-dependencies.js";
+import type { BaseItemAttributeRequirement } from "./game-data-dependencies.js";
 
-export const EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED: EquipmentRequirementEntry[] = [
+export const EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED: BaseItemAttributeRequirement[] = [
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.Cloak,
     },
-    requirements: { [CombatAttribute.Spirit]: 9 },
+    attribute: CombatAttribute.Spirit,
+    value: 9,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.Robe,
     },
-    requirements: { [CombatAttribute.Spirit]: 17 },
+    attribute: CombatAttribute.Spirit,
+    value: 17,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.OfficersRobe,
     },
-    requirements: { [CombatAttribute.Spirit]: 35 },
+    attribute: CombatAttribute.Spirit,
+    value: 35,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.MageRobe,
     },
-    requirements: { [CombatAttribute.Spirit]: 50 },
+    attribute: CombatAttribute.Spirit,
+    value: 50,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.HeadGear,
       baseItemType: HeadGear.Bandana,
     },
-    requirements: { [CombatAttribute.Spirit]: 9 },
+    attribute: CombatAttribute.Spirit,
+    value: 9,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.HeadGear,
       baseItemType: HeadGear.PaddedCap,
     },
-    requirements: { [CombatAttribute.Spirit]: 16 },
+    attribute: CombatAttribute.Spirit,
+    value: 16,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.HeadGear,
       baseItemType: HeadGear.Ribbon,
     },
-    requirements: { [CombatAttribute.Spirit]: 31 },
+    attribute: CombatAttribute.Spirit,
+    value: 31,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.HeadGear,
       baseItemType: HeadGear.WizardHat,
     },
-    requirements: { [CombatAttribute.Spirit]: 49 },
+    attribute: CombatAttribute.Spirit,
+    value: 49,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.RingMail,
     },
-    requirements: { [CombatAttribute.Spirit]: 11 },
+    attribute: CombatAttribute.Spirit,
+    value: 11,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.SplintMail,
     },
-    requirements: { [CombatAttribute.Spirit]: 22 },
+    attribute: CombatAttribute.Spirit,
+    value: 22,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.BodyArmor,
       baseItemType: BodyArmor.FeatherMail,
     },
-    requirements: { [CombatAttribute.Spirit]: 37 },
+    attribute: CombatAttribute.Spirit,
+    value: 37,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.HeadGear,
       baseItemType: HeadGear.Coif,
     },
-    requirements: { [CombatAttribute.Spirit]: 22 },
+    attribute: CombatAttribute.Spirit,
+    value: 22,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.RuneSword,
     },
-    requirements: { [CombatAttribute.Technique]: 22, [CombatAttribute.Spirit]: 24 },
+    attribute: CombatAttribute.Technique,
+    value: 22,
+  },
+  {
+    baseItem: {
+      equipmentType: EquipmentType.OneHandedMeleeWeapon,
+      baseItemType: OneHandedMeleeWeapon.RuneSword,
+    },
+    attribute: CombatAttribute.Spirit,
+    value: 24,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.EtherBlade,
     },
-    requirements: { [CombatAttribute.Technique]: 20, [CombatAttribute.Spirit]: 22 },
+    attribute: CombatAttribute.Technique,
+    value: 20,
+  },
+  {
+    baseItem: {
+      equipmentType: EquipmentType.OneHandedMeleeWeapon,
+      baseItemType: OneHandedMeleeWeapon.EtherBlade,
+    },
+    attribute: CombatAttribute.Spirit,
+    value: 22,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.IceBlade,
     },
-    requirements: { [CombatAttribute.Technique]: 10, [CombatAttribute.Spirit]: 8 },
+    attribute: CombatAttribute.Technique,
+    value: 10,
+  },
+  {
+    baseItem: {
+      equipmentType: EquipmentType.OneHandedMeleeWeapon,
+      baseItemType: OneHandedMeleeWeapon.IceBlade,
+    },
+    attribute: CombatAttribute.Spirit,
+    value: 8,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.MapleWand,
     },
-    requirements: { [CombatAttribute.Spirit]: 8 },
+    attribute: CombatAttribute.Spirit,
+    value: 8,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.WillowWand,
     },
-    requirements: { [CombatAttribute.Spirit]: 16 },
+    attribute: CombatAttribute.Spirit,
+    value: 16,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.YewWand,
     },
-    requirements: { [CombatAttribute.Spirit]: 22 },
+    attribute: CombatAttribute.Spirit,
+    value: 22,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.OneHandedMeleeWeapon,
       baseItemType: OneHandedMeleeWeapon.RoseWand,
     },
-    requirements: { [CombatAttribute.Spirit]: 42 },
+    attribute: CombatAttribute.Spirit,
+    value: 42,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.ElmStaff,
     },
-    requirements: { [CombatAttribute.Spirit]: 12 },
+    attribute: CombatAttribute.Spirit,
+    value: 12,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.MahoganyStaff,
     },
-    requirements: { [CombatAttribute.Spirit]: 22 },
+    attribute: CombatAttribute.Spirit,
+    value: 22,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedMeleeWeapon,
       baseItemType: TwoHandedMeleeWeapon.EbonyStaff,
     },
-    requirements: { [CombatAttribute.Spirit]: 40 },
+    attribute: CombatAttribute.Spirit,
+    value: 40,
   },
   {
     baseItem: {
       equipmentType: EquipmentType.TwoHandedRangedWeapon,
       baseItemType: TwoHandedRangedWeapon.EtherBow,
     },
-    requirements: { [CombatAttribute.Technique]: 27, [CombatAttribute.Spirit]: 32 },
+    attribute: CombatAttribute.Technique,
+    value: 27,
+  },
+  {
+    baseItem: {
+      equipmentType: EquipmentType.TwoHandedRangedWeapon,
+      baseItemType: TwoHandedRangedWeapon.EtherBow,
+    },
+    attribute: CombatAttribute.Spirit,
+    value: 32,
   },
 ];

@@ -26,7 +26,7 @@ export function analysisRun<TCombatantReport>(
   const analysisSubjects = new AnalysisSubjects(
     analysisSpecsByCombatantId,
     constructGoalPerformanceChecker,
-    options.targetDummiesHaveArmorClass
+    options.targetDummyOptions
   );
 
   const runner = new AnalysisRun<TCombatantReport>(

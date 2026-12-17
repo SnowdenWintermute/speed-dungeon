@@ -1,4 +1,11 @@
-import { CombatAttribute, DEEPEST_FLOOR, NormalizedPercentage } from "@speed-dungeon/common";
+import {
+  CombatAttribute,
+  DEEPEST_FLOOR,
+  DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
+  MONSTER_EVASION_BY_FLOOR,
+  NormalizedPercentage,
+  TargetDummyOptions,
+} from "@speed-dungeon/common";
 import { AllocationIntensity } from "../analysis-runs/allocation-intensity.ts";
 import { defaultAnalysisCharacterSpecs } from "../analysis-subjects/default-analysis-character-specs.ts";
 import { AnalysisGoal } from "../goal-performance-checkers/analysis-goal.ts";
@@ -7,18 +14,25 @@ import { StudyName } from "../studies/study-name.ts";
 import { sampledDamageAnalysisRun } from "../studies/sampled-damage/run.ts";
 import { maxAccuracyAnalysisRun } from "../studies/max-accuracy/run.ts";
 import { armorClassAnalysisRun } from "../studies/armor-class/run.ts";
+import { AnalysisRunOptions } from "../analysis-runs/analysis-run-options.ts";
 
 const RUN_COUNT = 10;
 // a full party walking every floor takes about 70ms, which does not fit the suite's global timeout
 const TIMEOUT = 60000;
 // a partial intensity as well as the whole, since the two walk different allocation and scaling paths
 const INTENSITIES_TO_TRY: NormalizedPercentage[] = [1, 0.4];
-// both, since honoring requirements is what a solver hits when an item it wants is out of reach.
-// armor class stays off in both: the generated table is committed empty, so arming a dummy would
-// throw, and it is a second axis this already slow test does not need to cross
-const REQUIREMENT_HANDLING_TO_TRY = [
-  { honorsEquipmentRequirements: false, targetDummiesHaveArmorClass: false },
-  { honorsEquipmentRequirements: true, targetDummiesHaveArmorClass: false },
+// armor class stays off: it is a second axis this already slow test does not need to cross
+const TARGET_DUMMY_OPTIONS: TargetDummyOptions = {
+  evasionByFloor: MONSTER_EVASION_BY_FLOOR,
+  armorClassByFloor: null,
+};
+// both, since honoring requirements is what a solver hits when an item it wants is out of reach
+const REQUIREMENT_HANDLING_TO_TRY: AnalysisRunOptions[] = [
+  { equipmentAttributeRequirements: [], targetDummyOptions: TARGET_DUMMY_OPTIONS },
+  {
+    equipmentAttributeRequirements: DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
+    targetDummyOptions: TARGET_DUMMY_OPTIONS,
+  },
 ];
 
 // the goals are per character, so this is the run where the solvers have to allocate and hand out

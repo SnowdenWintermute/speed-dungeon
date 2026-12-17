@@ -40,8 +40,8 @@ self.onmessage = ({ data }) => {
     data.characterSpecs.map(AnalysisCharacterSpecification.fromSerialized),
     new AllocationIntensity(data.allocationIntensity),
     {
-      honorsEquipmentRequirements: data.honorsEquipmentRequirements,
-      targetDummiesHaveArmorClass: data.targetDummiesHaveArmorClass,
+      equipmentAttributeRequirements: data.equipmentAttributeRequirements,
+      targetDummyOptions: data.targetDummyOptions,
     }
   );
 

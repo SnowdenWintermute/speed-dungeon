@@ -7,6 +7,7 @@ import {
   EquipmentSlotId,
   IdGeneratorSequential,
   invariant,
+  MONSTER_EVASION_BY_FLOOR,
 } from "@speed-dungeon/common";
 import { BestImprovementEquipmentSolver } from "./best-improvement.ts";
 import { EquipmentSolverTestItems, totalTechnique } from "./equipment-solver-test-items.ts";
@@ -59,7 +60,7 @@ class BestImprovementFixture {
     const analysisSubjects = new AnalysisSubjects(
       analysisSpecsByCombatantId,
       constructTechniqueChecker,
-      false
+      { evasionByFloor: MONSTER_EVASION_BY_FLOOR, armorClassByFloor: null }
     );
 
     this.party = party;

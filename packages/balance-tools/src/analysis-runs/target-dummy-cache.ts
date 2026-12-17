@@ -1,12 +1,12 @@
-import { Combatant, MapUtils, TargetDummyFactory } from "@speed-dungeon/common";
+import { Combatant, MapUtils, TargetDummyFactory, TargetDummyOptions } from "@speed-dungeon/common";
 import { CombatantAttributesMemo } from "../analysis-subjects/combatant-attributes-memo.ts";
 
-export class TargetDummyProvider {
+export class TargetDummyCache {
   private targetDummyFactory: TargetDummyFactory;
   private targetDummiesByFloor = new Map<number, Combatant>();
 
-  constructor(hasArmorClass: boolean) {
-    this.targetDummyFactory = new TargetDummyFactory({ hasArmorClass });
+  constructor(options: TargetDummyOptions) {
+    this.targetDummyFactory = new TargetDummyFactory(options);
   }
 
   requireForFloor(floor: number) {

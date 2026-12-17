@@ -17,8 +17,8 @@ function describeOptionsShown(runSet: AnalysisRunSetState<DungeonRunAnalysis>) {
 
   return (
     `, ${intensityPercent(optionsShown.allocationIntensity)}% intensity, ` +
-    `requirements ${optionsShown.honorsEquipmentRequirements ? "on" : "off"}, ` +
-    `armor class ${optionsShown.targetDummiesHaveArmorClass ? "on" : "off"}`
+    `requirements ${optionsShown.equipmentAttributeRequirements.length > 0 ? "on" : "off"}, ` +
+    `armor class ${optionsShown.targetDummyOptions.armorClassByFloor !== null ? "on" : "off"}`
   );
 }
 

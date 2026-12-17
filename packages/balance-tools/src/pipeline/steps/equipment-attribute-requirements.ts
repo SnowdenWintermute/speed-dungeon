@@ -1,21 +1,25 @@
-import { EquipmentRequirementEntry, NormalizedPercentage } from "@speed-dungeon/common";
+import { BaseItemAttributeRequirement, NormalizedPercentage } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
 import { BalancingStepName } from "../step-names.ts";
-import { PlayerCharacterTotalAvailableAccuracyByFloor } from "./player-character-total-available-accuracy.ts";
+import { AverageMonsterTotalEvasionByFloor } from "./monster-total-evasion.ts";
+import { EquipmentRequirementTarget } from "../../derivable-facts/equipment-requirements/equipment-requirement-target.ts";
 
 export interface EquipmentAttributeRequirementsDesignTargets {
-  designedOffensivePowerAllocationIntensity: NormalizedPercentage;
+  offensiveAllocationIntensity: NormalizedPercentage;
+  // derive which dungeon simulation studies to run based on what the EquipmentRequirementTarget
+  // list needs
+  equipmentRequirementTargets: EquipmentRequirementTarget[];
 }
 
 export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   EquipmentAttributeRequirementsDesignTargets,
-  PlayerCharacterTotalAvailableAccuracyByFloor,
-  EquipmentRequirementEntry[]
+  AverageMonsterTotalEvasionByFloor,
+  BaseItemAttributeRequirement[]
 > {
   readonly name = BalancingStepName.EquipmentAttributeRequirements;
   constructor(public designTargets: EquipmentAttributeRequirementsDesignTargets) {}
 
-  compute(): EquipmentRequirementEntry[] {
+  compute(): BaseItemAttributeRequirement[] {
     // - declare a designed allocationIntensity for character's investment in offensive power
     // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
     //
@@ -30,6 +34,8 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     // - record the attributes after each encounter
     // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
     //   from floors 2-4. on floor 2 maybe 20% of runs have a Short Sword, and by floor 4 maybe 80% of runs have one.
+    //   Accumulate these "availabilities" across all runs on all studies for a more smoothed
+    //   representation of the average distribution.
     // - for each weapon type we can derive the attribute requirements from
     //   - which goal their simulated run was chasing (spell damage on target dummy, attack damage on target dummy)
     //   - a percentile of the weapon's availability by encounter. for example, if we declare 0.5 for the Short Sword,

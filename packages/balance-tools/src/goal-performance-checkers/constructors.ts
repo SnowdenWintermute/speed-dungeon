@@ -7,11 +7,11 @@ import { WornArmorClassGoalPerformanceChecker } from "./worn-armor-class.ts";
 import { selectSampledActions } from "./sampled-action-selection.ts";
 import { EQUIPMENT_SCORE_DOMINATION_AXES } from "../solvers/equipment-score-domination-axes.ts";
 import { ComparisonRollScope } from "../analysis-runs/comparison-roll-scope.ts";
-import { TargetDummyProvider } from "../analysis-runs/target-dummy-provider.ts";
+import { TargetDummyCache } from "../analysis-runs/target-dummy-cache.ts";
 
 export interface GoalPerformanceCheckerResources {
   comparisonRollScope: ComparisonRollScope;
-  targetDummyProvider: TargetDummyProvider;
+  targetDummyCache: TargetDummyCache;
 }
 
 export type GoalPerformanceCheckerConstructor = (
@@ -45,7 +45,7 @@ export const constructGoalPerformanceChecker: GoalPerformanceCheckerConstructor 
         spec.allocatableAttributes,
         equipmentScoreAxes,
         resources.comparisonRollScope,
-        resources.targetDummyProvider
+        resources.targetDummyCache
       );
   }
 };

@@ -22,6 +22,6 @@ export { TwoHandedRangedWeapon } from "../../equipment/equipment-types/two-hande
 
 // type-only: the repository imports the generated module, so a value import would close a cycle
 export type {
-  EquipmentRequirementEntry,
+  BaseItemAttributeRequirement,
   EquipmentTemplateSpec,
 } from "./equipment-template-catalog.js";

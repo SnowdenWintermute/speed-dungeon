@@ -1,5 +1,12 @@
 import { makeAutoObservable, observable, runInAction } from "mobx";
-import { CombatantClass, invariant, NormalizedPercentage } from "@speed-dungeon/common";
+import {
+  CombatantClass,
+  DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
+  invariant,
+  MONSTER_ARMOR_CLASS_BY_FLOOR,
+  MONSTER_EVASION_BY_FLOOR,
+  NormalizedPercentage,
+} from "@speed-dungeon/common";
 import { FULL_ALLOCATION_INTENSITY } from "../analysis-runs/allocation-intensity.ts";
 import { AnalysisSlice } from "../analysis-runs/analysis-slice.ts";
 import { AnalysisTableRow, StudyTable } from "../analysis-runs/analysis-sample-table.ts";
@@ -191,8 +198,13 @@ export class StudyPanelState<AnalysisType extends DungeonRunAnalysis> {
   get runSetControls(): Omit<AnalysisRunSetOptions, "allocationIntensity"> {
     return {
       runCount: this.runCount,
-      honorsEquipmentRequirements: this.honorsEquipmentRequirements,
-      targetDummiesHaveArmorClass: this.targetDummiesHaveArmorClass,
+      equipmentAttributeRequirements: this.honorsEquipmentRequirements
+        ? DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS
+        : [],
+      targetDummyOptions: {
+        evasionByFloor: MONSTER_EVASION_BY_FLOOR,
+        armorClassByFloor: this.targetDummiesHaveArmorClass ? MONSTER_ARMOR_CLASS_BY_FLOOR : null,
+      },
     };
   }
 

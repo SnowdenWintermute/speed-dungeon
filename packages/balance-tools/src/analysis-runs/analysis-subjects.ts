@@ -1,10 +1,16 @@
 import { AnalysisCharacterSpecification } from "../analysis-subjects/analysis-character-specification.ts";
-import { Combatant, CombatantId, Equipment, invariant } from "@speed-dungeon/common";
+import {
+  Combatant,
+  CombatantId,
+  Equipment,
+  invariant,
+  TargetDummyOptions,
+} from "@speed-dungeon/common";
 import { GoalPerformance, GoalPerformanceChecker } from "../goal-performance-checkers/index.ts";
 import { GoalPerformanceCheckerConstructor } from "../goal-performance-checkers/constructors.ts";
 import { AnalysisGoal, ANALYSIS_GOAL_SPECS } from "../goal-performance-checkers/analysis-goal.ts";
 import { ComparisonRollScope } from "./comparison-roll-scope.ts";
-import { TargetDummyProvider } from "./target-dummy-provider.ts";
+import { TargetDummyCache } from "./target-dummy-cache.ts";
 
 export class AnalysisSubjects {
   private comparisonRollScope = new ComparisonRollScope();
@@ -13,7 +19,7 @@ export class AnalysisSubjects {
   constructor(
     private analysisSpecsByCombatantId: Map<CombatantId, AnalysisCharacterSpecification>,
     constructGoalPerformanceChecker: GoalPerformanceCheckerConstructor,
-    private targetDummiesHaveArmorClass: boolean
+    private targetDummyOptions: TargetDummyOptions
   ) {
     this.buildGoalPerformanceCheckers(constructGoalPerformanceChecker);
     this.assertGoalsScoreTheSameWay();
@@ -46,7 +52,7 @@ export class AnalysisSubjects {
   ) {
     const resources = {
       comparisonRollScope: this.comparisonRollScope,
-      targetDummyProvider: new TargetDummyProvider(this.targetDummiesHaveArmorClass),
+      targetDummyCache: new TargetDummyCache(this.targetDummyOptions),
     };
 
     for (const { goal } of this.analysisSpecsByCombatantId.values()) {
@@ -85,7 +91,9 @@ export class AnalysisSubjects {
   }
 
   requireGoalPerformanceChecker(combatantId: CombatantId) {
-    const checkerOption = this.goalPerformanceCheckersByGoal.get(this.requireSpec(combatantId).goal);
+    const checkerOption = this.goalPerformanceCheckersByGoal.get(
+      this.requireSpec(combatantId).goal
+    );
     invariant(checkerOption !== undefined, "no goal performance checker for that spec");
     return checkerOption;
   }

@@ -1,11 +1,10 @@
 import {
+  BaseItemAttributeRequirement,
   COMBATANT_CLASS_NAME_STRINGS,
   EQUIPMENT_TYPE_STRINGS,
   CombatAttribute,
   Equipment,
   EquipmentBaseItem,
-  EquipmentRequirementEntry,
-  MapUtils,
   NormalizedPercentage,
   invariant,
 } from "@speed-dungeon/common";
@@ -40,25 +39,16 @@ interface AnchoredRows {
 export function generateEquipmentRequirements(
   table: RequirementSourceTable,
   targets: EquipmentRequirementTarget[]
-): EquipmentRequirementEntry[] {
-  const byBaseItem = new Map<string, EquipmentRequirementEntry>();
-
-  for (const target of targets) {
+): BaseItemAttributeRequirement[] {
+  return targets.flatMap((target) => {
     const anchor = selectAnchoredRows(table, target);
-    const entry = MapUtils.getOrCreate(
-      byBaseItem,
-      describeBaseItem(target.baseItem),
-      (): EquipmentRequirementEntry => ({ baseItem: target.baseItem, requirements: {} })
-    );
 
-    for (const attribute of target.attributes) {
-      entry.requirements[attribute] = Math.round(
-        readAnchoredMean(anchor, attribute) * REQUIREMENT_SHARE_OF_MEAN
-      );
-    }
-  }
-
-  return [...byBaseItem.values()];
+    return target.attributes.map((attribute) => ({
+      baseItem: target.baseItem,
+      attribute,
+      value: Math.round(readAnchoredMean(anchor, attribute) * REQUIREMENT_SHARE_OF_MEAN),
+    }));
+  });
 }
 
 /**

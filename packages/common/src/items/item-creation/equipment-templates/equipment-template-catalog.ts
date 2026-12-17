@@ -38,14 +38,11 @@ export interface EquipmentTemplateSpec {
   shieldSize: null | ShieldSize;
 }
 
-/**
- * One base item's requirements as a study derived them. Each study owns one generated module and
- * rewrites it whole, so two studies never contend for the same file — but they can still contend for
- * the same attribute on the same base item, which the merge below refuses.
- */
-export interface EquipmentRequirementEntry {
+/** one of possibly several attributes a base item asks for, which the catalog gathers together */
+export interface BaseItemAttributeRequirement {
   baseItem: EquipmentBaseItem;
-  requirements: Partial<Record<CombatAttribute, number>>;
+  attribute: CombatAttribute;
+  value: number;
 }
 
 export class EquipmentTemplateCatalog {
@@ -60,11 +57,8 @@ export class EquipmentTemplateCatalog {
     [EquipmentType.Shield]: new Map(),
   };
 
-  constructor(
-    specs: EquipmentTemplateSpec[],
-    derivedRequirementsByStudy: EquipmentRequirementEntry[][]
-  ) {
-    const derivedRequirements = mergeDerivedRequirements(derivedRequirementsByStudy);
+  constructor(specs: EquipmentTemplateSpec[], requirements: BaseItemAttributeRequirement[]) {
+    const derivedRequirements = gatherRequirementsByBaseItem(requirements);
 
     for (const spec of specs) {
       assertSpecIsCoherent(spec);
@@ -92,18 +86,23 @@ export class EquipmentTemplateCatalog {
   }
 }
 
+// each study that derives requirements owns the module they are read from
+export const DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS: BaseItemAttributeRequirement[] = [
+  ...EQUIPMENT_REQUIREMENTS_FROM_ATTACK_DAMAGE_GROUP_ONE,
+  ...EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED,
+  ...EQUIPMENT_REQUIREMENTS_FROM_CASTER_DUAL_RANGED,
+];
+
 let catalog: null | EquipmentTemplateCatalog = null;
 
 /** built on first use rather than at module scope: importing anything from common should not run
  * game data validation */
 export function getEquipmentTemplateCatalog() {
   if (catalog === null) {
-    // one entry per study that derives requirements; each owns the module it is read from
-    catalog = new EquipmentTemplateCatalog(EQUIPMENT_TEMPLATE_SPECS, [
-      EQUIPMENT_REQUIREMENTS_FROM_ATTACK_DAMAGE_GROUP_ONE,
-      EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED,
-      EQUIPMENT_REQUIREMENTS_FROM_CASTER_DUAL_RANGED,
-    ]);
+    catalog = new EquipmentTemplateCatalog(
+      EQUIPMENT_TEMPLATE_SPECS,
+      DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS
+    );
   }
   return catalog;
 }
@@ -173,29 +172,25 @@ function emptyRequirementsByType(): Record<
  * the target rows are read; this catches the case where one study's module was regenerated and the
  * other's was not.
  */
-function mergeDerivedRequirements(derivedRequirementsByStudy: EquipmentRequirementEntry[][]) {
-  const merged = emptyRequirementsByType();
+function gatherRequirementsByBaseItem(requirements: BaseItemAttributeRequirement[]) {
+  const gathered = emptyRequirementsByType();
 
-  for (const entries of derivedRequirementsByStudy) {
-    for (const { baseItem, requirements } of entries) {
-      const forBaseItem = MapUtils.getOrCreate(
-        merged[baseItem.equipmentType],
-        baseItem.baseItemType,
-        (): Partial<Record<CombatAttribute, number>> => ({})
-      );
+  for (const { baseItem, attribute, value } of requirements) {
+    const forBaseItem = MapUtils.getOrCreate(
+      gathered[baseItem.equipmentType],
+      baseItem.baseItemType,
+      (): Partial<Record<CombatAttribute, number>> => ({})
+    );
 
-      for (const [attribute, value] of iterateNumericEnumKeyedRecord(requirements)) {
-        invariant(
-          forBaseItem[attribute] === undefined,
-          `${describeBaseItem(baseItem)} has ${CombatAttribute[attribute]} derived by more than ` +
-            `one study — regenerate them so only one does`
-        );
-        forBaseItem[attribute] = value;
-      }
-    }
+    invariant(
+      forBaseItem[attribute] === undefined,
+      `${describeBaseItem(baseItem)} has ${CombatAttribute[attribute]} derived more than once — ` +
+        `regenerate the studies so only one derives it`
+    );
+    forBaseItem[attribute] = value;
   }
 
-  return merged;
+  return gathered;
 }
 
 function assembleTemplate(
