@@ -161,9 +161,8 @@ export class ClientApplication {
 
   dispose() {
     this.unregisterReplayManagerTick();
-    if (this.lobbyClientRef.isInitialized) {
-      this.lobbyClientRef.get().close();
-    }
+    this.broadcastChannel.dispose();
+    this.topologyManager.dispose();
     this.gameWorldView?.dispose();
     this.clientLogRecorder.dispose();
     this.assetService.dispose();

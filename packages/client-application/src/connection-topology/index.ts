@@ -50,6 +50,7 @@ export class ConnectionTopology {
   readonly waitForReconnectionInstructions = new Deferred("waitForReconnectionInstructions");
   readonly transitionToLobbyServer = new Deferred("transitionToLobbyServer");
   private reconnecting = false;
+  private disposed = false;
   private _gameServerUrlOption: string | null = null;
   private _gameServerNameOption: GameServerName | null = null;
 
@@ -307,14 +308,25 @@ export class ConnectionTopology {
               `Connection lost — reconnecting (attempt ${attempt} of ${maxAttempts})…`
             ),
         },
-        () => this.attemptReconnectOnce()
+        async () => {
+          if (!this.disposed) {
+            await this.attemptReconnectOnce();
+          }
+        }
       );
+      if (this.disposed) {
+        return;
+      }
 
       this.reconnecting = false;
       this.clientApplication.alertsService.setAlert("Reconnected to server");
       return;
     } catch {
       // fall through to the offline fallback below
+    }
+
+    if (this.disposed) {
+      return;
     }
 
     this.reconnecting = false;
@@ -372,6 +384,17 @@ export class ConnectionTopology {
         this.runtimeMode
       )
     );
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.transitionToLobbyServer.disarm();
+    this.transitionToGameServer.disarm();
+    this.waitForReconnectionInstructions.disarm();
+    if (this.clientApplication.lobbyClientRef.isInitialized) {
+      this.clientApplication.lobbyClientRef.get().close();
+    }
+    this.clearGameClient();
   }
 
   clearGameClient() {

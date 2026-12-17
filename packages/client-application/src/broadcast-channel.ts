@@ -23,6 +23,10 @@ export class BroadcastChannelMananger {
     this.broadcastChannel.postMessage({ type: TabMessageType.RefetchAuthSession });
   }
 
+  dispose() {
+    this.broadcastChannel.close();
+  }
+
   constructor(lobbyClientRef: ClientSingleton<LobbyClient>, httpRequests: HttpRequestStore) {
     this.broadcastChannel.onmessage = (message: any) => {
       if (message.data.type === TabMessageType.ReconnectSocket) {

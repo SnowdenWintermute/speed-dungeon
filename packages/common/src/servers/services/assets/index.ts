@@ -100,6 +100,7 @@ export class ClientAppAssetService implements AssetService {
   }
 
   dispose() {
+    this.stopInFlightWork();
     this.cache.dispose();
     this._assetManifest = null;
   }
@@ -110,8 +111,14 @@ export class ClientAppAssetService implements AssetService {
       return;
     }
 
+    const initializeGeneration = this.generation;
+    const becameStale = () => initializeGeneration !== this.generation;
+
     if (options?.clearCache) {
       await this.cache.clear();
+      if (becameStale()) {
+        return;
+      }
     }
 
     const offline = !this.isOnline();
@@ -123,9 +130,15 @@ export class ClientAppAssetService implements AssetService {
 
     try {
       const upToDateVersionData = await this.getFreshAssetIdVersions();
+      if (becameStale()) {
+        return;
+      }
       this._assetManifest = upToDateVersionData;
 
       const prefetchQueue = await this.scheduleAssetUpdates();
+      if (becameStale()) {
+        return;
+      }
       this.progressTracker.initialize(this._assetManifest, prefetchQueue);
       this.isReady = true;
       this.readyResolve();
@@ -133,6 +146,9 @@ export class ClientAppAssetService implements AssetService {
 
       return cloneDeep(upToDateVersionData);
     } catch (error) {
+      if (becameStale()) {
+        return;
+      }
       const asError =
         error instanceof Error
           ? error
@@ -333,34 +349,19 @@ export class ClientAppAssetService implements AssetService {
     const updatedAssetList = this.requireAssetManifest();
 
     const needsUpdate = new Map<AssetId, AssetVersionData>();
-    const comparePromises: Promise<void>[] = [];
 
-    for (const [typedAssetId, versionData] of updatedAssetList.entries()) {
-      const checkIfMissingOrStale = new Promise<void>((resolve, reject) => {
-        this.cache
-          .getAssetOption(typedAssetId)
-          .then((assetOption) => {
-            const notCached = assetOption === undefined;
-            if (notCached) {
-              needsUpdate.set(typedAssetId, versionData);
-              resolve();
-              return;
-            }
+    const checkIfMissingOrStale = async (assetId: AssetId, versionData: AssetVersionData) => {
+      const assetOption = await this.cache.getAssetOption(assetId);
+      if (assetOption?.versionData.hash !== versionData.hash) {
+        needsUpdate.set(assetId, versionData);
+      }
+    };
 
-            const cachedAssetIsStale = assetOption.versionData.hash !== versionData.hash;
-
-            if (cachedAssetIsStale) {
-              needsUpdate.set(typedAssetId, versionData);
-            }
-
-            resolve();
-          })
-          .catch((error) => console.error(error));
-      }).catch((error) => console.error(error));
-      comparePromises.push(checkIfMissingOrStale);
-    }
-
-    await Promise.all(comparePromises);
+    await Promise.all(
+      [...updatedAssetList.entries()].map(([assetId, versionData]) =>
+        checkIfMissingOrStale(assetId, versionData)
+      )
+    );
 
     return needsUpdate;
   }

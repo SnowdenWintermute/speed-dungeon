@@ -146,11 +146,17 @@ export class IndexedDbClientLogRecorder implements ClientLogRecorder {
     this.writeQueue = this.writeQueue
       .then(() => this.write(record))
       .catch((err) => {
+        if (this.disposed) {
+          return;
+        }
         console.error("ClientLogRecorder put failed", err);
       });
   }
 
   private async write(record: StoredRecord) {
+    if (this.disposed) {
+      return;
+    }
     await this.connection.put(STORE_NAME, this.nextKey, record);
     this.nextKey += 1;
 

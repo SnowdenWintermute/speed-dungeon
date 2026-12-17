@@ -2,7 +2,9 @@
 const nextConfig = {
   // reactStrictMode: false,
   experimental: {
-    // turbopackMemoryLimit: 2048,
+    // the docker image copies .next and never reuses this cache
+    turbopackFileSystemCacheForBuild: false,
+    agentUpgrade: false,
   },
   typescript: {
     // !! WARN !!
@@ -12,10 +14,7 @@ const nextConfig = {
     // ignoreBuildErrors: true,
   },
   devIndicators: false, // turn off the next logo
-  // lint is a separate CI/editor step against the root eslint config, which does type-aware
-  // linting over every packages/*/tsconfig.json. A production build shouldn't drag the whole
-  // monorepo's lint toolchain in just to lint. Type-checking still runs and still fails the build.
-  eslint: { ignoreDuringBuilds: true },
+  agentRules: false, // with agentUpgrade, stops next dev from writing an AGENTS.md
   // transpilePackages: ["common"], // attemptingtospeedbuildtimes
   turbopack: {
     rules: {
@@ -24,14 +23,6 @@ const nextConfig = {
         as: "*.js",
       },
     },
-  },
-  webpack(config) {
-    // this is supposed to let us import svg as react components
-    config.module.rules.push({
-      test: /\.svg$/,
-      use: ["@svgr/webpack"],
-    });
-    return config;
   },
 };
 
