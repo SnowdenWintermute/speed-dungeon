@@ -1,7 +1,11 @@
-import { BaseItemAttributeRequirement, NormalizedPercentage } from "@speed-dungeon/common";
+import {
+  BaseItemAttributeRequirement,
+  FloorNumber,
+  NormalizedPercentage,
+} from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
 import { BalancingStepName } from "../step-names.ts";
-import { AverageMonsterTotalEvasionByFloor } from "./monster-total-evasion.ts";
+import { AverageMonsterEvasionByFloor } from "./monster-evasion.ts";
 import { EquipmentRequirementTarget } from "../../derivable-facts/equipment-requirements/equipment-requirement-target.ts";
 
 export interface EquipmentAttributeRequirementsDesignTargets {
@@ -13,13 +17,13 @@ export interface EquipmentAttributeRequirementsDesignTargets {
 
 export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   EquipmentAttributeRequirementsDesignTargets,
-  AverageMonsterTotalEvasionByFloor,
+  AverageMonsterEvasionByFloor,
   BaseItemAttributeRequirement[]
 > {
   readonly name = BalancingStepName.EquipmentAttributeRequirements;
   constructor(public designTargets: EquipmentAttributeRequirementsDesignTargets) {}
 
-  compute(): BaseItemAttributeRequirement[] {
+  compute(monsterEvasionByFloor: Record<FloorNumber, number>): BaseItemAttributeRequirement[] {
     // - declare a designed allocationIntensity for character's investment in offensive power
     // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
     //

@@ -1,5 +1,7 @@
 export enum BalancingStepName {
-  PlayerCharacterTotalAvailableAccuracy,
-  MonsterTotalEvasion,
+  PlayerCharacterAvailableAccuracy,
+  MonsterEvasion,
   EquipmentAttributeRequirements,
+  MonsterArmorClass,
+  MonsterHitPoints,
 }

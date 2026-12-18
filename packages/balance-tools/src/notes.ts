@@ -46,6 +46,9 @@
 //   derived earlier
 // - have characters assign attributes that lead to the best damage on the target dummies, limited by the
 //   designedAttackDamageAllocationIntensity
+// - have characters assign remaining attributes based on per build percentage allocation priorities to hp,
+//   evasion, armor class, mana from a ranked priority list with saturation modifiers like if they already have a lot
+//   of hit points they might value it less than some armor class
 // - record the attributes after each encounter
 // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
 //   from floors 2-4
@@ -62,50 +65,24 @@
 // - re-run the dungeon simulations with the same goals, this time including the attribute requirements for equipment
 // - goal performance numbers should be mostly the same, or slightly less
 // - armor attributes now be derived based on the same strategy
-// MONSTER PHYSICAL CRIT AVOIDANCE
-// - derive from a designedPlayerPhysicalCritChance the designedMonsterPhysicalCritAvoidance
-// - determine existing crit chance from the attack damage studies, average on each floor
-// - assign monster crit avoidance such that it reaches the target
-// MONSTER EVASION
-// - assign the monster total evasion target from the monster total evasion step
 //
-// MONSTER ARMOR CLASS
+// MONSTER ARMOR CLASS AND PLAYER CHARACTER NON OFFENSIVE ATTRIBUTES
 // - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // - find the average attack damage on target dummy a character can do room by room
 //   using the same simulated dungeon runs as the equipment attribute requiment derivations,
 //   making sure to include attribute requirements and newly calculated crit avoidance when testing for the goal performance in
 //   each encounter
-// - derive monster armor class from averageTooltipMainHandDamage and
+// - record an avgMosterTakenPerAttackActionByFloor
+// - derive monster armor class from avgMosterTakenPerAttackActionByFloor and
 //   designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
+// - since we are now using equipment requirements, we can record the player character's hit points, mana,
+//   armor class and evasion to use in later steps
+//
 // MONSTER HP
-// - we should already know a monster's defensive attributes against basic attacks from previous steps:
-//   evasion, crit avoidance, and armor class
-// - run the simulated dungeon run with the "max attack damage on target dummy" goal, including the
-//   armor class, crit avoidance and evasion, and the equipment attribute requirements
 // - declare a designedAverageAttackActionsToKillMonster
 // - derive the average monster's hp by floor based on the average damage on target dummys on that floor
 //    and the designedAverageAttackActionTurnsToKillMonster
-// PHYSICAL COMBAT ABILITY DAMAGE
-// - declare a designedAverageCombatAbilityTurnsToKillMonster
-// - declare a baseCombatAbilityManaCost
-// - declare a baseCombatAbilityActionPointCost
-// - declare a baseCombatAbilityCooldownTurnsCount
-// - for physical damage actions, derive a damage, accuracy or armor penetration
-//   increase to the basic attack such that the average sampled damage on the target dummy satisfies the
-//   designedAverageManaCostingActionTurnsToKillMonster
-// MAGICAL COMBAT ABILITY DAMAGE
-// - for magical damage actions that can't be evaded, derive the damage from average monster hp and
-//   designedAverageCombatAbilityTurnsToKillMonster. Assume they
-//   have no elemental affinities and averageMonsterSpirit
-// - for magical damage actions that can be evaded, increase the damage to account for monster evasion
-// COMBAT ABILITY MANA COST
-// - declare a designedPercentageOfManaPoolPerAbilityUse
-// - for each CombatantClass, declare a designedSpiritAllocationIntensity and startingMana
-// - for each ability, declare a manaCostMultiplier based on perceived effectiveness
-// CHARACTER HP
-// - declare a designedHpAllocationIntensity
-// - run an hp enjoyer goal study
-// - find the average hp characters have at each encounter
+//
 // MONSTER ACCURACY
 // - declare a designedMonsterHitChance
 // - determine the average evasion of player characters from the character attack damage study
@@ -119,11 +96,33 @@
 // - declare a designedAverageTurnsMonsterToKillCharacterWithAttack
 // - derive the average attack damage from whatever number sampled against the player target dummies
 //   meets the designedAverageTurnsMonsterToKillCharacterWithAttack
+//
+// PHYSICAL COMBAT ABILITY DAMAGE
+// - declare a designedAverageCombatAbilityTurnsToKillMonster
+// - declare a baseCombatAbilityManaCost
+// - declare a baseCombatAbilityActionPointCost
+// - declare a baseCombatAbilityCooldownTurnsCount
+// - for physical damage actions, derive a damage, accuracy or armor penetration
+//   increase to the basic attack such that the average sampled damage on the target dummy satisfies the
+//   designedAverageManaCostingActionTurnsToKillMonster
+//
+// MAGICAL COMBAT ABILITY DAMAGE
+// - for magical damage actions that can't be evaded, derive the damage from average monster hp and
+//   designedAverageCombatAbilityTurnsToKillMonster. Assume they
+//   have no elemental affinities and averageMonsterSpirit
+// - for magical damage actions that can be evaded, increase the damage to account for monster evasion
+// COMBAT ABILITY MANA COST
+// - declare a designedPercentageOfManaPoolPerAbilityUse
+// - for each CombatantClass, declare a designedSpiritAllocationIntensity and startingMana
+// - for each ability, declare a manaCostMultiplier based on perceived effectiveness
 // MONSTER COMBAT ABILITY DAMAGE
 // - declare a designedAverageTurnsMonsterToKillCharacterWithCombatAbility
 
 //
 // --- DEFERRED ---
+// MONSTER CRIT EVASION
+// - now that crit chance is not boosted by main attributes
+//   we can probably put it at zero for average monsters
 //
 // MONSTER MAGICAL DAMAGE REDUCTION
 // - deferred, most monsters won't have this

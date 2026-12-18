@@ -8,7 +8,7 @@ export interface AverageAvailableAccuracyOnFloor {
   allocatable: number;
 }
 
-export type PlayerCharacterTotalAvailableAccuracyByFloor = Record<
+export type PlayerCharacterAvailableAccuracyByFloor = Record<
   FloorNumber,
   AverageAvailableAccuracyOnFloor
 >;
@@ -19,15 +19,15 @@ interface AvailableAccuracyDesignTargets {
   measuredBuilds: CharacterBuildSpecification[];
 }
 
-export class PlayerCharacterTotalAvailableAccuracyBalanceStep implements BalancingStep<
+export class PlayerCharacterAvailableAccuracyBalanceStep implements BalancingStep<
   AvailableAccuracyDesignTargets,
   void,
-  PlayerCharacterTotalAvailableAccuracyByFloor
+  PlayerCharacterAvailableAccuracyByFloor
 > {
   constructor(readonly designTargets: AvailableAccuracyDesignTargets) {}
-  readonly name = BalancingStepName.PlayerCharacterTotalAvailableAccuracy;
+  readonly name = BalancingStepName.PlayerCharacterAvailableAccuracy;
 
-  compute(): PlayerCharacterTotalAvailableAccuracyByFloor {
+  compute(): PlayerCharacterAvailableAccuracyByFloor {
     // from declared game constants we know
     // - tec to accuracy ratio
     // simulate dungeon runs to determine
