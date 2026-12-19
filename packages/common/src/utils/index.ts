@@ -254,8 +254,9 @@ export function calculateBalancedAttributeSynergy(attributeA: number, attributeB
   // Tunable penalty coefficient (higher = stronger punishment)
   const penaltyCoefficient = 4.5;
 
-  // Apply logarithmic reduction scaled by coefficient
-  const imbalancePenalty = Math.log1p(diff) * penaltyCoefficient;
+  // Apply logarithmic reduction scaled by coefficient, capped at the imbalance itself
+  // so that adding a point to either attribute never lowers the total
+  const imbalancePenalty = Math.min(diff, Math.log1p(diff) * penaltyCoefficient);
 
   const total = base - imbalancePenalty;
 

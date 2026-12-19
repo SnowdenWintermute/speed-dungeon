@@ -46,9 +46,6 @@
 //   derived earlier
 // - have characters assign attributes that lead to the best damage on the target dummies, limited by the
 //   designedAttackDamageAllocationIntensity
-// - have characters assign remaining attributes based on per build percentage allocation priorities to hp,
-//   evasion, armor class, mana from a ranked priority list with saturation modifiers like if they already have a lot
-//   of hit points they might value it less than some armor class
 // - record the attributes after each encounter
 // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
 //   from floors 2-4
@@ -66,13 +63,60 @@
 // - goal performance numbers should be mostly the same, or slightly less
 // - armor attributes now be derived based on the same strategy
 //
-// MONSTER ARMOR CLASS AND PLAYER CHARACTER NON OFFENSIVE ATTRIBUTES
-// - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
+//
+// PLAYER CHARACTER PERFORMANCE AFTER EQUIPMENT REQUIREMENTS
+// WITH PLAYER CHARACTER HIT POINTS INTERMEDIATE STEP
 // - find the average attack damage on target dummy a character can do room by room
 //   using the same simulated dungeon runs as the equipment attribute requiment derivations,
-//   making sure to include attribute requirements and newly calculated crit avoidance when testing for the goal performance in
+//   making sure to include attribute requirements testing for the goal performance in
 //   each encounter
-// - record an avgMosterTakenPerAttackActionByFloor
+// - declare a concept of "physical survivability", which is one to one with hit points
+// - replace evasion and armor class affixes with same tier hit points affixes
+//   because we do not yet know the physical survivability value of non-hp attributes
+// - remove armor class from all equipment
+// - have characters assign remaining attributes to fitness and affixes to hp
+//   (replace all flat armor class, armor percent, and evasion affix with +hp on rolled equipment)
+// - output the averagePlayerCharacterHitPoints by floor
+// - output the averagePlayerCharacterAttackDamageByFloor, now respecting equipment requirements
+// - declare the evasion ratio to attributes it is derived from (fitness and technique)
+// - output the averagePlayerCharacterEvasionByFloorBeforeEquipment
+//
+// MONSTER ATTACK DAMAGE INTERMEDIATE STEP
+// - declare a designedAverageTurnsMonsterToKillCharacterWithAttack
+// - declare a designedMonsterHitChance
+// - declare a designedAveragePhysicalDamageReductionFromCharacterBaseArmor
+// - derive the average attack damage from designedAverageTurnsMonsterToKillCharacterWithAttack,
+//   averagePlayerCharacterHitPoints, designedAveragePhysicalDamageReductionFromCharacterBaseArmor
+//   and designedMonsterHitChance
+//
+// ARMOR CLASS PHYSICAL SURVIVABILITY SCORE
+// - because armor class doesn't deter magical attacks, its affix ranges should have values
+//   that translate to greater physical survivability than hit points affix value ranges do
+// - this does not mean one point of armor class has greater physical survivability than one
+//   point of hit points, rather that allocating an attribute or gear affix to them would have
+//   an equitable outcome vs allocating toward hit points
+// - declare a designedPercentageOfMonsterAttacksAreMagical
+// - the physical survivability of armor class allocations should equal the physical survivability
+//   of a hit point allocation modified by the designedPercentageOfMonsterAttacksAreMagical for armor class
+//
+// EVASION SURVIVABILITY SCORE
+// - because evasion doesn't deter un-evadable attacks its affix ranges should have
+//   values that translate to greater survivability than hit points affix value ranges do
+// - this does not mean one point of evasion has greater physical survivability than one
+//   point of hit points, rather that allocating an attribute or gear affix to it would have an equitable outcome
+//   vs allocating toward hit points
+// - the value of a hit point affix range vs a fitness affix range could be determined because we know the contribution
+//   of fitness to evasion (estimated as 0.5) and the physical survivability value of evasion
+//
+// CONTRIBUTION OF EVASION FROM FITNESS AND TECHNIQUE
+// - comparing the allocation of a max rolled affix in fitness with an allocation to
+//   a same tier affix in hit points
+//
+// BLOCK, PARRY AND COUNTERATTACK PHYSICAL SURVIVABILITY SCORES
+// - open question
+//
+// MONSTER ARMOR CLASS
+// - declare a designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // - derive monster armor class from avgMosterTakenPerAttackActionByFloor and
 //   designedKineticDamageReductionPercentageFromAverageMonsterArmorClass
 // - since we are now using equipment requirements, we can record the player character's hit points, mana,
@@ -85,17 +129,8 @@
 //
 // MONSTER ACCURACY
 // - declare a designedMonsterHitChance
-// - determine the average evasion of player characters from the character attack damage study
+// - determine the average evasion of player characters from the monster armor class study
 // - derive an averageMonsterAccuracy by floor
-// MONSTER ATTACK DAMAGE
-// - from the character hp study and the character attack damage study, find a character's
-//   hp, armor class, evasion, block chance and evasion in each encounter
-// - for mages, use the magic damage study
-// - create character target dummies with these stats for each floor representing an average
-//   player character on the floor
-// - declare a designedAverageTurnsMonsterToKillCharacterWithAttack
-// - derive the average attack damage from whatever number sampled against the player target dummies
-//   meets the designedAverageTurnsMonsterToKillCharacterWithAttack
 //
 // PHYSICAL COMBAT ABILITY DAMAGE
 // - declare a designedAverageCombatAbilityTurnsToKillMonster
@@ -134,3 +169,35 @@
 // - block chance effect
 // - shield user goals
 // - parry chance effect
+//
+// claude idea for solving player hp / ac / evasion ( survivability )
+//
+// Yes, it's a circle, but a rough first guess at defenses is enough to break it. You already do this for monster evasion: you estimate player accuracy as available × designed percentage without knowing what players actually chose.
+
+// 1. Estimate an average character per floor, with no solver choices:
+// - HP: inherent HP at the expected level, plus available HP × a designed percentage
+// - AC: the existing armor class study, which already uses DESIGNED_ARMOR_CLASS_ALLOCATION_PERCENTAGE = 0.4
+// - Evasion: not needed yet. You declare the average hit chance, so it's already known.
+
+// 2. Solve for monster damage. With T as the designed number of attack actions to kill a character and h as the hit chance, the average character should die after T attacks:
+
+// h × T × D = HP × (1 + AC / (2.5 × D))
+
+// D = (HP + √(HP² + 1.6 × h × T × HP × AC)) / (2 × h × T)
+
+// For example, 100 HP, 20 AC, an 80% hit chance and T = 5 gives D ≈ 31.
+
+// 3. Run the survivability study with that D. Characters now make real choices, and you record their actual HP, AC and evasion.
+
+// 4. Solve for D again from those recorded stats, using the same formula. This also gives you the real monster accuracy: averageEvasion + 80.
+
+// 5. Repeat steps 3 and 4 if D moved noticeably, say by more than 5%. Otherwise, you're done.
+
+// I'd expect this to settle in a pass or two, because D has only one job in the study: setting how much a point of AC is worth relative to HP. One point of AC is worth HP / (2.5 × D + AC) HP. For a character with 100 HP and 20 AC, that's 1.74 HP at D = 15 and 1.43 at D = 20. So a guess that's off by a third moves the exchange rate by only about 18%, which changes the solver's pick only when two items were already close.
+
+// In the pipeline, that becomes three steps:
+// 1. EstimatedMonsterAttackDamage: steps 1 and 2 above.
+// 2. PlayerCharacterSurvivability: the study, using the estimated damage.
+// 3. MonsterAttackDamage and MonsterAccuracy: the final values, from the study's results.
+
+// I'd start with a single pass and have the last step report how far the final D landed from the estimate. If the gap is small on every floor, you never need to build the loop.
