@@ -4,4 +4,5 @@ export enum BalancingStepName {
   EquipmentAttributeRequirements,
   PlayerCharacterPerformanceAfterEquipmentAttributeRequirements,
   MonsterAttackDamage,
+  ArmorClass,
 }

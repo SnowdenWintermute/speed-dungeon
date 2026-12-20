@@ -4,7 +4,7 @@ import { BalancingStepName } from "../step-names.ts";
 
 interface PlayerCharacterPerformanceAfterEquipmentRequirements {
   playerCharacterAverageAttackDamageByFloor: Record<FloorNumber, number>;
-  playerCharacterAverageSurvivabilityByFloor: Record<FloorNumber, number>;
+  playerCharacterAverageHitPointsByFloor: Record<FloorNumber, number>;
   playerCharacterAverageEvasionByFloorBeforeEquipment: Record<FloorNumber, number>;
 }
 

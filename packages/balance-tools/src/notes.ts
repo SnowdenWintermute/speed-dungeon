@@ -175,8 +175,8 @@
 // - derive the defensive affix values from designed intended
 //   benefits
 // - let's say
+//     - designedSurvivabilityBonusFromShieldBlocks  = 0.3
 //     - designedSurvivabilityBonusFromBaseHeadgear  = 0.3
 //     - designedSurvivabilityBonusFromBaseBodyArmor = 0.6
 //     - designedSurvivabilityBonusFromShieldArmor   = 0.3
-//     - designedSurvivabilityBonusFromShieldBlocks  = 0.3
 //     - designedSurvivabilityBonusFromSingleAffix   = 0.2

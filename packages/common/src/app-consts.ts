@@ -87,6 +87,7 @@ export const CHANCE_FOR_ITEM_TO_BE_NON_MAGICAL = 1 - BASE_CHANCE_FOR_ITEM_TO_BE_
 export const CHANCE_TO_HAVE_PREFIX = 0.208;
 export const CHANCE_TO_HAVE_SUFFIX = 0.625;
 export const CHANCE_TO_HAVE_DOUBLE_AFFIX = 0.167;
+export const MAX_AFFIX_TIER = 5;
 export const FOUND_ITEM_MAX_DURABILITY_MODIFIER = 0.75;
 export const FOUND_ITEM_MIN_DURABILITY_MODIFIER = 0.25;
 // tier ranges widen as tiers increase

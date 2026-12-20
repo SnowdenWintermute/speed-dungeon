@@ -155,7 +155,7 @@ export class AffixGenerator {
     return toReturn;
   }
 
-  private getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
+  getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
     const isCoreAttributeAffix = CORE_ATTRIBUTE_AFFIXES.includes(affixType);
     if (isCoreAttributeAffix) {
       return this.getAttributeAffixValueRange(tier, [rangeMultiplier]);
@@ -191,7 +191,7 @@ const CORE_ATTRIBUTE_AFFIXES = [
   AffixType.Fitness,
 ];
 
-const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
+export const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, number>> = {
   [AffixType.Accuracy]: 1.5,
   [AffixType.Evasion]: 1.5,
   [AffixType.FlatWeaponDamage]: 0.5,

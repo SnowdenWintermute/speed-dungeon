@@ -9,7 +9,7 @@ interface MonsterAttackDamageDesignTargets {
 }
 
 interface MeasuredPlayerCharacterAverageSurvivability {
-  playerCharacterAverageSurvivabilityByFloor: Record<FloorNumber, number>;
+  playerCharacterAverageHitPointsByFloor: Record<FloorNumber, number>;
   playerCharacterAverageEvasionByFloorBeforeEquipment: Record<FloorNumber, number>;
 }
 
