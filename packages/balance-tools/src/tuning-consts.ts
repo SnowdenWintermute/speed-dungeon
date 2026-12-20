@@ -23,6 +23,31 @@ export const DESIGNED_MONSTER_HIT_CHANCE_ON_TARGETS = {
 };
 
 export const DESIGNED_AVERAGE_ATTACK_ACTION_TURNS_TO_KILL_MONSTER = 4;
+export const DESIGNED_AVERAGE_ATTACK_ACTION_TURNS_MONSTER_TO_KILL_PLAYER_CHARACTER = 5;
+
+export const ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS = {
+  clothBaseArmorSetReduction: 0.05,
+  leatherBaseArmorSetReduction: 0.1,
+  mailBaseArmorSetReduction: 0.15,
+  plateBaseArmorSetReduction: 0.2,
+  shieldAverageReductionBeforeBlocks: 0.1,
+  fullPlateMaxRollWithShieldReduction: 0.65,
+  survivabilityBonusFromBaseHeadgear: number;
+  survivabilityBonusFromBaseBodyArmor: number;
+  survivabilityBonusFromShieldArmor: number;
+  survivabilityBonusFromSingleAffix: number;
+};
+
+const allArmorSetDesignedReductionValues = [
+  ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS.clothBaseArmorSetReduction,
+  ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS.leatherBaseArmorSetReduction,
+  ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS.mailBaseArmorSetReduction,
+  ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS.plateBaseArmorSetReduction,
+];
+
+export const DESIGNED_AVERAGE_PLAYER_CHARACTER_DAMAGE_REDUCTION_FROM_WORN_ARMOR_BEFORE_AFFIXES =
+  allArmorSetDesignedReductionValues.reduce((acc, curr) => acc + curr, 0) /
+  allArmorSetDesignedReductionValues.length;
 
 // target investment percentages (melee warrior)
 // - damage - 6/10

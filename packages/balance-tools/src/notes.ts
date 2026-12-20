@@ -83,7 +83,7 @@
 //
 // MONSTER ATTACK DAMAGE INTERMEDIATE STEP
 // - declare a designedAverageTurnsMonsterToKillCharacterWithAttack
-// - declare a designedMonsterHitChance
+// - declare a designedAverageMonsterHitChance
 // - declare a designedAveragePhysicalDamageReductionFromCharacterBaseArmor
 // - derive the average attack damage from designedAverageTurnsMonsterToKillCharacterWithAttack,
 //   averagePlayerCharacterHitPoints, designedAveragePhysicalDamageReductionFromCharacterBaseArmor
@@ -170,34 +170,13 @@
 // - shield user goals
 // - parry chance effect
 //
-// claude idea for solving player hp / ac / evasion ( survivability )
 //
-// Yes, it's a circle, but a rough first guess at defenses is enough to break it. You already do this for monster evasion: you estimate player accuracy as available × designed percentage without knowing what players actually chose.
-
-// 1. Estimate an average character per floor, with no solver choices:
-// - HP: inherent HP at the expected level, plus available HP × a designed percentage
-// - AC: the existing armor class study, which already uses DESIGNED_ARMOR_CLASS_ALLOCATION_PERCENTAGE = 0.4
-// - Evasion: not needed yet. You declare the average hit chance, so it's already known.
-
-// 2. Solve for monster damage. With T as the designed number of attack actions to kill a character and h as the hit chance, the average character should die after T attacks:
-
-// h × T × D = HP × (1 + AC / (2.5 × D))
-
-// D = (HP + √(HP² + 1.6 × h × T × HP × AC)) / (2 × h × T)
-
-// For example, 100 HP, 20 AC, an 80% hit chance and T = 5 gives D ≈ 31.
-
-// 3. Run the survivability study with that D. Characters now make real choices, and you record their actual HP, AC and evasion.
-
-// 4. Solve for D again from those recorded stats, using the same formula. This also gives you the real monster accuracy: averageEvasion + 80.
-
-// 5. Repeat steps 3 and 4 if D moved noticeably, say by more than 5%. Otherwise, you're done.
-
-// I'd expect this to settle in a pass or two, because D has only one job in the study: setting how much a point of AC is worth relative to HP. One point of AC is worth HP / (2.5 × D + AC) HP. For a character with 100 HP and 20 AC, that's 1.74 HP at D = 15 and 1.43 at D = 20. So a guess that's off by a third moves the exchange rate by only about 18%, which changes the solver's pick only when two items were already close.
-
-// In the pipeline, that becomes three steps:
-// 1. EstimatedMonsterAttackDamage: steps 1 and 2 above.
-// 2. PlayerCharacterSurvivability: the study, using the estimated damage.
-// 3. MonsterAttackDamage and MonsterAccuracy: the final values, from the study's results.
-
-// I'd start with a single pass and have the last step report how far the final D landed from the estimate. If the gap is small on every floor, you never need to build the loop.
+// ANOTHER METHOD
+// - derive the defensive affix values from designed intended
+//   benefits
+// - let's say
+//     - designedSurvivabilityBonusFromBaseHeadgear  = 0.3
+//     - designedSurvivabilityBonusFromBaseBodyArmor = 0.6
+//     - designedSurvivabilityBonusFromShieldArmor   = 0.3
+//     - designedSurvivabilityBonusFromShieldBlocks  = 0.3
+//     - designedSurvivabilityBonusFromSingleAffix   = 0.2
