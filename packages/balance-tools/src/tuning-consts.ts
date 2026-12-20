@@ -1,9 +1,6 @@
-import {
-  ArmorCategory,
-  iterateNumericEnumKeyedRecord,
-  NormalizedPercentage,
-} from "@speed-dungeon/common";
-import { ArmorClassDesignTargets } from "./pipeline/steps/armor-class-base-item-and-affix-values";
+import { ArmorCategory, iterateNumericEnumKeyedRecord } from "@speed-dungeon/common";
+import type { NormalizedPercentage } from "@speed-dungeon/common";
+import type { ArmorClassDesignTargets } from "./pipeline/steps/armor-class-base-item-and-affix-values.ts";
 
 export const DESIGNED_HIT_CHANCE_FOR_AVERAGE_CHARACTER = 90;
 export const DESIGNED_ACC_INVESTMENT_PERCENTAGE = 1 / 5;
@@ -51,6 +48,8 @@ const allArmorSetDesignedReductionValues = Object.values(
 export const DESIGNED_AVERAGE_PLAYER_CHARACTER_DAMAGE_REDUCTION_FROM_WORN_ARMOR_BEFORE_AFFIXES =
   allArmorSetDesignedReductionValues.reduce((acc, curr) => acc + curr, 0) /
   allArmorSetDesignedReductionValues.length;
+
+export const LOWEST_ARMOR_CLASS_ITEM_AVERAGE_ARMOR_CLASS = 2;
 
 // target investment percentages (melee warrior)
 // - damage - 6/10

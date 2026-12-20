@@ -69,7 +69,7 @@ export function assembleEquipmentSpecs(workbook: ExcelJS.Workbook): EquipmentTem
       resolvedByBaseItem.set(baseItemName, possibleAffixes);
 
       const isWeapon = schema.specificColumns.includes("minDmg");
-      const hasArmorClass = schema.specificColumns.includes("minAc");
+      const hasArmorClass = schema.specificColumns.includes("acVariability");
       const levelRange = new NumberRange(row.getNumber("minLvl"), row.getNumber("maxLvl"));
       assertRangeIsValid(levelRange, `${describeRow}: level range`);
 
@@ -80,11 +80,12 @@ export function assembleEquipmentSpecs(workbook: ExcelJS.Workbook): EquipmentTem
         assertRangeIsValid(damage, `${describeRow}: damage range`);
       }
 
-      const armorClass = hasArmorClass
-        ? new NumberRange(row.getNumber("minAc"), row.getNumber("maxAc"))
-        : null;
-      if (armorClass !== null) {
-        assertRangeIsValid(armorClass, `${describeRow}: armor class range`);
+      const armorClassVariability = hasArmorClass ? row.getNumber("acVariability") : null;
+      if (armorClassVariability !== null) {
+        invariant(
+          armorClassVariability >= 0 && armorClassVariability < 1,
+          `${describeRow}: armor class variability is ${armorClassVariability}, which is not from 0 up to 1`
+        );
       }
 
       specs.push({
@@ -100,7 +101,7 @@ export function assembleEquipmentSpecs(workbook: ExcelJS.Workbook): EquipmentTem
         damageClassifications: isWeapon
           ? parseDamageClassifications(row.getText("damageClassifications"), describeRow)
           : [],
-        armorClass,
+        armorClassVariability,
         armorCategory: schema.specificColumns.includes("armorCategory")
           ? row.getEnumMember("armorCategory", ARMOR_CATEGORIES_BY_NAME)
           : null,

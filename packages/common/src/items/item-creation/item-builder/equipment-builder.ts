@@ -15,7 +15,7 @@ import {
   EquipmentBaseItemProperties,
 } from "../../equipment/equipment-properties/index.js";
 import { EquipmentGenerationTemplate } from "../equipment-templates/base-templates.js";
-import { getEquipmentTemplateCatalog } from "../equipment-templates/equipment-template-catalog.js";
+import { EquipmentTemplateCatalog } from "../equipment-templates/equipment-template-catalog.js";
 import { IdGenerator } from "../../../utility-classes/index.js";
 import { EquipmentRandomizer } from "./equipment-randomizer.js";
 import { addAffixesToEquipmentName } from "./build-equipment-name.js";
@@ -31,9 +31,10 @@ export abstract class EquipmentBuilder<K extends EquipmentType = EquipmentType> 
 
   constructor(
     protected baseEquipment: EquipmentBaseItemOfType<K>,
+    equipmentTemplateCatalog: EquipmentTemplateCatalog,
     protected randomizer: EquipmentRandomizer
   ) {
-    this.template = getEquipmentTemplateCatalog().getTemplate(baseEquipment);
+    this.template = equipmentTemplateCatalog.getTemplate(baseEquipment);
   }
 
   itemLevel(level: number): this {

@@ -41,6 +41,7 @@ self.onmessage = ({ data }) => {
     new AllocationIntensity(data.allocationIntensity),
     {
       equipmentAttributeRequirements: data.equipmentAttributeRequirements,
+      armorClassBaseEquipmentValueRanges: data.armorClassBaseEquipmentValueRanges,
       targetDummyOptions: data.targetDummyOptions,
     }
   );

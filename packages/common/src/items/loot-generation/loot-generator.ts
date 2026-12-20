@@ -11,7 +11,6 @@ import {
   EquipmentBaseItem,
   EquipmentType,
 } from "../equipment/equipment-types/index.js";
-import { getEquipmentTemplateCatalog } from "../item-creation/equipment-templates/equipment-template-catalog.js";
 import { ItemBuilder } from "../item-creation/item-builder/index.js";
 import { getNumericEnumValues, iterateNumericEnumKeyedRecord } from "../../utils/index.js";
 import { Item } from "../index.js";
@@ -22,6 +21,7 @@ import {
   LootItemSelectorType,
   MonsterRewardProfile,
 } from "./reward-profile.js";
+import { EquipmentTemplateCatalog } from "../item-creation/equipment-templates/equipment-template-catalog.js";
 
 interface EquipmentTypeEntry {
   equipmentType: EquipmentType;
@@ -34,6 +34,7 @@ export class LootGenerator {
   constructor(
     private itemBuilder: ItemBuilder,
     private idGenerator: IdGenerator,
+    private equipmentTemplateCatalog: EquipmentTemplateCatalog,
     private rngPolicy: RandomNumberGenerationPolicy
   ) {
     this.equipmentTypeEntries = buildEquipmentTypeEntries();
@@ -122,7 +123,7 @@ export class LootGenerator {
     }
 
     const validBaseItems = entry.baseItems.filter((baseItem) => {
-      const template = getEquipmentTemplateCatalog().getTemplate(baseItem);
+      const template = this.equipmentTemplateCatalog.getTemplate(baseItem);
       return itemLevel >= template.levelRange.min && itemLevel <= template.levelRange.max;
     });
 

@@ -1,15 +1,20 @@
 import {
   ArmorCategory,
+  ArrayUtils,
   BodyArmor,
+  EQUIPMENT_TEMPLATE_SPECS,
+  EquipmentType,
   FloorNumber,
   HeadGear,
   invariant,
   NormalizedPercentage,
+  NumberRange,
   Shield,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
 import { BalancingStepName } from "../step-names.ts";
 import { MonsterAttackDamageByFloor } from "./monster-attack-damage.ts";
+import { armorClassFromIncomingDamageAndPercentReduction } from "../../utils/armor-class-from-damage-and-indended-reduction.ts";
 
 // CONSIDERATIONS
 // - armor must offer more physical surivivability than hit points because hit points works against magic
@@ -23,7 +28,7 @@ import { MonsterAttackDamageByFloor } from "./monster-attack-damage.ts";
 //   damage reduction. If that is undesirable we could tune values to adjust it:
 //     - Increase player HP per level, thereby making HP affixes give a lower percent of a player's total HP pool
 //     - Decrease HP affix ranges
-//     - Increase base armor set damage reduction values
+//     - Increase base armor set damage reduction values, especially low tier ones like cloth
 
 export interface ArmorClassDesignTargets {
   baseArmorSetDamageReductions: {
@@ -71,13 +76,76 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
   compute(input: ArmorClassPipelineStepInput): ArmorClassPipelineStepOutput {
     throw new Error("not implemented");
   }
-}
 
-// function armorClassFromIncomingDamageAndPercentReduction(
-//   incomingDamage: number,
-//   percentReduction: NormalizedPercentage
-// ) {
-//   return (
-//     (ARMOR_CLASS_EQUATION_MODIFIER * incomingDamage * percentReduction) / (1 - percentReduction)
-//   );
-// }
+  private generateEquipmentBaseArmorValues(
+    monsterAverageAttackDamageByFloor: Record<FloorNumber, number>
+  ) {
+    const result: {
+      headgear: Partial<Record<HeadGear, NumberRange>>;
+      bodyArmor: Partial<Record<BodyArmor, NumberRange>>;
+    } = {
+      headgear: {},
+      bodyArmor: {},
+    };
+
+    for (const {
+      baseItem,
+      armorCategory,
+      armorClassVariability,
+      levelRange,
+    } of EQUIPMENT_TEMPLATE_SPECS) {
+      if (armorCategory === null) {
+        continue;
+      }
+      invariant(
+        armorClassVariability !== null,
+        "expected armor to have an armor class variability"
+      );
+
+      const averageIncomingMonsterDamageVsEquipmentType =
+        this.getAverageMonsterAttackDamageInLevelRange(
+          levelRange,
+          monsterAverageAttackDamageByFloor
+        );
+
+      const designedAverageIncomingDamageReductionForArmorCategory =
+        this.designTargets.baseArmorSetDamageReductions[armorCategory];
+
+      const armorClassForFullArmorSet = armorClassFromIncomingDamageAndPercentReduction(
+        averageIncomingMonsterDamageVsEquipmentType,
+        designedAverageIncomingDamageReductionForArmorCategory
+      );
+
+      const armorClassRange = new NumberRange(
+        armorClassForFullArmorSet * (1 - armorClassVariability),
+        armorClassForFullArmorSet * (1 + armorClassVariability)
+      );
+
+      if (baseItem.equipmentType === EquipmentType.HeadGear) {
+        armorClassRange.mult(this.designTargets.headgearPercentOfFullArmorSetReduction);
+        result.headgear[baseItem.baseItemType] = armorClassRange;
+      }
+      if (baseItem.equipmentType === EquipmentType.BodyArmor) {
+        armorClassRange.mult(this.designTargets.bodyArmorPercentOfFullArmorSetReduction);
+        result.bodyArmor[baseItem.baseItemType] = armorClassRange;
+      }
+    }
+
+    return result;
+  }
+
+  private getAverageMonsterAttackDamageInLevelRange(
+    levelRange: NumberRange,
+    monsterAverageAttackDamageByFloor: Record<FloorNumber, number>
+  ) {
+    const averageMonsterDamageOnEachAvailableLevel = [];
+    const min = Math.max(levelRange.min, 1);
+    for (let level = min; level <= levelRange.max; level += 1) {
+      const monsterDamageOnLevel = monsterAverageAttackDamageByFloor[level];
+      invariant(monsterDamageOnLevel !== undefined, "expected monster damage on level");
+      averageMonsterDamageOnEachAvailableLevel.push(monsterDamageOnLevel);
+    }
+
+    return ArrayUtils.average(averageMonsterDamageOnEachAvailableLevel);
+  }
+}

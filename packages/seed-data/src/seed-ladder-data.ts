@@ -18,6 +18,7 @@ import {
   PartyFateType,
   RANDOM_PARTY_NAMES,
   RandomNumberGenerationPolicyFactory,
+  getEquipmentTemplateCatalog,
 } from "@speed-dungeon/common";
 import type {
   Combatant,
@@ -96,7 +97,10 @@ const idGenerator = new IdGeneratorRandom({ saveHistory: false });
 const ladderRecords = new DatabaseLadderRecordsPersistenceStrategy();
 
 const rngPolicy = RandomNumberGenerationPolicyFactory.allRandomPolicy();
-const itemBuilder = new ItemBuilder(new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy)));
+const itemBuilder = new ItemBuilder(
+  new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy)),
+  getEquipmentTemplateCatalog()
+);
 const characterCreationPolicy = new DefaultCharacterCreationPolicy(
   idGenerator,
   itemBuilder,
@@ -105,7 +109,7 @@ const characterCreationPolicy = new DefaultCharacterCreationPolicy(
 
 const rng = new BasicRandomNumberGenerator();
 const characterLoadout = new SeedCharacterLoadout(
-  new LootGenerator(itemBuilder, idGenerator, rngPolicy),
+  new LootGenerator(itemBuilder, idGenerator, getEquipmentTemplateCatalog(), rngPolicy),
   new MonsterGenerator(idGenerator, itemBuilder, rng)
 );
 const attributeAllocation = new SeedAttributeAllocation();
@@ -193,9 +197,7 @@ async function deletePreviouslySeededData(ownerIds: IdentityProviderId[]): Promi
   await pgPool.query(
     format(`DELETE FROM ladder_game_records WHERE name LIKE %L;`, `${SEED_GAME_NAME_PREFIX}%`)
   );
-  await pgPool.query(
-    format(`DELETE FROM player_characters WHERE owner_id IN (%L);`, ownerIds)
-  );
+  await pgPool.query(format(`DELETE FROM player_characters WHERE owner_id IN (%L);`, ownerIds));
   await pgPool.query(
     format(`DELETE FROM ladder_participant_records WHERE id IN (%L);`, participantIds)
   );
@@ -291,8 +293,7 @@ async function seedGamesAndFloorClears(
     // mode and scheme must not both key off gameIndex % 2, or every freelancer clear is ironman and
     // every captain clear a race. real boards mix them, so these advance at different rates
     const mode = gameIndex % 2 === 0 ? GameMode.Ironman : GameMode.RankedRace;
-    const controlScheme =
-      CONTROL_SCHEMES[Math.floor(gameIndex / 2) % CONTROL_SCHEMES.length];
+    const controlScheme = CONTROL_SCHEMES[Math.floor(gameIndex / 2) % CONTROL_SCHEMES.length];
     if (controlScheme === undefined) {
       throw new Error("expected a control scheme for every game");
     }
@@ -301,13 +302,15 @@ async function seedGamesAndFloorClears(
     const gameId = idGenerator.generate() as GameId;
 
     // races are run by several parties competing in one game; an ironman run is one party's own
-    const partyCount =
-      mode === GameMode.RankedRace ? 1 + (gameIndex % MAX_PARTIES_PER_GAME) : 1;
+    const partyCount = mode === GameMode.RankedRace ? 1 + (gameIndex % MAX_PARTIES_PER_GAME) : 1;
 
     const parties: LadderPartyRecord[] = [];
     const characterRecords: LadderCharacterRecord[] = [];
-    const floorClearsByParty: { partyId: PartyId; floors: number; combatants: CombatantWithPets[] }[] =
-      [];
+    const floorClearsByParty: {
+      partyId: PartyId;
+      floors: number;
+      combatants: CombatantWithPets[];
+    }[] = [];
     const participantsById = new Map<IdentityProviderId, LadderParticipantRecord>();
 
     for (let partyIndex = 0; partyIndex < partyCount; partyIndex += 1) {
@@ -372,8 +375,7 @@ async function seedGamesAndFloorClears(
       id: gameId,
       createdAt: startedAt,
       updatedAt: startedAt,
-      name: `${SEED_GAME_NAME_PREFIX} ${leadPartyOwner.lastKnownUsername}'s run` as
-        LadderGameRecord["name"],
+      name: `${SEED_GAME_NAME_PREFIX} ${leadPartyOwner.lastKnownUsername}'s run` as LadderGameRecord["name"],
       mode,
       controlScheme,
       timeStarted: startedAt,

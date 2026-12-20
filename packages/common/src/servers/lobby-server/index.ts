@@ -53,6 +53,7 @@ import { GameRecordsLadderService } from "../../ladder/records/game-records-ladd
 import { LadderRecordsPersistenceStrategy } from "../../ladder/records/ladder-records-persistence-strategy.js";
 import { LocalLadderQueries } from "../../ladder/queries/local-ladder-queries.js";
 import { UsernameDirectory } from "../services/username-directory.js";
+import { getEquipmentTemplateCatalog } from "../../items/item-creation/equipment-templates/equipment-template-catalog.js";
 
 export interface LobbyExternalServices {
   identityProviderService: IdentityProviderService;
@@ -141,7 +142,7 @@ export class LobbyServer extends SpeedDungeonServer {
 
     this.characterCreationPolicy = new characterCreationPolicyConstructor(
       this.idGenerator,
-      new ItemBuilder(equipmentRandomizer),
+      new ItemBuilder(equipmentRandomizer, getEquipmentTemplateCatalog()),
       this.rngPolicy
     );
 

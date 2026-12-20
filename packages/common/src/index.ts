@@ -198,6 +198,7 @@ export * from "./abilities/index.js";
 export * from "./items/item-creation/equipment-templates/equipment-template-catalog.js";
 export * from "./items/item-creation/equipment-templates/base-templates.js";
 export * from "./items/item-creation/equipment-templates/game-data.generated.js";
+export * from "./items/item-creation/equipment-templates/base-armor-class.generated.js";
 export * from "./items/trading/index.js";
 export * from "./items/trading/combatant-is-allowed-to-trade-for-books.js";
 

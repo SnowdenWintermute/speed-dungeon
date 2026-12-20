@@ -71,6 +71,7 @@ import { LobbyState } from "../lobby-server/lobby-state.js";
 import { GameRecordsLadderService } from "../../ladder/records/game-records-ladder-service.js";
 import { PartyLifecyleController } from "./controllers/party-lifecycle.js";
 import { ResourceChangePropertiesStrategy } from "../../combat/combat-actions/action-implementations/resource-change-properties-strategy.js";
+import { getEquipmentTemplateCatalog } from "../../items/item-creation/equipment-templates/equipment-template-catalog.js";
 
 export interface GameServerExternalServices {
   gameSessionStoreService: GameSessionStoreService;
@@ -131,8 +132,14 @@ export class GameServer extends SpeedDungeonServer {
 
     const affixGenerator = new AffixGenerator(rngPolicy);
     const equipmentRandomizer = new EquipmentRandomizer(rngPolicy, affixGenerator);
-    this.itemBuilder = new ItemBuilder(equipmentRandomizer);
-    this.lootGenerator = new LootGenerator(this.itemBuilder, this.idGenerator, rngPolicy);
+    const equipmentTemplateCatalog = getEquipmentTemplateCatalog();
+    this.itemBuilder = new ItemBuilder(equipmentRandomizer, equipmentTemplateCatalog);
+    this.lootGenerator = new LootGenerator(
+      this.itemBuilder,
+      this.idGenerator,
+      equipmentTemplateCatalog,
+      rngPolicy
+    );
     this.dungeonGenerationPolicy = new dungeonGenerationPolicyConstructor(
       this.idGenerator,
       this.itemBuilder,

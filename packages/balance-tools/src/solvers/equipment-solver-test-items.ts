@@ -5,6 +5,7 @@ import {
   CombatAttribute,
   Equipment,
   EquipmentRandomizer,
+  getEquipmentTemplateCatalog,
   IdGenerator,
   ItemBuilder,
   OneHandedMeleeWeapon,
@@ -24,7 +25,8 @@ export class EquipmentSolverTestItems {
   constructor(private idGenerator: IdGenerator) {
     const rngPolicy = RandomNumberGenerationPolicyFactory.allFixedPolicy(0);
     this.itemBuilder = new ItemBuilder(
-      new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy))
+      new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy)),
+      getEquipmentTemplateCatalog()
     );
   }
 

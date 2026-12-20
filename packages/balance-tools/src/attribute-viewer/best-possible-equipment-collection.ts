@@ -27,7 +27,10 @@ export class BestPossibleEquipmentCollection {
     this.rngPolicy,
     new AffixGenerator(this.rngPolicy)
   );
-  private equipmentBuilder = new ItemBuilder(this.equipmentRandomizer);
+  private equipmentBuilder = new ItemBuilder(
+    this.equipmentRandomizer,
+    getEquipmentTemplateCatalog()
+  );
   private baseEquipmentByType = new Map<EquipmentType, Map<EquipmentBaseItem, Equipment>>();
 
   constructor() {

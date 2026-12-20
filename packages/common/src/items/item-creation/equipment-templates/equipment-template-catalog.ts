@@ -1,3 +1,4 @@
+import { NormalizedPercentage } from "../../../aliases.js";
 import { DEEPEST_FLOOR } from "../../../app-consts.js";
 import { ResourceChangeSource } from "../../../combat/hp-change-source-types.js";
 import { CombatAttribute } from "../../../combatants/attributes/index.js";
@@ -15,6 +16,7 @@ import {
   ShieldGenerationTemplate,
   WeaponGenerationTemplate,
 } from "./base-templates.js";
+import { BASE_EQUIPMENT_ARMOR_CLASS_RANGES } from "./base-armor-class.generated.js";
 import { EQUIPMENT_TEMPLATE_SPECS } from "./game-data.generated.js";
 import { EQUIPMENT_REQUIREMENTS_FROM_ATTACK_DAMAGE_GROUP_ONE } from "./requirements-from-attack-damage-group-one.generated.js";
 import { EQUIPMENT_REQUIREMENTS_FROM_CASTER_DAMAGE_MIXED } from "./requirements-from-caster-damage-mixed.generated.js";
@@ -33,7 +35,8 @@ export interface EquipmentTemplateSpec {
   damage: null | NumberRange;
   damageClassificationsCount: null | number;
   damageClassifications: ResourceChangeSource[];
-  armorClass: null | NumberRange;
+  /** how far either side of its average armor class an item can roll, as a fraction of that average */
+  armorClassVariability: null | NormalizedPercentage;
   armorCategory: null | ArmorCategory;
   shieldSize: null | ShieldSize;
 }
@@ -43,6 +46,12 @@ export interface BaseItemAttributeRequirement {
   baseItem: EquipmentBaseItem;
   attribute: CombatAttribute;
   value: number;
+}
+
+export interface BaseEquipmentArmorClassRange {
+  baseItem: EquipmentBaseItem;
+  min: number;
+  max: number;
 }
 
 export class EquipmentTemplateCatalog {
@@ -57,7 +66,11 @@ export class EquipmentTemplateCatalog {
     [EquipmentType.Shield]: new Map(),
   };
 
-  constructor(specs: EquipmentTemplateSpec[], requirements: BaseItemAttributeRequirement[]) {
+  constructor(
+    specs: EquipmentTemplateSpec[],
+    requirements: BaseItemAttributeRequirement[],
+    baseArmorClassValueRanges: BaseEquipmentArmorClassRange[] | null
+  ) {
     const derivedRequirements = gatherRequirementsByBaseItem(requirements);
 
     for (const spec of specs) {
@@ -69,7 +82,11 @@ export class EquipmentTemplateCatalog {
       );
       this.templatesByType[equipmentType].set(
         baseItemType,
-        assembleTemplate(spec, derivedRequirements[equipmentType].get(baseItemType) ?? {})
+        assembleTemplate(
+          spec,
+          derivedRequirements[equipmentType].get(baseItemType) ?? {},
+          baseArmorClassValueRanges
+        )
       );
     }
   }
@@ -101,7 +118,8 @@ export function getEquipmentTemplateCatalog() {
   if (catalog === null) {
     catalog = new EquipmentTemplateCatalog(
       EQUIPMENT_TEMPLATE_SPECS,
-      DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS
+      DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
+      BASE_EQUIPMENT_ARMOR_CLASS_RANGES
     );
   }
   return catalog;
@@ -125,8 +143,11 @@ function assertSpecIsCoherent(spec: EquipmentTemplateSpec) {
   if (spec.damage !== null) {
     assertRangeIsValid(spec.damage, `${name} damage range`);
   }
-  if (spec.armorClass !== null) {
-    assertRangeIsValid(spec.armorClass, `${name} armor class range`);
+  if (spec.armorClassVariability !== null) {
+    invariant(
+      spec.armorClassVariability >= 0 && spec.armorClassVariability < 1,
+      `${name} has an armor class variability of ${spec.armorClassVariability}`
+    );
   }
   if (spec.maxDurability !== null) {
     invariant(spec.maxDurability > 0, `${name} has a max durability of ${spec.maxDurability}`);
@@ -195,9 +216,10 @@ function gatherRequirementsByBaseItem(requirements: BaseItemAttributeRequirement
 
 function assembleTemplate(
   spec: EquipmentTemplateSpec,
-  derivedRequirements: Partial<Record<CombatAttribute, number>>
+  derivedRequirements: Partial<Record<CombatAttribute, number>>,
+  armorClassRanges: BaseEquipmentArmorClassRange[] | null
 ) {
-  const template = assembleTemplateOfType(spec);
+  const template = assembleTemplateOfType(spec, armorClassRanges);
 
   template.levelRange = spec.levelRange;
   template.maxDurability = spec.maxDurability;
@@ -209,7 +231,10 @@ function assembleTemplate(
   return template;
 }
 
-function assembleTemplateOfType(spec: EquipmentTemplateSpec): EquipmentGenerationTemplate {
+function assembleTemplateOfType(
+  spec: EquipmentTemplateSpec,
+  armorClassRanges: BaseEquipmentArmorClassRange[] | null
+): EquipmentGenerationTemplate {
   const { baseItem } = spec;
   const name = describeBaseItem(baseItem);
 
@@ -227,19 +252,35 @@ function assembleTemplateOfType(spec: EquipmentTemplateSpec): EquipmentGeneratio
     }
     case EquipmentType.BodyArmor:
     case EquipmentType.HeadGear: {
-      const { armorClass, armorCategory } = spec;
-      invariant(armorClass !== null, `armor ${name} has no armor class range`);
+      const { armorCategory } = spec;
+      const armorClassRange = getArmorClassRange(baseItem, armorClassRanges);
       invariant(armorCategory !== null, `armor ${name} has no armor category`);
-      return new ArmorGenerationTemplate(armorClass, armorCategory, baseItem);
+      return new ArmorGenerationTemplate(armorClassRange, armorCategory, baseItem);
     }
     case EquipmentType.Shield: {
-      const { armorClass, shieldSize } = spec;
-      invariant(armorClass !== null, `shield ${name} has no armor class range`);
+      const { shieldSize } = spec;
+      const armorClassRange = getArmorClassRange(baseItem, armorClassRanges);
       invariant(shieldSize !== null, `shield ${name} has no size`);
-      return new ShieldGenerationTemplate(armorClass, shieldSize, baseItem);
+      return new ShieldGenerationTemplate(armorClassRange, shieldSize, baseItem);
     }
     case EquipmentType.Ring:
     case EquipmentType.Amulet:
       return new EquipmentGenerationTemplate(baseItem);
   }
+}
+
+function getArmorClassRange(
+  baseItem: EquipmentBaseItem,
+  ranges: BaseEquipmentArmorClassRange[] | null
+) {
+  if (ranges === null) {
+    return new NumberRange(0, 0);
+  }
+  const range = ranges.find(
+    (candidate) =>
+      candidate.baseItem.equipmentType === baseItem.equipmentType &&
+      candidate.baseItem.baseItemType === baseItem.baseItemType
+  );
+  invariant(range !== undefined, `${describeBaseItem(baseItem)} has no base armor class range`);
+  return new NumberRange(range.min, range.max);
 }

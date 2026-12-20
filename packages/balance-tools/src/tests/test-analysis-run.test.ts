@@ -1,4 +1,5 @@
 import {
+  BASE_EQUIPMENT_ARMOR_CLASS_RANGES,
   CombatAttribute,
   DEEPEST_FLOOR,
   DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
@@ -28,9 +29,14 @@ const TARGET_DUMMY_OPTIONS: TargetDummyOptions = {
 };
 // both, since honoring requirements is what a solver hits when an item it wants is out of reach
 const REQUIREMENT_HANDLING_TO_TRY: AnalysisRunOptions[] = [
-  { equipmentAttributeRequirements: [], targetDummyOptions: TARGET_DUMMY_OPTIONS },
+  {
+    equipmentAttributeRequirements: [],
+    armorClassBaseEquipmentValueRanges: null,
+    targetDummyOptions: TARGET_DUMMY_OPTIONS,
+  },
   {
     equipmentAttributeRequirements: DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
+    armorClassBaseEquipmentValueRanges: BASE_EQUIPMENT_ARMOR_CLASS_RANGES,
     targetDummyOptions: TARGET_DUMMY_OPTIONS,
   },
 ];

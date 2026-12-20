@@ -6,6 +6,7 @@ import {
   CombatAttribute,
   EquipmentRandomizer,
   EquipmentSlotId,
+  getEquipmentTemplateCatalog,
   IdGeneratorSequential,
   ItemBuilder,
   RandomNumberGenerationPolicyFactory,
@@ -54,7 +55,7 @@ function buildCopyingCharacter(rooms: CopiedAttributeProfileRoom[]) {
     }
   );
 
-  const { party } = new AnalysisPartyBuilder().build([spec]);
+  const { party } = new AnalysisPartyBuilder(getEquipmentTemplateCatalog()).build([spec]);
   const [combatant] = party.combatantManager.getPartyMemberCharacters();
   if (combatant === undefined) {
     throw new Error("expected the party to have been given its one character");
@@ -65,7 +66,10 @@ function buildCopyingCharacter(rooms: CopiedAttributeProfileRoom[]) {
 
 function equipArmor(combatant: ReturnType<typeof buildCopyingCharacter>["combatant"]) {
   const rngPolicy = RandomNumberGenerationPolicyFactory.allFixedPolicy(0);
-  const armor = new ItemBuilder(new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy)))
+  const armor = new ItemBuilder(
+    new EquipmentRandomizer(rngPolicy, new AffixGenerator(rngPolicy)),
+    getEquipmentTemplateCatalog()
+  )
     .bodyArmor(BodyArmor.Rags)
     .armorClass(ARMOR_CLASS_ON_THE_ARMOR)
     .build(new IdGeneratorSequential({ saveHistory: false }));

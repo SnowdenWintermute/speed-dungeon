@@ -5,6 +5,7 @@ import {
   CombatAttribute,
   Equipment,
   EquipmentSlotId,
+  getEquipmentTemplateCatalog,
   IdGeneratorSequential,
   invariant,
   MONSTER_EVASION_BY_FLOOR,
@@ -56,7 +57,9 @@ class BestImprovementFixture {
       );
     }
 
-    const { party, analysisSpecsByCombatantId } = new AnalysisPartyBuilder().build(characterSpecs);
+    const { party, analysisSpecsByCombatantId } = new AnalysisPartyBuilder(
+      getEquipmentTemplateCatalog()
+    ).build(characterSpecs);
     const analysisSubjects = new AnalysisSubjects(
       analysisSpecsByCombatantId,
       constructTechniqueChecker,

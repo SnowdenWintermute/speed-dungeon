@@ -117,7 +117,7 @@ function emitSpec(spec: EquipmentTemplateSpec) {
     damage: ${emitOptionalRange(spec.damage)},
     damageClassificationsCount: ${spec.damageClassificationsCount},
     damageClassifications: ${emitDamageClassifications(spec.damageClassifications)},
-    armorClass: ${emitOptionalRange(spec.armorClass)},
+    armorClassVariability: ${spec.armorClassVariability},
     armorCategory: ${
       spec.armorCategory === null ? "null" : `ArmorCategory.${ArmorCategory[spec.armorCategory]}`
     },

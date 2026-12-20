@@ -22,19 +22,27 @@ import {
   SpeedDungeonGame,
   SpeedDungeonPlayer,
   Username,
+  EquipmentTemplateCatalog,
+  CharacterCreationPolicy,
 } from "@speed-dungeon/common";
 
 export class AnalysisPartyBuilder {
   private idGenerator = new IdGeneratorRandom({ saveHistory: false });
   private rngPolicy = RandomNumberGenerationPolicyFactory.allRandomPolicy();
-  private itemBuilder = new ItemBuilder(
-    new EquipmentRandomizer(this.rngPolicy, new AffixGenerator(this.rngPolicy))
-  );
-  private characterCreationPolicy = new DefaultCharacterCreationPolicy(
-    this.idGenerator,
-    this.itemBuilder,
-    this.rngPolicy
-  );
+  private itemBuilder: ItemBuilder;
+  private characterCreationPolicy: CharacterCreationPolicy;
+
+  constructor(equipmentTemplateCatalog: EquipmentTemplateCatalog) {
+    this.itemBuilder = new ItemBuilder(
+      new EquipmentRandomizer(this.rngPolicy, new AffixGenerator(this.rngPolicy)),
+      equipmentTemplateCatalog
+    );
+    this.characterCreationPolicy = new DefaultCharacterCreationPolicy(
+      this.idGenerator,
+      this.itemBuilder,
+      this.rngPolicy
+    );
+  }
 
   private static playerName = "player name" as Username;
 

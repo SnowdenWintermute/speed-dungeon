@@ -19,6 +19,7 @@ import {
   SpeedDungeonGame,
   TaggedAffixType,
   invariant,
+  EquipmentTemplateCatalog,
 } from "@speed-dungeon/common";
 import { AllocationIntensity } from "./allocation-intensity.ts";
 
@@ -37,21 +38,31 @@ export class AnalysisPartyDriver {
   private idGenerator = new IdGeneratorRandom({ saveHistory: false });
   private rngPolicy = RandomNumberGenerationPolicyFactory.allRandomPolicy();
   private affixGenerator = new AffixGenerator(this.rngPolicy);
-  private itemBuilder = new ItemBuilder(
-    new EquipmentRandomizer(this.rngPolicy, this.affixGenerator)
-  );
   private dungeonExplorationManager: DungeonExplorationManager;
-  private lootGenerator = new LootGenerator(this.itemBuilder, this.idGenerator, this.rngPolicy);
+  private itemBuilder: ItemBuilder;
+  private lootGenerator: LootGenerator;
 
   constructor(
     private game: SpeedDungeonGame,
     private party: AdventuringParty,
-    private allocationIntensity: AllocationIntensity
+    private allocationIntensity: AllocationIntensity,
+    equipmentTemplateCatalog: EquipmentTemplateCatalog
   ) {
     this.dungeonExplorationManager = party.dungeonExplorationManager;
 
     this.modifyAffixValueGeneration();
     this.modifyWornEquipmentAttributes();
+
+    this.itemBuilder = new ItemBuilder(
+      new EquipmentRandomizer(this.rngPolicy, this.affixGenerator),
+      equipmentTemplateCatalog
+    );
+    this.lootGenerator = new LootGenerator(
+      this.itemBuilder,
+      this.idGenerator,
+      equipmentTemplateCatalog,
+      this.rngPolicy
+    );
 
     this.dungeonGenerationPolicy = new RandomDungeonGenerationPolicy(
       this.idGenerator,

@@ -1,5 +1,6 @@
 import { makeAutoObservable, observable, runInAction } from "mobx";
 import {
+  BASE_EQUIPMENT_ARMOR_CLASS_RANGES,
   CombatantClass,
   DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS,
   invariant,
@@ -201,6 +202,7 @@ export class StudyPanelState<AnalysisType extends DungeonRunAnalysis> {
       equipmentAttributeRequirements: this.honorsEquipmentRequirements
         ? DERIVED_EQUIPMENT_ATTRIBUTE_REQUIREMENTS
         : [],
+      armorClassBaseEquipmentValueRanges: BASE_EQUIPMENT_ARMOR_CLASS_RANGES,
       targetDummyOptions: {
         evasionByFloor: MONSTER_EVASION_BY_FLOOR,
         armorClassByFloor: this.targetDummiesHaveArmorClass ? MONSTER_ARMOR_CLASS_BY_FLOOR : null,

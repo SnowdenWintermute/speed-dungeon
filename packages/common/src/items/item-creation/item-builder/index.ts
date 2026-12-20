@@ -14,6 +14,7 @@ import { ShieldBuilder } from "./shield-builder.js";
 import { JewelryBuilder } from "./jewelry-builder.js";
 import { ConsumableBuilder } from "./consumable-builder.js";
 import { EquipmentRandomizer } from "./equipment-randomizer.js";
+import { EquipmentTemplateCatalog } from "../equipment-templates/equipment-template-catalog.js";
 export { EquipmentBuilder } from "./equipment-builder.js";
 export { WeaponBuilder } from "./weapon-builder.js";
 export { ArmorBuilder } from "./armor-builder.js";
@@ -23,22 +24,25 @@ export { ConsumableBuilder } from "./consumable-builder.js";
 export { EquipmentRandomizer } from "./equipment-randomizer.js";
 
 export class ItemBuilder {
-  constructor(private randomizer: EquipmentRandomizer) {}
+  constructor(
+    private randomizer: EquipmentRandomizer,
+    private equipmentTemplateCatalog: EquipmentTemplateCatalog
+  ) {}
 
   equipment(baseItem: EquipmentBaseItem): EquipmentBuilder {
     switch (baseItem.equipmentType) {
       case EquipmentType.OneHandedMeleeWeapon:
       case EquipmentType.TwoHandedMeleeWeapon:
       case EquipmentType.TwoHandedRangedWeapon:
-        return new WeaponBuilder(baseItem, this.randomizer);
+        return new WeaponBuilder(baseItem, this.equipmentTemplateCatalog, this.randomizer);
       case EquipmentType.BodyArmor:
       case EquipmentType.HeadGear:
-        return new ArmorBuilder(baseItem, this.randomizer);
+        return new ArmorBuilder(baseItem, this.equipmentTemplateCatalog, this.randomizer);
       case EquipmentType.Shield:
-        return new ShieldBuilder(baseItem, this.randomizer);
+        return new ShieldBuilder(baseItem, this.equipmentTemplateCatalog, this.randomizer);
       case EquipmentType.Ring:
       case EquipmentType.Amulet:
-        return new JewelryBuilder(baseItem, this.randomizer);
+        return new JewelryBuilder(baseItem, this.equipmentTemplateCatalog, this.randomizer);
     }
   }
 
@@ -48,6 +52,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.OneHandedMeleeWeapon,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -58,6 +63,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.TwoHandedMeleeWeapon,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -68,6 +74,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.TwoHandedRangedWeapon,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -78,6 +85,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.BodyArmor,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -88,6 +96,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.HeadGear,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -98,6 +107,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.Shield,
         baseItemType: baseItem,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -108,6 +118,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.Ring,
         baseItemType: Ring.Ring,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }
@@ -118,6 +129,7 @@ export class ItemBuilder {
         equipmentType: EquipmentType.Amulet,
         baseItemType: Amulet.Amulet,
       },
+      this.equipmentTemplateCatalog,
       this.randomizer
     );
   }

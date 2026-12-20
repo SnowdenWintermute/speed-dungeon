@@ -46,12 +46,12 @@ export const EQUIPMENT_SHEETS: EquipmentSheetSchema[] = [
   {
     name: "equipment-armor",
     impliedType: null,
-    specificColumns: ["minAc", "maxAc", "armorCategory"],
+    specificColumns: ["acVariability", "armorCategory"],
   },
   {
     name: "equipment-shields",
     impliedType: EquipmentType.Shield,
-    specificColumns: ["minAc", "maxAc", "shieldSize"],
+    specificColumns: ["acVariability", "shieldSize"],
   },
   { name: "equipment-jewelry", impliedType: null, specificColumns: [] },
 ];

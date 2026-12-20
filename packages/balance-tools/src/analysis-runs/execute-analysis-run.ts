@@ -1,4 +1,8 @@
-import { AdventuringParty } from "@speed-dungeon/common";
+import {
+  AdventuringParty,
+  EQUIPMENT_TEMPLATE_SPECS,
+  EquipmentTemplateCatalog,
+} from "@speed-dungeon/common";
 import { AnalysisRun } from "./index.ts";
 import { AllocationIntensity } from "./allocation-intensity.ts";
 import { AnalysisRunOptions } from "./analysis-run-options.ts";
@@ -20,9 +24,15 @@ export function analysisRun<TCombatantReport>(
   allocationIntensity: AllocationIntensity,
   options: AnalysisRunOptions
 ) {
-  const { game, party, analysisSpecsByCombatantId } = new AnalysisPartyBuilder().build(
-    characterSpecs
+  const equipmentTemplateCatalog = new EquipmentTemplateCatalog(
+    EQUIPMENT_TEMPLATE_SPECS,
+    options.equipmentAttributeRequirements,
+    options.armorClassBaseEquipmentValueRanges
   );
+
+  const { game, party, analysisSpecsByCombatantId } = new AnalysisPartyBuilder(
+    equipmentTemplateCatalog
+  ).build(characterSpecs);
   const analysisSubjects = new AnalysisSubjects(
     analysisSpecsByCombatantId,
     constructGoalPerformanceChecker,

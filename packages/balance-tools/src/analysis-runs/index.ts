@@ -31,30 +31,18 @@ export class AnalysisRun<TCombatantReport> {
     options: AnalysisRunOptions
   ) {
     this.game.addParty(this.party);
-    this.partyDriver = new AnalysisPartyDriver(this.game, this.party, allocationIntensity);
-
     this.equipmentTemplateCatalog = new EquipmentTemplateCatalog(
       EQUIPMENT_TEMPLATE_SPECS,
-      options.equipmentAttributeRequirements
+      options.equipmentAttributeRequirements,
+      options.armorClassBaseEquipmentValueRanges
     );
-  }
 
-  private setAttributeRequirements(equipmentList: Equipment[]) {
-    for (const equipment of equipmentList) {
-      equipment.requirements = this.equipmentTemplateCatalog.getTemplate(
-        equipment.equipmentBaseItemProperties
-      ).requirements;
-    }
-  }
-
-  /** characters are created wearing gear built from the game's own catalog, not this run's */
-  private setStartingEquipmentRequirements() {
-    for (const combatant of this.party.combatantManager.getPartyMemberCharacters()) {
-      const { equipment } = combatant.getCombatantProperties();
-      this.setAttributeRequirements(
-        equipment.getAllEquippedItems({ includeUnselectedHotswapSlots: true })
-      );
-    }
+    this.partyDriver = new AnalysisPartyDriver(
+      this.game,
+      this.party,
+      allocationIntensity,
+      this.equipmentTemplateCatalog
+    );
   }
 
   private solveAttributes() {
@@ -66,7 +54,6 @@ export class AnalysisRun<TCombatantReport> {
   /** returns dungeon run analysis report */
   simulateRun(toIncludedFloor: number = DEEPEST_FLOOR) {
     try {
-      this.setStartingEquipmentRequirements();
       this.partyDriver.moveToNextRoom({ isDescending: false });
 
       let safetyCounter = 0;
