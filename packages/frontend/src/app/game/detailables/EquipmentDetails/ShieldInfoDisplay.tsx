@@ -1,8 +1,7 @@
 import {
   Equipment,
   SHIELD_SIZE_BLOCK_RATE,
-  SHIELD_SIZE_DAMAGE_REDUCTION,
-  ShieldProperties,
+  SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK,
 } from "@speed-dungeon/common";
 import React from "react";
 
@@ -19,7 +18,7 @@ export default function ShieldInfoDisplay(props: Props) {
 
   const { size } = shieldPropertiesOption;
   const baseBlockRate = SHIELD_SIZE_BLOCK_RATE[size];
-  const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION[size];
+  const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK[size];
 
   return (
     <div className="flex flex-col">

@@ -1,16 +1,20 @@
 import {
   ArmorCategory,
   ArrayUtils,
+  BaseEquipmentArmorClassRange,
   BodyArmor,
+  DEEPEST_FLOOR,
   EQUIPMENT_TEMPLATE_SPECS,
   EquipmentTemplateCatalog,
   EquipmentType,
   FloorNumber,
   HeadGear,
   invariant,
+  MAX_AFFIX_TIER,
   NormalizedPercentage,
   NumberRange,
   Shield,
+  ShieldSize,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
 import { BalancingStepName } from "../step-names.ts";
@@ -38,8 +42,12 @@ export interface ArmorClassDesignTargets {
     [ArmorCategory.Mail]: NormalizedPercentage;
     [ArmorCategory.Plate]: NormalizedPercentage;
   };
-  shieldAverageReductionBeforeBlocks: NormalizedPercentage;
-  fullPlateMaxRollWithShieldReduction: NormalizedPercentage;
+  shieldSizeDamageReductions: {
+    [ShieldSize.Small]: NormalizedPercentage;
+    [ShieldSize.Medium]: NormalizedPercentage;
+    [ShieldSize.Large]: NormalizedPercentage;
+  };
+  reductionFromHighestPossibleEquipmentArmorClass: NormalizedPercentage;
   headgearPercentOfFullArmorSetReduction: NormalizedPercentage;
   bodyArmorPercentOfFullArmorSetReduction: NormalizedPercentage;
   designedPercentOfMonsterAttacksAreMagical: NormalizedPercentage;
@@ -48,16 +56,16 @@ export interface ArmorClassDesignTargets {
 
 export interface ArmorClassPipelineStepInput {
   monsterAverageAttackDamageByFloor: MonsterAttackDamageByFloor;
+  // calculated by a designed surivivability allocation intensity and before existence of armor class
   playerCharacterAverageHitPointsByFloor: Record<FloorNumber, number>;
-  hitPointAffixValueRangesByTier: Record<number, { min: number; max: number }>;
+  hitPointAffixValueRangesByTier: Record<number, NumberRange>;
 }
 
 export interface ArmorClassPipelineStepOutput {
-  bodyArmorAverageBaseArmorClassValues: Record<BodyArmor, number>;
-  headGearAverageBaseArmorClassValues: Record<HeadGear, number>;
-  shieldAverageBaseArmorClassValues: Record<Shield, number>;
-  flatArmorClassAffixValueRangesByTier: Record<number, { min: number; max: number }>;
-  percentArmorClassAffixValueRangesByTier: Record<number, { min: number; max: number }>;
+  baseEquipmentArmorClassRanges: BaseEquipmentArmorClassRange[];
+  flatArmorClassAffixValueRangesByTier: Record<number, NumberRange>;
+  percentArmorClassAffixValueRangesByTier: Record<number, NumberRange>;
+  armorClassScalingModifier: number;
 }
 
 export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingStep<
@@ -76,31 +84,112 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
   }
 
   compute(input: ArmorClassPipelineStepInput): ArmorClassPipelineStepOutput {
-    const { monsterAverageAttackDamageByFloor } = input;
+    const {
+      monsterAverageAttackDamageByFloor,
+      playerCharacterAverageHitPointsByFloor,
+      hitPointAffixValueRangesByTier,
+    } = input;
 
     const armorClassScalingModifier = this.determineArmorClassScalingModifier(
       monsterAverageAttackDamageByFloor
     );
-    const baseArmorValues = this.generateEquipmentBaseArmorValues(
+    const baseEquipmentArmorValues = this.computeEquipmentBaseArmorValues(
       monsterAverageAttackDamageByFloor,
       armorClassScalingModifier
     );
 
-    //
+    const armorClassToHitPointEquivalence = this.computeArmorClassToHitPointEquivalence(
+      playerCharacterAverageHitPointsByFloor,
+      monsterAverageAttackDamageByFloor,
+      armorClassScalingModifier
+    );
+
+    const armorClassFlatAffixValueRanges = this.computeArmorClassFlatAffixValueRanges(
+      hitPointAffixValueRangesByTier,
+      armorClassToHitPointEquivalence
+    );
+
+    const armorClassPercentAffixValueRanges = this.computeArmorClassPercentAffixValueRanges(
+      baseEquipmentArmorValues,
+      armorClassFlatAffixValueRanges
+    );
 
     throw new Error("not implemented");
   }
 
-  private generateEquipmentBaseArmorValues(
+  private computeArmorClassFlatAffixValueRanges(
+    hitPointAffixValueRangesByTier: Record<number, NumberRange>,
+    armorClassToHitPointEquivalence: NormalizedPercentage
+  ) {
+    const result: Record<number, NumberRange> = {};
+    for (const [tier, { min, max }] of Object.entries(hitPointAffixValueRangesByTier)) {
+      result[parseInt(tier)] = new NumberRange(
+        armorClassToHitPointEquivalence * min,
+        armorClassToHitPointEquivalence * max
+      ).round(1);
+    }
+
+    return result;
+  }
+
+  private computeArmorClassPercentAffixValueRanges(
+    baseEquipmentArmorValues: {
+      headgear: Partial<Record<HeadGear, NumberRange>>;
+      bodyArmor: Partial<Record<BodyArmor, NumberRange>>;
+      shields: Partial<Record<Shield, NumberRange>>;
+    },
+    armorClassFlatAffixValueRanges: Record<FloorNumber, NumberRange>
+  ) {
+    const { reductionFromHighestPossibleEquipmentArmorClass } = this.designTargets;
+    const { headgear, bodyArmor, shields } = baseEquipmentArmorValues;
+
+    for (let affixTier = 1; affixTier <= MAX_AFFIX_TIER; affixTier += 1) {
+      // - get the highest armor class equipment types that can roll this affix tier
+      // - add up their armor class as though each also had the max flat armor class roll
+      // - determine what percent increase would result in the reductionFromHighestPossibleEquipmentArmorClass.
+      //   this will be the max roll for the tier, and the min can be the previous tier's max + 1. for the first
+      //   tier it can be 1/2 the max.
+      //
+    }
+  }
+
+  // assumes not wearing shield. this probably means wearing a shield
+  // provides an unknown boost to hp affix effectiveness
+  private computeArmorClassToHitPointEquivalence(
+    playerCharacterAverageHitPointsByFloor: Record<FloorNumber, number>,
+    monsterAverageAttackDamageByFloor: MonsterAttackDamageByFloor,
+    armorClassScalingModifier: number
+  ) {
+    const { baseArmorSetDamageReductions } = this.designTargets;
+    const averageBaseReduction = ArrayUtils.average(Object.values(baseArmorSetDamageReductions));
+
+    const damageToHitPointsRatios: number[] = [];
+    for (let floor = 1; floor <= DEEPEST_FLOOR; floor += 1) {
+      const damage = monsterAverageAttackDamageByFloor[floor];
+      const hitPoints = playerCharacterAverageHitPointsByFloor[floor];
+      invariant(damage !== undefined && hitPoints !== undefined, "expected values on every floor");
+      damageToHitPointsRatios.push(damage / hitPoints);
+    }
+
+    const result =
+      (armorClassScalingModifier * ArrayUtils.average(damageToHitPointsRatios)) /
+      (1 - averageBaseReduction);
+
+    return result;
+  }
+
+  private computeEquipmentBaseArmorValues(
     monsterAverageAttackDamageByFloor: Record<FloorNumber, number>,
     armorClassScalingModifier: number
   ) {
     const result: {
       headgear: Partial<Record<HeadGear, NumberRange>>;
       bodyArmor: Partial<Record<BodyArmor, NumberRange>>;
+      shields: Partial<Record<Shield, NumberRange>>;
     } = {
       headgear: {},
       bodyArmor: {},
+      shields: {},
     };
 
     for (const {
@@ -146,6 +235,49 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
         armorClassRange.mult(this.designTargets.bodyArmorPercentOfFullArmorSetReduction).round(1);
         result.bodyArmor[baseItem.baseItemType] = armorClassRange;
       }
+    }
+
+    for (const {
+      baseItem,
+      shieldSize,
+      armorClassVariability,
+      armorClassMultiplierOverride,
+      levelRange,
+    } of EQUIPMENT_TEMPLATE_SPECS) {
+      if (baseItem.equipmentType !== EquipmentType.Shield) {
+        continue;
+      }
+
+      invariant(shieldSize !== null);
+
+      invariant(
+        armorClassVariability !== null,
+        "expected armor to have an armor class variability"
+      );
+
+      const averageIncomingMonsterDamageVsEquipmentType =
+        this.getAverageMonsterAttackDamageInLevelRange(
+          levelRange,
+          monsterAverageAttackDamageByFloor
+        );
+
+      const designedAverageIncomingDamageReductionForShieldSize =
+        this.designTargets.shieldSizeDamageReductions[shieldSize];
+
+      const averageArmorClass = armorClassFromIncomingDamageAndPercentReduction(
+        averageIncomingMonsterDamageVsEquipmentType,
+        designedAverageIncomingDamageReductionForShieldSize,
+        armorClassScalingModifier
+      );
+
+      const armorClassRange = new NumberRange(
+        averageArmorClass * (1 - armorClassVariability),
+        averageArmorClass * (1 + armorClassVariability)
+      )
+        .mult(armorClassMultiplierOverride ?? 1)
+        .round(1);
+
+      result.shields[baseItem.baseItemType] = armorClassRange;
     }
 
     return result;

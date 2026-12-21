@@ -4,7 +4,7 @@ export enum ShieldSize {
   Large,
 }
 
-export const SHIELD_SIZE_DAMAGE_REDUCTION: Record<ShieldSize, number> = {
+export const SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK: Record<ShieldSize, number> = {
   [ShieldSize.Small]: 0.2,
   [ShieldSize.Medium]: 0.4,
   [ShieldSize.Large]: 0.5,

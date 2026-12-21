@@ -6,7 +6,7 @@ import {
 } from "../../app-consts.js";
 import {
   SHIELD_SIZE_BLOCK_RATE,
-  SHIELD_SIZE_DAMAGE_REDUCTION,
+  SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK,
 } from "../../items/equipment/equipment-properties/shield-properties.js";
 import { calculateBalancedAttributeSynergy } from "../../utils/index.js";
 import { CombatantProperties } from "../combatant-properties.js";
@@ -81,7 +81,7 @@ export class DerivedAttributeCalculator {
       return 0;
     }
 
-    const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION[shieldProperties.size] * 100;
+    const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK[shieldProperties.size] * 100;
     const withShieldArmorClassBonus = baseDamageReduction + shieldProperties.armorClass / 3;
 
     const final = this.computeSynergyDerivedAttribute({

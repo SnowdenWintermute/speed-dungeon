@@ -1,4 +1,4 @@
-import { ArmorCategory, iterateNumericEnumKeyedRecord } from "@speed-dungeon/common";
+import { ArmorCategory, iterateNumericEnumKeyedRecord, ShieldSize } from "@speed-dungeon/common";
 import type { NormalizedPercentage } from "@speed-dungeon/common";
 import type { ArmorClassDesignTargets } from "./pipeline/steps/armor-class-base-item-and-affix-values.ts";
 
@@ -34,8 +34,12 @@ export const ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS: ArmorClassDes
     [ArmorCategory.Mail]: 0.15,
     [ArmorCategory.Plate]: 0.2,
   },
-  shieldAverageReductionBeforeBlocks: 0.1,
-  fullPlateMaxRollWithShieldReduction: 0.65,
+  shieldSizeDamageReductions: {
+    [ShieldSize.Small]: 0.05,
+    [ShieldSize.Medium]: 0.1,
+    [ShieldSize.Large]: 0.15,
+  },
+  reductionFromHighestPossibleEquipmentArmorClass: 0.65,
   headgearPercentOfFullArmorSetReduction: 0.33,
   bodyArmorPercentOfFullArmorSetReduction: 0.67,
   designedPercentOfMonsterAttacksAreMagical: 0.33,

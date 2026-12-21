@@ -3,6 +3,7 @@ import {
   AffixType,
   CombatantClass,
   MAX_AFFIX_TIER,
+  NumberRange,
   RandomNumberGenerationPolicyFactory,
 } from "@speed-dungeon/common";
 import { PlayerCharacterAvailableAccuracyBalanceStep } from "./steps/player-character-total-available-accuracy.ts";
@@ -75,7 +76,7 @@ export function balancePipeline() {
   });
 
   const hitPointAffixValueRangesByTier = (() => {
-    const result: Record<number, { min: number; max: number }> = {};
+    const result: Record<number, NumberRange> = {};
     const affixGenerator = new AffixGenerator(
       RandomNumberGenerationPolicyFactory.allFixedPolicy(1)
     );
