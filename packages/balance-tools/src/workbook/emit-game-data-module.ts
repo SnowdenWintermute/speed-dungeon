@@ -87,7 +87,9 @@ function emitDamageClassifications(sources: ResourceChangeSource[]) {
     return "[]";
   }
   const entries = sources.map((source) => {
-    const fields = [`category: ResourceChangeSourceCategory.${ResourceChangeSourceCategory[source.category]}`];
+    const fields = [
+      `category: ResourceChangeSourceCategory.${ResourceChangeSourceCategory[source.category]}`,
+    ];
     if (source.kineticDamageTypeOption !== undefined) {
       fields.push(
         `kineticDamageTypeOption: KineticDamageType.${KineticDamageType[source.kineticDamageTypeOption]}`
@@ -118,12 +120,11 @@ function emitSpec(spec: EquipmentTemplateSpec) {
     damageClassificationsCount: ${spec.damageClassificationsCount},
     damageClassifications: ${emitDamageClassifications(spec.damageClassifications)},
     armorClassVariability: ${spec.armorClassVariability},
+    armorClassMultiplierOverride: ${spec.armorClassMultiplierOverride},
     armorCategory: ${
       spec.armorCategory === null ? "null" : `ArmorCategory.${ArmorCategory[spec.armorCategory]}`
     },
-    shieldSize: ${
-      spec.shieldSize === null ? "null" : `ShieldSize.${ShieldSize[spec.shieldSize]}`
-    },
+    shieldSize: ${spec.shieldSize === null ? "null" : `ShieldSize.${ShieldSize[spec.shieldSize]}`},
   }`;
 }
 

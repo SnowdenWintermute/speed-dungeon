@@ -46,12 +46,12 @@ export const EQUIPMENT_SHEETS: EquipmentSheetSchema[] = [
   {
     name: "equipment-armor",
     impliedType: null,
-    specificColumns: ["acVariability", "armorCategory"],
+    specificColumns: ["acVariability", "armorCategory", "acMultiplierOverride"],
   },
   {
     name: "equipment-shields",
     impliedType: EquipmentType.Shield,
-    specificColumns: ["acVariability", "shieldSize"],
+    specificColumns: ["acVariability", "shieldSize", "acMultiplierOverride"],
   },
   { name: "equipment-jewelry", impliedType: null, specificColumns: [] },
 ];
@@ -164,8 +164,5 @@ export const AUTHORED_ATTRIBUTES = [
 
 /** a blank cell means the entity has no value for that attribute */
 export function getAttributeSheetColumns(schema: AttributeTableSchema) {
-  return [
-    schema.keyColumn,
-    ...AUTHORED_ATTRIBUTES.map((attribute) => CombatAttribute[attribute]),
-  ];
+  return [schema.keyColumn, ...AUTHORED_ATTRIBUTES.map((attribute) => CombatAttribute[attribute])];
 }

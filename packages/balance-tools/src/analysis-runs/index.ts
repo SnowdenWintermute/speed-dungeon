@@ -2,7 +2,6 @@ import {
   AdventuringParty,
   DEEPEST_FLOOR,
   DungeonRoomType,
-  Equipment,
   EQUIPMENT_TEMPLATE_SPECS,
   EquipmentTemplateCatalog,
   SpeedDungeonGame,
@@ -65,7 +64,6 @@ export class AnalysisRun<TCombatantReport> {
         this.partyDriver.clearCurrentRoom();
 
         const equipmentDroppedThisRoom = [...this.party.currentRoom.inventory.equipment];
-        this.setAttributeRequirements(equipmentDroppedThisRoom);
 
         this.comparisonRollScope.begin();
         if (roomHoldsLootAuction) {

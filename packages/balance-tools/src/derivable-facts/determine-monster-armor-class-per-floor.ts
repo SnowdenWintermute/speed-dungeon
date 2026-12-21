@@ -1,4 +1,9 @@
-import { FloorNumber, MapUtils, RoomNumber } from "@speed-dungeon/common";
+import {
+  ARMOR_CLASS_EQUATION_MODIFIER,
+  FloorNumber,
+  MapUtils,
+  RoomNumber,
+} from "@speed-dungeon/common";
 import { AVERAGE_MONSTER_ARMOR_CLASS_DAMAGE_REDUCTION_PERCENT } from "../tuning-consts.ts";
 import { SampledDamageTable } from "../studies/sampled-damage/table.ts";
 import { armorClassFromIncomingDamageAndPercentReduction } from "../utils/armor-class-from-damage-and-indended-reduction.ts";
@@ -33,7 +38,8 @@ export function determinePerFloorMonsterArmorClass(table: SampledDamageTable) {
         0,
         armorClassFromIncomingDamageAndPercentReduction(
           floorAverage,
-          AVERAGE_MONSTER_ARMOR_CLASS_DAMAGE_REDUCTION_PERCENT
+          AVERAGE_MONSTER_ARMOR_CLASS_DAMAGE_REDUCTION_PERCENT,
+          ARMOR_CLASS_EQUATION_MODIFIER
         )
       )
     );

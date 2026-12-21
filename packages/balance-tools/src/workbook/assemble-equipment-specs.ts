@@ -88,6 +88,14 @@ export function assembleEquipmentSpecs(workbook: ExcelJS.Workbook): EquipmentTem
         );
       }
 
+      const armorClassMultiplierOverride = hasArmorClass
+        ? row.getNumberOption("acMultiplierOverride")
+        : null;
+      invariant(
+        armorClassMultiplierOverride === null || armorClassMultiplierOverride > 0,
+        `${describeRow}: armor class multiplier override must be above 0`
+      );
+
       specs.push({
         baseItem: parseBaseItem(equipmentType, row),
         levelRange,
@@ -102,6 +110,7 @@ export function assembleEquipmentSpecs(workbook: ExcelJS.Workbook): EquipmentTem
           ? parseDamageClassifications(row.getText("damageClassifications"), describeRow)
           : [],
         armorClassVariability,
+        armorClassMultiplierOverride,
         armorCategory: schema.specificColumns.includes("armorCategory")
           ? row.getEnumMember("armorCategory", ARMOR_CATEGORIES_BY_NAME)
           : null,
@@ -164,7 +173,11 @@ function applyOverrides(
   workbook: ExcelJS.Workbook,
   resolvedByBaseItem: Map<string, PossibleAffixes>
 ) {
-  for (const row of readSheet(workbook, AFFIX_OVERRIDES_SHEET.name, AFFIX_OVERRIDES_SHEET.columns)) {
+  for (const row of readSheet(
+    workbook,
+    AFFIX_OVERRIDES_SHEET.name,
+    AFFIX_OVERRIDES_SHEET.columns
+  )) {
     const baseItem = row.getText("baseItem");
     const resolved = resolvedByBaseItem.get(baseItem);
     invariant(

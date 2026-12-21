@@ -27,9 +27,16 @@ export class NumberRange implements Serializable {
     this.max = Math.max(minValue, Math.floor(this.max));
   }
 
+  round(minValue: number) {
+    this.min = Math.max(minValue, Math.round(this.min));
+    this.max = Math.max(minValue, Math.round(this.max));
+    return this;
+  }
+
   mult(scalar: number) {
     this.min = this.min * scalar;
     this.max = this.max * scalar;
+    return this;
   }
 
   add(additive: number) {

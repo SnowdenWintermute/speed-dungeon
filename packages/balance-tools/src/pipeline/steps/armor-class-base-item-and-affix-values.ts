@@ -3,6 +3,7 @@ import {
   ArrayUtils,
   BodyArmor,
   EQUIPMENT_TEMPLATE_SPECS,
+  EquipmentTemplateCatalog,
   EquipmentType,
   FloorNumber,
   HeadGear,
@@ -42,6 +43,7 @@ export interface ArmorClassDesignTargets {
   headgearPercentOfFullArmorSetReduction: NormalizedPercentage;
   bodyArmorPercentOfFullArmorSetReduction: NormalizedPercentage;
   designedPercentOfMonsterAttacksAreMagical: NormalizedPercentage;
+  averageArmorClassOfLowestLevelHeadgear: number;
 }
 
 export interface ArmorClassPipelineStepInput {
@@ -74,11 +76,24 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
   }
 
   compute(input: ArmorClassPipelineStepInput): ArmorClassPipelineStepOutput {
+    const { monsterAverageAttackDamageByFloor } = input;
+
+    const armorClassScalingModifier = this.determineArmorClassScalingModifier(
+      monsterAverageAttackDamageByFloor
+    );
+    const baseArmorValues = this.generateEquipmentBaseArmorValues(
+      monsterAverageAttackDamageByFloor,
+      armorClassScalingModifier
+    );
+
+    //
+
     throw new Error("not implemented");
   }
 
   private generateEquipmentBaseArmorValues(
-    monsterAverageAttackDamageByFloor: Record<FloorNumber, number>
+    monsterAverageAttackDamageByFloor: Record<FloorNumber, number>,
+    armorClassScalingModifier: number
   ) {
     const result: {
       headgear: Partial<Record<HeadGear, NumberRange>>;
@@ -92,6 +107,7 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
       baseItem,
       armorCategory,
       armorClassVariability,
+      armorClassMultiplierOverride,
       levelRange,
     } of EQUIPMENT_TEMPLATE_SPECS) {
       if (armorCategory === null) {
@@ -113,20 +129,21 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
 
       const armorClassForFullArmorSet = armorClassFromIncomingDamageAndPercentReduction(
         averageIncomingMonsterDamageVsEquipmentType,
-        designedAverageIncomingDamageReductionForArmorCategory
+        designedAverageIncomingDamageReductionForArmorCategory,
+        armorClassScalingModifier
       );
 
       const armorClassRange = new NumberRange(
         armorClassForFullArmorSet * (1 - armorClassVariability),
         armorClassForFullArmorSet * (1 + armorClassVariability)
-      );
+      ).mult(armorClassMultiplierOverride ?? 1);
 
       if (baseItem.equipmentType === EquipmentType.HeadGear) {
-        armorClassRange.mult(this.designTargets.headgearPercentOfFullArmorSetReduction);
+        armorClassRange.mult(this.designTargets.headgearPercentOfFullArmorSetReduction).round(1);
         result.headgear[baseItem.baseItemType] = armorClassRange;
       }
       if (baseItem.equipmentType === EquipmentType.BodyArmor) {
-        armorClassRange.mult(this.designTargets.bodyArmorPercentOfFullArmorSetReduction);
+        armorClassRange.mult(this.designTargets.bodyArmorPercentOfFullArmorSetReduction).round(1);
         result.bodyArmor[baseItem.baseItemType] = armorClassRange;
       }
     }
@@ -140,12 +157,47 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
   ) {
     const averageMonsterDamageOnEachAvailableLevel = [];
     const min = Math.max(levelRange.min, 1);
-    for (let level = min; level <= levelRange.max; level += 1) {
+    const max = Math.max(levelRange.max, 1);
+
+    for (let level = min; level <= max; level += 1) {
       const monsterDamageOnLevel = monsterAverageAttackDamageByFloor[level];
       invariant(monsterDamageOnLevel !== undefined, "expected monster damage on level");
       averageMonsterDamageOnEachAvailableLevel.push(monsterDamageOnLevel);
     }
 
     return ArrayUtils.average(averageMonsterDamageOnEachAvailableLevel);
+  }
+
+  private determineArmorClassScalingModifier(
+    monsterAverageAttackDamageByFloor: Record<FloorNumber, number>
+  ) {
+    const capTemplateSpec = new EquipmentTemplateCatalog(
+      EQUIPMENT_TEMPLATE_SPECS,
+      [],
+      null
+    ).requireTemplateSpec({ equipmentType: EquipmentType.HeadGear, baseItemType: HeadGear.Cap });
+
+    invariant(
+      capTemplateSpec.armorClassMultiplierOverride === null,
+      "we scale ever armor's armor class off of cap, don't override it"
+    );
+
+    const capLevelRange = capTemplateSpec.levelRange;
+
+    const averageDamageAgainstCapWearer = this.getAverageMonsterAttackDamageInLevelRange(
+      capLevelRange,
+      monsterAverageAttackDamageByFloor
+    );
+
+    const capArmorClassBeforeModifer =
+      armorClassFromIncomingDamageAndPercentReduction(
+        averageDamageAgainstCapWearer,
+        this.designTargets.baseArmorSetDamageReductions[ArmorCategory.Cloth],
+        1
+      ) * this.designTargets.headgearPercentOfFullArmorSetReduction;
+
+    const { averageArmorClassOfLowestLevelHeadgear } = this.designTargets;
+    const result = averageArmorClassOfLowestLevelHeadgear / capArmorClassBeforeModifer;
+    return result;
   }
 }

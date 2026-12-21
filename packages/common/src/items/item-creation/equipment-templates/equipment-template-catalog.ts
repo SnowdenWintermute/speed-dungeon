@@ -37,6 +37,7 @@ export interface EquipmentTemplateSpec {
   damageClassifications: ResourceChangeSource[];
   /** how far either side of its average armor class an item can roll, as a fraction of that average */
   armorClassVariability: null | NormalizedPercentage;
+  armorClassMultiplierOverride: null | NormalizedPercentage;
   armorCategory: null | ArmorCategory;
   shieldSize: null | ShieldSize;
 }
@@ -100,6 +101,18 @@ export class EquipmentTemplateCatalog {
       )}`
     );
     return template;
+  }
+
+  requireTemplateSpec(equipmentBaseItem: EquipmentBaseItem) {
+    const result = EQUIPMENT_TEMPLATE_SPECS.find(
+      ({ baseItem }) =>
+        baseItem.equipmentType === equipmentBaseItem.equipmentType &&
+        baseItem.baseItemType === equipmentBaseItem.baseItemType
+    );
+
+    invariant(result !== undefined);
+
+    return result;
   }
 }
 

@@ -1,12 +1,8 @@
 import {
   AffixGenerator,
   AffixType,
-  ArrayUtils,
   CombatantClass,
-  CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS,
-  invariant,
   MAX_AFFIX_TIER,
-  RandomDungeonGenerationPolicy,
   RandomNumberGenerationPolicyFactory,
 } from "@speed-dungeon/common";
 import { PlayerCharacterAvailableAccuracyBalanceStep } from "./steps/player-character-total-available-accuracy.ts";
@@ -83,10 +79,8 @@ export function balancePipeline() {
     const affixGenerator = new AffixGenerator(
       RandomNumberGenerationPolicyFactory.allFixedPolicy(1)
     );
-    const multiplier = CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS[AffixType.Hp];
-    invariant(multiplier !== undefined);
     for (let affixTier = 1; affixTier <= MAX_AFFIX_TIER; affixTier += 1) {
-      result[affixTier] = affixGenerator.getAffixValueRange(AffixType.Hp, affixTier, multiplier);
+      result[affixTier] = affixGenerator.getAffixValueRange(AffixType.Hp, affixTier, 1);
     }
     return result;
   })();

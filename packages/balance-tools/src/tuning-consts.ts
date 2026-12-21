@@ -39,6 +39,11 @@ export const ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS: ArmorClassDes
   headgearPercentOfFullArmorSetReduction: 0.33,
   bodyArmorPercentOfFullArmorSetReduction: 0.67,
   designedPercentOfMonsterAttacksAreMagical: 0.33,
+  // used as a scaling anchor for the ARMOR_CLASS_EQUATION_MODIFIER. We'll declare
+  // what armor class some low level item should have, a cloth cap, how much damage it
+  // should reduce, and how much damage a character wearing it is likely to take. That will
+  // give us the modifier, and therefore we can derive the values for other armors.
+  averageArmorClassOfLowestLevelHeadgear: 2,
 };
 
 const allArmorSetDesignedReductionValues = Object.values(
@@ -48,8 +53,6 @@ const allArmorSetDesignedReductionValues = Object.values(
 export const DESIGNED_AVERAGE_PLAYER_CHARACTER_DAMAGE_REDUCTION_FROM_WORN_ARMOR_BEFORE_AFFIXES =
   allArmorSetDesignedReductionValues.reduce((acc, curr) => acc + curr, 0) /
   allArmorSetDesignedReductionValues.length;
-
-export const LOWEST_ARMOR_CLASS_ITEM_AVERAGE_ARMOR_CLASS = 2;
 
 // target investment percentages (melee warrior)
 // - damage - 6/10
