@@ -34,6 +34,7 @@ import { armorClassFromIncomingDamageAndPercentReduction } from "../../utils/arm
 //     - Increase player HP per level, thereby making HP affixes give a lower percent of a player's total HP pool
 //     - Decrease HP affix ranges
 //     - Increase base armor set damage reduction values, especially low tier ones like cloth
+//
 
 export interface ArmorClassDesignTargets {
   baseArmorSetDamageReductions: {
@@ -47,6 +48,7 @@ export interface ArmorClassDesignTargets {
     [ShieldSize.Medium]: NormalizedPercentage;
     [ShieldSize.Large]: NormalizedPercentage;
   };
+  designedPercentageOfCharactersWearingShields: NormalizedPercentage;
   reductionFromHighestPossibleEquipmentArmorClass: NormalizedPercentage;
   headgearPercentOfFullArmorSetReduction: NormalizedPercentage;
   bodyArmorPercentOfFullArmorSetReduction: NormalizedPercentage;

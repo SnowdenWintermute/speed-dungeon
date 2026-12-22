@@ -13,7 +13,7 @@ export const DERIVED_ATTRIBUTE_RATIOS: Partial<
     [CombatAttribute.SpellPower]: 1,
   },
   [CombatAttribute.Fitness]: {
-    [CombatAttribute.Hp]: 2,
+    [CombatAttribute.Hp]: 1,
   },
 };
 

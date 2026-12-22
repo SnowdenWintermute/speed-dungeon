@@ -59,28 +59,30 @@ export const AFFIX_TYPE_STRINGS: Record<AffixType, string> = {
   [AffixType.PercentArmorClass]: "PercentArmorClass",
 };
 
+// 4/3 offense/defense
 export const PREFIX_TYPES = [
-  AffixType.Mp,
-  AffixType.FlatArmorClass,
-  AffixType.Accuracy,
-  AffixType.PercentDamage,
-  AffixType.LifeSteal,
-  AffixType.Evasion,
-  AffixType.ArmorPenetration,
+  AffixType.Mp, // offense
+  AffixType.FlatArmorClass, // defense
+  AffixType.Accuracy, // offense
+  AffixType.PercentDamage, // offense
+  AffixType.LifeSteal, // defense
+  AffixType.Evasion, // defense
+  AffixType.ArmorPenetration, // offense
 ] as const;
 
 export type PrefixType = (typeof PREFIX_TYPES)[number];
 
+// 5/3 offense/defense
 export const SUFFIX_TYPES = [
-  AffixType.Strength,
-  AffixType.Spirit,
-  AffixType.Technique,
-  AffixType.Fitness,
-  AffixType.Hp,
-  AffixType.FlatDamage,
-  AffixType.FlatWeaponDamage,
-  AffixType.Durability,
-  AffixType.PercentArmorClass,
+  AffixType.Strength, // offense
+  AffixType.Spirit, // offense
+  AffixType.Technique, // offense
+  AffixType.Fitness, // defense
+  AffixType.Hp, // defense
+  AffixType.FlatDamage, // offense
+  AffixType.FlatWeaponDamage, // offense
+  AffixType.Durability, // utility
+  AffixType.PercentArmorClass, // defense
 ] as const;
 
 export type SuffixType = (typeof SUFFIX_TYPES)[number];

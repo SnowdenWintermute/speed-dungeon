@@ -39,6 +39,7 @@ export const ARMOR_CLASS_PHYSICAL_DAMAGE_REDUCTION_DESIGN_TARGETS: ArmorClassDes
     [ShieldSize.Medium]: 0.1,
     [ShieldSize.Large]: 0.15,
   },
+  designedPercentageOfCharactersWearingShields: 0.33,
   reductionFromHighestPossibleEquipmentArmorClass: 0.65,
   headgearPercentOfFullArmorSetReduction: 0.33,
   bodyArmorPercentOfFullArmorSetReduction: 0.67,

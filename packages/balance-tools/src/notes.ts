@@ -180,3 +180,88 @@
 //     - designedSurvivabilityBonusFromBaseBodyArmor = 0.6
 //     - designedSurvivabilityBonusFromShieldArmor   = 0.3
 //     - designedSurvivabilityBonusFromSingleAffix   = 0.2
+//
+
+// NOTES AFTER AC STEP ATTEMPT 1
+// - problem: ac percent affix should be roughly equivalent to flat ac affix assuming an average base
+//   armor class, but flat affix are currently very high because hp affix values represent a large percentage
+//   of total character surivivability, and therefore flat ac affix values are very high compared with the base
+//   armor class values, which we want to set ourselves
+// - we want to set
+//   - base armor class damage reduction by armor category
+//   - average damage reduction from armor class affix
+//   - minimum affix range widness (a rollable range of 1-4 has a widness of 4)
+//   - affix range wideness increasing slope (how do affix ranges widen as floors get higher)
+//
+// - desired traits
+//   - affix value ranges should be large enough to have meaningful differences in rolls, like rolling 1-2 is not
+//     enough. A minimum range of 4 but better like 6 or 12. Declaring the "wideness" of the range is desireable. Since
+//     some affix ranges are based on others, like how we are basing AC off HP, and presumably later evasion, it should
+//     be possible by tuning the HP values of characters per level, but rather than tweak-and-see, it would be better
+//     to declare the desired outcome and compute from that the character's hp per level from all inherent sources
+//     (inherent fitness per level, inherent hp per level), then we would have to determine how much of that hp
+//     comes from flat hp per level and how much from fitness per level. Also important is the fitness to hp ratio
+//     because the fitness affix ranges should conform to the affix minimum range wideness.
+// - interested in knowing
+//   - the ceiling of max damage reduction assuming perfect armor vs avg monster damage by floor
+//
+// DERIVING PLAYER AVERAGE HIT POINTS FROM FLAT AC AFFIX PERCENT OF AVERAGE BASE ARMOR CLASS
+// Average player character hit points are a combination of
+// - main and support class level
+// - inherent hp per combatant class level, including support class
+// - inherent fitness per level
+// - the fitness to hit points ratio
+// - average access to hit point and fitness affixes on equipment
+// - discretionary attribute points per level
+// - designed survivabilty allocation intensity
+// Design targets
+// - declare the average damage reduction from the base armor class
+//   provided by a full set (headgear and body armor) of each armor category
+//   versus the average monster attack damage of a monster on the average floor
+//   at which each piece of armor is available.
+// - we should now know the average damage reduction of all base armor
+// - declare what percent of base armor set reduction a single flat AC affix
+//   should provide, say 0.2
+// - we should now know the percent damage reduction a single flat AC affix provides
+//   against average monster attacks on the average floor the affix is available on
+// - declare the minimumAffixRangeSize, say 5. No affix should only have fewer than
+//   minimumAffixRangeSize possible rolls.
+// - if fitness gives flat hp, and the minimumAffixRangeSize is 3, and the flat HP affix
+//   should give more hp than a fitness affix (because fitness gives other attributes)
+//   then fitness (and all other core attribute) affix ranges can start at 1-3
+// - declare some fitness affix value to hp affix value ratio, say 1.5, so hp affix
+//   value ranges start at 1-5 (if we Min() the min and Max() the max in the range)
+// - run a dungeon loot drop study to determine the player character's average access
+//   to defensive affixes. On each floor, in each equipment slot, count the average
+//   available affixes and their tiers.
+// - declare a designedDefensivePowerAllocationIntesity representing how we expect or
+//   intend players to distribute their discretionary attribute points and gear
+//   equipment decisions
+// - we should now know the average count and average tier of defensive affixes
+//   equipped by characters on each floor
+// - use the designedDefensivePowerAllocationIntesity to determine how many
+//   defensive affixes and what average tier they would be for a player character
+//   on each floor
+// - we know the average hp provided by a flat affix per tier, the availability of
+//   each affix tier by floor, and the average count and tier of equipped defensive
+//   affixes, so we should know the average HP from affixes if all defensive affixes
+//   were flat hp.
+// - for hp affix values to provide equivalent survivabilty as armor class affixes
+//   they need to be measured in percentages. We know the values of the hp affixes,
+//   and we know the average hp from affixes, so we know the missing
+//   "hp from non affix sources"
+// - "other sources" means hp from inherent and allocated fitness, and inherent
+//   hp per character level
+// - based on designedDefensivePowerAllocationIntesity and allocatable attributes per
+//   character level, and the fitness to hit points ratio, we know a character's
+//   hp from fitness by level (before inherent fitness)
+// - what remains is to give characters flat hp or fitness per level to make up the difference, ideally
+//   a mix
+// - character combatant class can be differentiated by some "percent share of average hp per level"
+//   such that the average character gets the average hp per level, but warriors get 1.2, rogues 1
+//   and mages 0.8, as long as they average out to 1.
+// - now knowing the hp per floor of an average character, we can determine the attack damage
+//   of monsters on each floor
+// - from that, we can determine the flat affix values for flat armor class affixes
+// - from that, we can determine the percent armor class affix values such that they on
+//   average provide same percent damage reduction as flat
