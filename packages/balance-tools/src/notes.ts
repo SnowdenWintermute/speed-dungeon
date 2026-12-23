@@ -218,13 +218,29 @@
 // - declare the average damage reduction from the base armor class
 //   provided by a full set (headgear and body armor) of each armor category
 //   versus the average monster attack damage of a monster on the average floor
-//   at which each piece of armor is available.
-// - we should now know the average damage reduction of all base armor
-// - declare what percent of base armor set reduction a single flat AC affix
-//   should provide, say 0.2
+//   at which each piece of armor is available. Include the designedPercentageOfMonsterAttackDamageIsMagical
+//   so these reduction percentages account for the fact that some percent of attacks won't
+//   be reduced by armor class.
+// - declare the designedAverageDamageReductionFromShieldArmorClass for each shield size
+// - we should now know the average damage reduction of all base armor and shields
+// - the first floors disproportionately drop cloth armor, so our plan to base
+//   the affixes of average base armor class available on the floors each affix is
+//   available on would skew the numbers on lower floors. The problem is that because
+//   base armor is weak on low floors, and AC affix values are a percentage of available
+//   base armor, that the AC affix values would be lower than average. This affects
+//   inherent base hit points per level such that it couldn't be constant (we would need a
+//   per-level table with bespoke values). We will instead use the average available damage
+//   reduction percentage from base armor class across all floors.
+// - all characters will wear armor, but not all will wear shields. Declare the designedDefensivePowerAllocationIntesity
+//   to determine the averageCharacterDamageReductionFromBaseArmorClassOnWornShields
+//   across all floors, and add it to the above.
+// - declare what percent of "base armor set" reduction a single flat AC affix
+//   should provide, say 0.2. If base armor set provides 0.5 reduction, an affix would
+//   provide 0.1 reduction in this example. Include a portion of shield's reduction based on
+//   designedDefensivePowerAllocationIntesity
 // - we should now know the percent damage reduction a single flat AC affix provides
-//   against average monster attacks on the average floor the affix is available on
-// - declare the minimumAffixRangeSize, say 5. No affix should only have fewer than
+//   against average monster attacks on the average floor
+// - declare the minimumAffixRangeSize. No affix should have fewer than
 //   minimumAffixRangeSize possible rolls.
 // - if fitness gives flat hp, and the minimumAffixRangeSize is 3, and the flat HP affix
 //   should give more hp than a fitness affix (because fitness gives other attributes)
@@ -238,7 +254,8 @@
 //   intend players to distribute their discretionary attribute points and gear
 //   equipment decisions
 // - we should now know the average count and average tier of defensive affixes
-//   equipped by characters on each floor
+//   equipped by characters on each floor, assuming they fully commit to allocating
+//   to defense
 // - use the designedDefensivePowerAllocationIntesity to determine how many
 //   defensive affixes and what average tier they would be for a player character
 //   on each floor
@@ -247,16 +264,50 @@
 //   affixes, so we should know the average HP from affixes if all defensive affixes
 //   were flat hp.
 // - for hp affix values to provide equivalent survivabilty as armor class affixes
-//   they need to be measured in percentages. We know the values of the hp affixes,
-//   and we know the average hp from affixes, so we know the missing
-//   "hp from non affix sources"
+//   they need to be measured in the same units. These units are "assuming a character
+//   wearing armor with average base AC values and no AC affixes, how much would the attribute
+//   value (armor class or hit points) increase the total damage this character take before
+//   dying, as a percentage". We can call this number "survivabilty".
+// - we can know this value for armor class affixes based on their percent reduction, before
+//   we know their flat values.
+// - survivability of an armor class affix =
+//   (1 - avgBaseArmorReduction) / (1 - avgBaseArmorReduction - affixReduction) - 1
+// - Knowing the hp affix flat value ranges, their availability,
+//   and the predicted count worn, we know the average hit points from worn affixes
+// - we know the surivivability that an hp affix must be worth, so using some modification of
+//   the surivivability formula we should be able to work out "how much 'missing' hit points
+//   does the average character need to make the average affix equal the correct survivabilty
+//   given that they will also have these average hit points from affixes". We need to solve for
+//   the hp they would have from other sources
+// - for each floor, hpFromOtherSources =
+//   (avgFlatHpAffixValue / avgArmorClassAffixSurvivability) - avgHitPointsFromAllWornAffixes
 // - "other sources" means hp from inherent and allocated fitness, and inherent
 //   hp per character level
 // - based on designedDefensivePowerAllocationIntesity and allocatable attributes per
 //   character level, and the fitness to hit points ratio, we know a character's
 //   hp from fitness by level (before inherent fitness)
 // - what remains is to give characters flat hp or fitness per level to make up the difference, ideally
-//   a mix
+//   a mix. the floor by floor missing hp will not be constant.
+// - first, we have declared some inherentFitnessPerLevel for each CombatantClass, and the fitnessToHitPointRatio,
+//   so some of this "missing hp" will be accounted for from that. If this value is above total hp from other sources,
+//   we should throw.
+//
+// - we want to find the values that contribute to inherentHpFromNonAffixSources such that design targets
+//   for the surivivability of hit point affixes are met. These are
+//     .inherentHitPointsAtLevelOne = how much base hp does a character start with
+//     .inherentHitPointsGainedAtFirstLevelUp = how much hp does a character gain from going from level 1 to 2
+//     .inherentHitPointsPerLevelAdditive = each levelup gives either an increasing amount of hp than the last
+//      levelup gave, or the same amount. Each levelup would give
+//      inherentHitPointsGainedAtFirstLevelUp + inherentHitPointsPerLevelAdditive * ( newlyGainedLevel - 1 )
+//   We can use a "least squares fit" equation to derive these values such that the flat hit point affix
+//   value ranges best represent the designed survivabilty value of an average hit point affix. In other words,
+//   if we know the target survivabilty value of the average hp affix on each floor should be X,
+//   we can derive the three values above such that the average hp affix tier available on each floor is
+//   average close to that survivability score
+// - hpByLevel = (inherentHitPointsAtLevelOne
+//     + inherentHitPointsGainedAtFirstLevelUp * (level - 1)
+//     + inherentHitPointsPerLevelAdditive * (level - 1) * (level - 2) / 2) - hpFromInherentFitness
+//
 // - character combatant class can be differentiated by some "percent share of average hp per level"
 //   such that the average character gets the average hp per level, but warriors get 1.2, rogues 1
 //   and mages 0.8, as long as they average out to 1.
