@@ -275,10 +275,15 @@
 //   on each floor, * the designedDefensivePowerAllocationIntesity to represent that only a portion of characters
 //   are wearing a shield. Only the best three (MAX_PARTY_SIZE) shield options should be counted when determinining this
 //   availability in the simulated dungeon runs.
-// - avgBaseArmorReduction = averageBaseArmorReductionAcrossFloorsBeforeShields
-//   + averageCharacterDamageReductionFromBaseArmorClassOnWornShields
+//
+// - avgBaseArmorReductionOnFloor = average reduction of the armor sets available on that floor
+//     + averageCharacterDamageReductionFromBaseArmorClassOnWornShields on that floor
+//   - used to determine monster attack damage on each floor
+// - avgBaseArmorReductionOnAverageFloor = the average of avgBaseArmorReductionOnFloor across all floors
+//   - used to determine the survivability of affixes
+//
 // - survivability of an armor class affix =
-//   (1 - avgBaseArmorReduction) / (1 - avgBaseArmorReduction - affixReduction) - 1
+//   (1 - avgBaseArmorReductionOnAverageFloor) / (1 - avgBaseArmorReductionOnAverageFloor - affixReduction) - 1
 //
 // - Knowing the hp affix flat value ranges, their availability,
 //   and the predicted count worn, we know the average hit points from worn affixes
@@ -327,7 +332,7 @@
 //
 //
 // - declare the chances for each shield to block, how much damage each shield blocks, and the
-//   designedPercentOfMonsterMagicalDamageIsBlockable. From that and the designedDefensivePowerAllocationIntesity,
+//   designedPercentageOfMonsterMagicalDamageIsBlockable. From that and the designedDefensivePowerAllocationIntesity,
 //   we can assume the average benefits of a shield for the average character to their survivabilty.
 // - add improved blocking from attribute allocations, determined from the CharacterPerformanceAfterEquipmentRequirements
 //   for what allocations they would likely have
@@ -336,15 +341,15 @@
 //   - averagePhysicalReductionFromBaseArmorClassWithShield = (averageBaseArmorReductionAcrossFloorsBeforeShields
 //       + designedAverageDamageReductionFromShieldArmorClass)
 //       / (1 - designedPercentageOfMonsterAttackDamageIsMagical)
-//   - we should know averageBlockChanceOfShieldWearer and averageBlockDamageReduction from average allocated attributes
+//   - we should know averageBlockChanceOfShieldWearer and tooltipBlockDamageReduction from average allocated attributes
 //     and declared shield block chance and block reduction values
 //   - physicalDamagePreventedPerBlock = the percent of a physical hit's total damage that a block prevents. Will be greater
 //     than tooltipBlockDamageReduction because armor class will be applied after the block and will benefit from
 //     the hit being a smaller number
 //     - 1 - (1 - tooltipBlockDamageReduction)^2
-//           / (1 - tooltipBlockDamageReduction * (1 - averageReductionFromBaseArmorClassWithShield))
+//           / (1 - tooltipBlockDamageReduction * (1 - averagePhysicalReductionFromBaseArmorClassWithShield))
 //   - averagePercentPhysicalDamageTakenBeforeBlocking =
-//     - (1 - designedPercentageOfMonsterAttackDamageIsMagical) * (1 - averageReductionFromBaseArmorClassWithShieldAndAverageArmor)
+//     - (1 - designedPercentageOfMonsterAttackDamageIsMagical) * (1 - averagePhysicalReductionFromBaseArmorClassWithShield)
 //   - averagePercentDamageTakenBeforeBlockingIncludingMagical =
 //     - averagePercentPhysicalDamageTakenBeforeBlocking + designedPercentageOfMonsterAttackDamageIsMagical
 //   - averageDamagePreventedByBlocking = averageBlockChanceOfShieldWearer
@@ -353,9 +358,9 @@
 //           * designedPercentageOfMonsterMagicalDamageIsBlockable * tooltipBlockDamageReduction)
 //   - averageSurvivabilityFromBlocking
 //     - averagePercentDamageTakenBeforeBlockingIncludingMagical /
-//       (averagePercentDamageTakenBeforeBlockingIncludingMagical - damagePreventedByBlocking) - 1
+//       (averagePercentDamageTakenBeforeBlockingIncludingMagical - averageDamagePreventedByBlocking) - 1
 //     - example: 0.785 / (0.785 - 0.092) - 1 = 0.13
-// - average survivabilityFromBlocking over the shield sizes, then multiply it by
+// - find the mean averageSurvivabilityFromBlocking of the shield sizes, then multiply it by
 //   designedDefensivePowerAllocationIntesity to get averageCharacterSurvivabilityFromBlocking
 //
 //
@@ -370,10 +375,10 @@
 //   what armor class some low level item should have, a cloth cap, how much damage it
 //   should reduce, and how much damage a character wearing it is likely to take. That will
 //   give us the modifier, and therefore we can derive the values for other armors.
-// - from monster damage, and designedPercentageOfMonsterDamageIsMagical, we can determine the
+// - from monster damage, and designedPercentageOfMonsterAttackDamageIsMagical, we can determine the
 //   affix values for base armor and flat armor class affixes. Base armor values can be solved from
 //   average monster attack damage on the average floor each piece of armor can drop on, what armor category
 //   or shield size it is, and if it is a headgear/body armor.
-//   physicalReduction = declared reduction / (1 - designedPercentageOfMonsterDamageIsMagical)
+//   physicalReduction = declared reduction / (1 - designedPercentageOfMonsterAttackDamageIsMagical)
 // - from that, we can determine the percent armor class affix values such that they on
 //   average provide same percent damage reduction as flat
