@@ -75,6 +75,11 @@ export class DerivedAttributeCalculator {
     return Math.min(MAX_BLOCK_CHANCE * 100, final);
   }
 
+  // you might think it would be cool for a shield's armor class
+  // to affect the blocking power, but we found it created a circular
+  // dependency in the balance pipeline logic as we currently do it.
+  // it may be possible to avoid this but the balance pipeline is a
+  // lot of work and very complicated so I just removed that bonus.
   private computeBlockEffectiveness() {
     const shieldProperties = this.combatantProperties.equipment.getEquippedShieldProperties();
     if (shieldProperties === undefined) {
@@ -82,11 +87,10 @@ export class DerivedAttributeCalculator {
     }
 
     const baseDamageReduction = SHIELD_SIZE_DAMAGE_REDUCTION_ON_BLOCK[shieldProperties.size] * 100;
-    const withShieldArmorClassBonus = baseDamageReduction + shieldProperties.armorClass / 3;
 
     const final = this.computeSynergyDerivedAttribute({
       attribute: CombatAttribute.BlockEffectiveness,
-      baseValue: withShieldArmorClassBonus,
+      baseValue: baseDamageReduction,
       synergyAttributeA: CombatAttribute.Fitness,
       synergyAttributeB: CombatAttribute.Technique,
       synergyDivisor: 7,

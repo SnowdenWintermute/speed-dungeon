@@ -95,9 +95,9 @@
 // - this does not mean one point of armor class has greater physical survivability than one
 //   point of hit points, rather that allocating an attribute or gear affix to them would have
 //   an equitable outcome vs allocating toward hit points
-// - declare a designedPercentageOfMonsterAttacksAreMagical
+// - declare a designedPercentageOfMonsterDamageIsMagical
 // - the physical survivability of armor class allocations should equal the physical survivability
-//   of a hit point allocation modified by the designedPercentageOfMonsterAttacksAreMagical for armor class
+//   of a hit point allocation modified by the designedPercentageOfMonsterDamageIsMagical for armor class
 //
 // EVASION SURVIVABILITY SCORE
 // - because evasion doesn't deter un-evadable attacks its affix ranges should have
@@ -231,6 +231,9 @@
 //   inherent base hit points per level such that it couldn't be constant (we would need a
 //   per-level table with bespoke values). We will instead use the average available damage
 //   reduction percentage from base armor class across all floors.
+// - declare a designedDefensivePowerAllocationIntesity representing how we expect or
+//   intend players to distribute their discretionary attribute points and gear
+//   equipment decisions
 // - all characters will wear armor, but not all will wear shields. Declare the designedDefensivePowerAllocationIntesity
 //   to determine the averageCharacterDamageReductionFromBaseArmorClassOnWornShields
 //   across all floors, and add it to the above.
@@ -250,9 +253,6 @@
 // - run a dungeon loot drop study to determine the player character's average access
 //   to defensive affixes. On each floor, in each equipment slot, count the average
 //   available affixes and their tiers.
-// - declare a designedDefensivePowerAllocationIntesity representing how we expect or
-//   intend players to distribute their discretionary attribute points and gear
-//   equipment decisions
 // - we should now know the average count and average tier of defensive affixes
 //   equipped by characters on each floor, assuming they fully commit to allocating
 //   to defense
@@ -270,8 +270,16 @@
 //   dying, as a percentage". We can call this number "survivabilty".
 // - we can know this value for armor class affixes based on their percent reduction, before
 //   we know their flat values.
+//
+// - averageCharacterDamageReductionFromBaseArmorClassOnWornShields = the average reduction from armor class available from shields
+//   on each floor, * the designedDefensivePowerAllocationIntesity to represent that only a portion of characters
+//   are wearing a shield. Only the best three (MAX_PARTY_SIZE) shield options should be counted when determinining this
+//   availability in the simulated dungeon runs.
+// - avgBaseArmorReduction = averageBaseArmorReductionAcrossFloorsBeforeShields
+//   + averageCharacterDamageReductionFromBaseArmorClassOnWornShields
 // - survivability of an armor class affix =
 //   (1 - avgBaseArmorReduction) / (1 - avgBaseArmorReduction - affixReduction) - 1
+//
 // - Knowing the hp affix flat value ranges, their availability,
 //   and the predicted count worn, we know the average hit points from worn affixes
 // - we know the surivivability that an hp affix must be worth, so using some modification of
@@ -289,30 +297,83 @@
 // - what remains is to give characters flat hp or fitness per level to make up the difference, ideally
 //   a mix. the floor by floor missing hp will not be constant.
 // - first, we have declared some inherentFitnessPerLevel for each CombatantClass, and the fitnessToHitPointRatio,
-//   so some of this "missing hp" will be accounted for from that. If this value is above total hp from other sources,
+//   so some of this "missing hp" will be accounted for from that.
+// - we will also know the discretionaryPointsAllocatedToFitnessPerLevel from the designedDefensivePowerAllocationIntesity and
+//   how many attribute points per level a combatant will have. This will change if we include or exclude support classes
+//   from the calculation. Likely we will include support class as a portion or designedLikelyhoodToHaveFullyLeveledSupportClass.
+// - If hpFromInherentFitness and hpFromDiscretionaryPointAllocations is above total hp from other sources,
 //   we should throw.
 //
-// - we want to find the values that contribute to inherentHpFromNonAffixSources such that design targets
+// - we want to find the values that contribute to inherentHp such that design targets
 //   for the surivivability of hit point affixes are met. These are
 //     .inherentHitPointsAtLevelOne = how much base hp does a character start with
 //     .inherentHitPointsGainedAtFirstLevelUp = how much hp does a character gain from going from level 1 to 2
 //     .inherentHitPointsPerLevelAdditive = each levelup gives either an increasing amount of hp than the last
 //      levelup gave, or the same amount. Each levelup would give
-//      inherentHitPointsGainedAtFirstLevelUp + inherentHitPointsPerLevelAdditive * ( newlyGainedLevel - 1 )
+//      inherentHitPointsGainedAtFirstLevelUp + inherentHitPointsPerLevelAdditive * ( newlyGainedLevel - 2 )
 //   We can use a "least squares fit" equation to derive these values such that the flat hit point affix
 //   value ranges best represent the designed survivabilty value of an average hit point affix. In other words,
 //   if we know the target survivabilty value of the average hp affix on each floor should be X,
 //   we can derive the three values above such that the average hp affix tier available on each floor is
-//   average close to that survivability score
-// - hpByLevel = (inherentHitPointsAtLevelOne
+//   average close to that survivability score. Subtract hpFromDiscretionaryPointAllocations and hpFromInherentFitness
+//   before the least squares fit.
+// - flatInherentHpByLevel = (inherentHitPointsAtLevelOne
 //     + inherentHitPointsGainedAtFirstLevelUp * (level - 1)
-//     + inherentHitPointsPerLevelAdditive * (level - 1) * (level - 2) / 2) - hpFromInherentFitness
+//     + inherentHitPointsPerLevelAdditive * (level - 1) * (level - 2) / 2)
 //
 // - character combatant class can be differentiated by some "percent share of average hp per level"
 //   such that the average character gets the average hp per level, but warriors get 1.2, rogues 1
 //   and mages 0.8, as long as they average out to 1.
-// - now knowing the hp per floor of an average character, we can determine the attack damage
-//   of monsters on each floor
-// - from that, we can determine the flat affix values for flat armor class affixes
+//
+//
+// - declare the chances for each shield to block, how much damage each shield blocks, and the
+//   designedPercentOfMonsterMagicalDamageIsBlockable. From that and the designedDefensivePowerAllocationIntesity,
+//   we can assume the average benefits of a shield for the average character to their survivabilty.
+// - add improved blocking from attribute allocations, determined from the CharacterPerformanceAfterEquipmentRequirements
+//   for what allocations they would likely have
+//
+// - for each shield size, find how much blocking adds to a shield wearer's survivability
+//   - averagePhysicalReductionFromBaseArmorClassWithShield = (averageBaseArmorReductionAcrossFloorsBeforeShields
+//       + designedAverageDamageReductionFromShieldArmorClass)
+//       / (1 - designedPercentageOfMonsterAttackDamageIsMagical)
+//   - we should know averageBlockChanceOfShieldWearer and averageBlockDamageReduction from average allocated attributes
+//     and declared shield block chance and block reduction values
+//   - physicalDamagePreventedPerBlock = the percent of a physical hit's total damage that a block prevents. Will be greater
+//     than tooltipBlockDamageReduction because armor class will be applied after the block and will benefit from
+//     the hit being a smaller number
+//     - 1 - (1 - tooltipBlockDamageReduction)^2
+//           / (1 - tooltipBlockDamageReduction * (1 - averageReductionFromBaseArmorClassWithShield))
+//   - averagePercentPhysicalDamageTakenBeforeBlocking =
+//     - (1 - designedPercentageOfMonsterAttackDamageIsMagical) * (1 - averageReductionFromBaseArmorClassWithShieldAndAverageArmor)
+//   - averagePercentDamageTakenBeforeBlockingIncludingMagical =
+//     - averagePercentPhysicalDamageTakenBeforeBlocking + designedPercentageOfMonsterAttackDamageIsMagical
+//   - averageDamagePreventedByBlocking = averageBlockChanceOfShieldWearer
+//       * (averagePercentPhysicalDamageTakenBeforeBlocking * physicalDamagePreventedPerBlock
+//         + designedPercentageOfMonsterAttackDamageIsMagical
+//           * designedPercentageOfMonsterMagicalDamageIsBlockable * tooltipBlockDamageReduction)
+//   - averageSurvivabilityFromBlocking
+//     - averagePercentDamageTakenBeforeBlockingIncludingMagical /
+//       (averagePercentDamageTakenBeforeBlockingIncludingMagical - damagePreventedByBlocking) - 1
+//     - example: 0.785 / (0.785 - 0.092) - 1 = 0.13
+// - average survivabilityFromBlocking over the shield sizes, then multiply it by
+//   designedDefensivePowerAllocationIntesity to get averageCharacterSurvivabilityFromBlocking
+//
+//
+// - now knowing the totalHpPerFloor of an average character, assuming they put all defensive allocations into,
+//   hit points and that hit points were the only allocatable defensive attribute,
+//   and knowing the average shield block benefits we can determine the attack damage of monsters on each floor
+//   - monsterAttackDamageOnFloor = averagePlayerCharacterTotalHpOnFloor
+//       * (1 + averageCharacterSurvivabilityFromBlocking)
+//       / (designedMonsterTurnsToKillPlayerCharacter * designedMonsterHitChance * (1 - avgBaseArmorReductionOnFloor))
+//
+// - determine the armorClassEquationModifier. We'll declare
+//   what armor class some low level item should have, a cloth cap, how much damage it
+//   should reduce, and how much damage a character wearing it is likely to take. That will
+//   give us the modifier, and therefore we can derive the values for other armors.
+// - from monster damage, and designedPercentageOfMonsterDamageIsMagical, we can determine the
+//   affix values for base armor and flat armor class affixes. Base armor values can be solved from
+//   average monster attack damage on the average floor each piece of armor can drop on, what armor category
+//   or shield size it is, and if it is a headgear/body armor.
+//   physicalReduction = declared reduction / (1 - designedPercentageOfMonsterDamageIsMagical)
 // - from that, we can determine the percent armor class affix values such that they on
 //   average provide same percent damage reduction as flat
