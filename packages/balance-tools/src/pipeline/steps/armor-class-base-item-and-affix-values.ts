@@ -27,13 +27,6 @@ import { armorClassFromIncomingDamageAndPercentReduction } from "../../utils/arm
 //   damages
 // - consider that healing is more effective on armored targets since it restores flat values. Each point of
 //   hp is worth more on an armored target
-// - because we are basing armor class affix value ranges off hit point affix value ranges, and those ranges
-//   are already set before this step, it may turn out that in order to make the AC values equitable they
-//   will be much larger than the base item AC values which we are setting based off designed base armor
-//   damage reduction. If that is undesirable we could tune values to adjust it:
-//     - Increase player HP per level, thereby making HP affixes give a lower percent of a player's total HP pool
-//     - Decrease HP affix ranges
-//     - Increase base armor set damage reduction values, especially low tier ones like cloth
 //
 
 export interface ArmorClassDesignTargets {

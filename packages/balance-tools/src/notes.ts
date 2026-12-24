@@ -192,6 +192,15 @@
 //   - average damage reduction from armor class affix
 //   - minimum affix range widness (a rollable range of 1-4 has a widness of 4)
 //   - affix range wideness increasing slope (how do affix ranges widen as floors get higher)
+// - problem: because we are basing armor class affix value ranges off hit point affix value ranges, and those ranges
+//   are already set before this step, it may turn out that in order to make the AC values equitable they
+//   will be much larger than the base item AC values which we are setting based off designed base armor
+//   damage reduction. If that is undesirable we could tune values to adjust it:
+//     - Increase player HP per level, thereby making HP affixes give a lower percent of a player's total HP pool
+//     - Decrease HP affix ranges
+//     - Increase base armor set damage reduction values, especially low tier ones like cloth
+// - solution: declare the percent surivivability that an armor class affix provides vs an average
+//   available base armor, and derive outward. More explained in the newer notes
 //
 // - desired traits
 //   - affix value ranges should be large enough to have meaningful differences in rolls, like rolling 1-2 is not
@@ -215,33 +224,36 @@
 // - discretionary attribute points per level
 // - designed survivabilty allocation intensity
 // Design targets
-// - declare the average damage reduction from the base armor class
+// - declare the average physical damage reduction from the base armor class
 //   provided by a full set (headgear and body armor) of each armor category
 //   versus the average monster attack damage of a monster on the average floor
-//   at which each piece of armor is available. Include the designedPercentageOfMonsterAttackDamageIsMagical
-//   so these reduction percentages account for the fact that some percent of attacks won't
-//   be reduced by armor class.
-// - declare the designedAverageDamageReductionFromShieldArmorClass for each shield size
-// - we should now know the average damage reduction of all base armor and shields
+//   at which each piece of armor is available.
+// - declare the designedAveragePhysicalDamageReductionFromShieldArmorClass for each shield size
+// - we should now know the average physical damage reduction of each base armor and shield
+//
 // - the first floors disproportionately drop cloth armor, so our plan to base
 //   the affixes of average base armor class available on the floors each affix is
 //   available on would skew the numbers on lower floors. The problem is that because
 //   base armor is weak on low floors, and AC affix values are a percentage of available
 //   base armor, that the AC affix values would be lower than average. This affects
 //   inherent base hit points per level such that it couldn't be constant (we would need a
-//   per-level table with bespoke values). We will instead use the average available damage
+//   per-level table with bespoke values). We will instead use the average available physical damage
 //   reduction percentage from base armor class across all floors.
 // - declare a designedDefensivePowerAllocationIntesity representing how we expect or
 //   intend players to distribute their discretionary attribute points and gear
 //   equipment decisions
-// - all characters will wear armor, but not all will wear shields. Declare the designedDefensivePowerAllocationIntesity
-//   to determine the averageCharacterDamageReductionFromBaseArmorClassOnWornShields
+// - all characters will wear armor, but not all will wear shields. Use the designedDefensivePowerAllocationIntesity
+//   to determine the averageCharacterPhysicalDamageReductionFromBaseArmorClassOnWornShields
 //   across all floors, and add it to the above.
-// - declare what percent of "base armor set" reduction a single flat AC affix
+//
+// - declare what percent of "base armor set" physical reduction a single flat AC affix
 //   should provide, say 0.2. If base armor set provides 0.5 reduction, an affix would
 //   provide 0.1 reduction in this example. Include a portion of shield's reduction based on
 //   designedDefensivePowerAllocationIntesity
-// - we should now know the percent damage reduction a single flat AC affix provides
+// - Apply the designedPercentageOfMonsterAttackDamageIsMagical
+//   to find their reduction percentages against all average monster damage,
+//   accounting for the fact that some percent of attacks won't be reduced by armor class.
+// - we should now know the percent total damage reduction a single flat AC affix provides
 //   against average monster attacks on the average floor
 // - declare the minimumAffixRangeSize. No affix should have fewer than
 //   minimumAffixRangeSize possible rolls.
