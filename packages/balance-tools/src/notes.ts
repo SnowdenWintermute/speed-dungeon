@@ -245,16 +245,18 @@
 // - all characters will wear armor, but not all will wear shields. Use the designedDefensivePowerAllocationIntesity
 //   to determine the averageCharacterPhysicalDamageReductionFromBaseArmorClassOnWornShields
 //   across all floors, and add it to the above.
+// - we should now know the averageCharacterPhysicalReductionFromWornEquipmentBaseArmorClassOnAverageFloor
 //
 // - declare what percent of "base armor set" physical reduction a single flat AC affix
 //   should provide, say 0.2. If base armor set provides 0.5 reduction, an affix would
 //   provide 0.1 reduction in this example. Include a portion of shield's reduction based on
 //   designedDefensivePowerAllocationIntesity
 // - Apply the designedPercentageOfMonsterAttackDamageIsMagical
-//   to find their reduction percentages against all average monster damage,
+//   to find flat AC affix reduction percentages against all average monster damage,
 //   accounting for the fact that some percent of attacks won't be reduced by armor class.
 // - we should now know the percent total damage reduction a single flat AC affix provides
 //   against average monster attacks on the average floor
+//
 // - declare the minimumAffixRangeSize. No affix should have fewer than
 //   minimumAffixRangeSize possible rolls.
 // - if fitness gives flat hp, and the minimumAffixRangeSize is 3, and the flat HP affix
