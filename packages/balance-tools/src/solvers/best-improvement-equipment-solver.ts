@@ -219,7 +219,6 @@ export class BestImprovementEquipmentSolver {
     return this._equipmentMissedByChecker;
   }
 
-  /** Mutates combatant equipment in place */
   solve() {
     this.dropAllCharacterItemsOnGround({ includeEquipped: false });
     for (const combatant of this.party.combatantManager.getPartyMemberCharacters()) {
@@ -237,7 +236,6 @@ export class BestImprovementEquipmentSolver {
     );
 
     const unused = this.scoreDominationSolver.getCapacityDominatedEquipment(equipmentBySlotType);
-    // const unused = new Map();
 
     // important that MainHand appears in the enum listing before offhand since
     // we want to prioritize mainhand upgrades over offhand upgrades. If offhand goes

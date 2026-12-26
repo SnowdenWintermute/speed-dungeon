@@ -1,5 +1,4 @@
 import { Combatant, MapUtils, TargetDummyFactory, TargetDummyOptions } from "@speed-dungeon/common";
-import { CombatantAttributesMemo } from "../analysis-subjects/combatant-attributes-memo.ts";
 
 export class TargetDummyCache {
   private targetDummyFactory: TargetDummyFactory;
@@ -12,7 +11,6 @@ export class TargetDummyCache {
   requireForFloor(floor: number) {
     return MapUtils.getOrCreate(this.targetDummiesByFloor, floor, () => {
       const targetDummy = this.targetDummyFactory.createOnFloor(floor);
-      new CombatantAttributesMemo(targetDummy).holdIndefinitely();
       return targetDummy;
     });
   }

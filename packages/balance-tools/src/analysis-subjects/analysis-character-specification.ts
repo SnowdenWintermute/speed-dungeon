@@ -7,68 +7,20 @@ import {
   EquipmentType,
   HOLDABLE_EQUIPMENT_TYPES,
   HOLDABLE_SLOT_IDS,
-  invariant,
   SLOT_TYPE_BY_SLOT_ID,
+  EntityName,
 } from "@speed-dungeon/common";
-// the workbook sync reaches this module and runs under node's type stripping, which cannot erase a
-// type-only export imported as a value
-import type { EntityName, Serializable, SerializedOf } from "@speed-dungeon/common";
 import { CharacterWeaponSpecialty } from "./character-weapon-specialty.ts";
-import {
-  AnalysisGoal,
-  ANALYSIS_GOAL_SPECS,
-  ANALYSIS_GOAL_STRINGS,
-} from "../goal-performance-checkers/analysis-goal.ts";
-import { AttributeSourceType } from "./attribute-source.ts";
-import type { AttributeSource, CopiedAttributeProfileRoom } from "./attribute-source.ts";
+import { AnalysisGoal } from "../goal-performance-checkers/analysis-goal.ts";
 
-export class AnalysisCharacterSpecification implements Serializable {
+export class AnalysisCharacterSpecification {
   public characterName: EntityName;
   constructor(
     public readonly name: string,
     public readonly characterBuildSpec: CharacterBuildSpecification,
-    public readonly goal: AnalysisGoal,
-    public readonly attributeSource: AttributeSource
+    public readonly goal: AnalysisGoal
   ) {
     this.characterName = name as EntityName;
-
-    invariant(
-      ANALYSIS_GOAL_SPECS[goal].allocatableAttributes.length > 0 ||
-        attributeSource.type !== AttributeSourceType.AllocatedTowardGoal,
-      `${name} chases ${ANALYSIS_GOAL_STRINGS[goal]}, which has no attributes to allocate ` +
-        `toward, so it has to copy them from another study rather than earn them`
-    );
-  }
-
-  toSerialized() {
-    return {
-      name: this.characterName,
-      characterBuildSpec: this.characterBuildSpec,
-      goal: this.goal,
-      attributeSource: this.attributeSource,
-    };
-  }
-
-  static fromSerialized(serialized: SerializedOf<AnalysisCharacterSpecification>) {
-    return new AnalysisCharacterSpecification(
-      serialized.name,
-      serialized.characterBuildSpec,
-      serialized.goal,
-      serialized.attributeSource
-    );
-  }
-
-  withCopiedProfileRooms(rooms: CopiedAttributeProfileRoom[]) {
-    const { attributeSource } = this;
-    invariant(
-      attributeSource.type === AttributeSourceType.CopiedFromStudyTable,
-      "only a character copying its attributes has profile rooms to fill"
-    );
-
-    return new AnalysisCharacterSpecification(this.name, this.characterBuildSpec, this.goal, {
-      ...attributeSource,
-      rooms,
-    });
   }
 
   combatantIsWearingDesiredEquipmentType(combatant: Combatant) {
@@ -106,7 +58,6 @@ export class AnalysisCharacterSpecification implements Serializable {
     );
   }
 
-  /** not meant to check equipment basic slot compatibility */
   combatantWouldConsiderEquipmentTypeInSlot(equipmentType: EquipmentType, slotId: EquipmentSlotId) {
     return AnalysisCharacterSpecification.wouldConsiderEquipmentTypeInSlot(
       this.characterBuildSpec.weaponSpecialty,

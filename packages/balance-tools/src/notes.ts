@@ -171,17 +171,6 @@
 // - parry chance effect
 //
 //
-// ANOTHER METHOD
-// - derive the defensive affix values from designed intended
-//   benefits
-// - let's say
-//     - designedSurvivabilityBonusFromShieldBlocks  = 0.3
-//     - designedSurvivabilityBonusFromBaseHeadgear  = 0.3
-//     - designedSurvivabilityBonusFromBaseBodyArmor = 0.6
-//     - designedSurvivabilityBonusFromShieldArmor   = 0.3
-//     - designedSurvivabilityBonusFromSingleAffix   = 0.2
-//
-
 // NOTES AFTER AC STEP ATTEMPT 1
 // - problem: ac percent affix should be roughly equivalent to flat ac affix assuming an average base
 //   armor class, but flat affix are currently very high because hp affix values represent a large percentage
@@ -231,8 +220,9 @@
 //   then fitness (and all other core attribute) affix ranges can start at 1-3
 // - declare some fitness affix value to hp affix value ratio, say 1.5, so hp affix
 //   value ranges start at 1-5 (if we Min() the min and Max() the max in the range)
+//
 // - run a dungeon loot drop study to determine the player character's average access
-//   to defensive affixes. On each floor, in each equipment slot, count the average
+//   to defensive affixes. On each floor, in each room, in each equipment slot, count the average
 //   available affixes and their tiers.
 // - we should now know the average count and average tier of defensive affixes
 //   equipped by characters on each floor, assuming they fully commit to allocating
