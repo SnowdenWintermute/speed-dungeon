@@ -224,6 +224,74 @@
 // - discretionary attribute points per level
 // - designed survivabilty allocation intensity
 // Design targets
+// - declare the minimumAffixRangeSize. No affix should have fewer than
+//   minimumAffixRangeSize possible rolls.
+// - if fitness gives flat hp, and the minimumAffixRangeSize is 3, and the flat HP affix
+//   should give more hp than a fitness affix (because fitness gives other attributes)
+//   then fitness (and all other core attribute) affix ranges can start at 1-3
+// - declare some fitness affix value to hp affix value ratio, say 1.5, so hp affix
+//   value ranges start at 1-5 (if we Min() the min and Max() the max in the range)
+// - run a dungeon loot drop study to determine the player character's average access
+//   to defensive affixes. On each floor, in each equipment slot, count the average
+//   available affixes and their tiers.
+// - we should now know the average count and average tier of defensive affixes
+//   equipped by characters on each floor, assuming they fully commit to allocating
+//   to defense
+// - use the designedDefensivePowerAllocationIntesity to determine how many
+//   defensive affixes and what average tier they would be for a player character
+//   on each floor
+// - we know the average hp provided by a flat affix per tier, the availability of
+//   each affix tier by floor, and the average count and tier of equipped defensive
+//   affixes, so we should know the average HP from affixes if all defensive affixes
+//   were flat hp.
+// - declare a designedPercentTotalCharacterSurivabilityContributedFromWornAffixes
+//   meaning assuming the character wearing average count and tier affixes at
+//   the designedDefensivePowerAllocationIntesity, each affix contributes the
+//   declared percentage of the character's total surivivability, which in this
+//   study is all hit points
+// - for now we will represent all surivivability as hit points. later we can fill in
+//   survivability from evasion from inherent fitness, armor class from base armor, etc.
+// - if we know hp affix values, designedPercentTotalCharacterSurivabilityContributedFromWornAffixes
+//   and designedDefensivePowerAllocationIntesity, we can infer averageSurvivabilityFromNonAffixSourcesAsHitPoints
+// - with averageSurvivabilityFromNonAffixSourcesAsHitPoints, we can infer averageCharacterSurvivabilityAsHitPoints
+//   by floor
+// - with designedMonsterTurnsToKillPlayerCharacter and averageCharacterSurvivabilityAsHitPoints we can infer
+//   averageMonsterAttackDamageByFloor
+// - with averageMonsterAttackDamageByFloor, and designedPercentageOfMonsterAttackDamageIsMagical, we can
+//   start to understand the surivivability provided by armor class
+// - for each armor category, we can declare the averagePhysicalSurivabilityForArmorSetByCategory, for example
+//   we can say that wearing a full set of cloth armor (headgear and body armor) on the average floor each
+//   piece would be available on would provide 0.1 reduction vs the average physical attack on that floor
+//     .An example plate headgear called "Helm" drops on floors 1-3
+//     .We declare that a full set of plate armor should provide 0.33 physical damage reduction
+//      against the average monster attack on floors it is available on
+//     .the average floor to find this helm is 2
+//     .the average monster attack on floor 2 deals 15 damage
+//     .headgear provide one third of an armor set's physical damage reduction
+//     .the helm should provide one third the armor class which would give .33 damage reduction against
+//      an attack of 15 damage. That is different than the armor class needed to give 1/3 the reduction of 0.33,
+//      which would be less.
+// - instead of using the average floor an armor can drop, we could use the loot drop dungeon simulation
+//   run to get the average floor each armor is actually worn on, which may provide a more accurate
+//   representation of the availability of armor. Since armor class isn't known, the study characters
+//   could prefer armor of higher item level, higher armor category, or a ranked list we provide
+// - we know the average damage of a monster attack on each floor, and the damage reduction of
+//   each armor piece by floor, but we don't know the armor class values yet
+// - we must determine the armorClassScalingModifier
+// - declare the armor class of the lowest level cloth headgear, a "cap"
+// - knowing the floors the cap can drop, and the average damage on those floors
+//   and the damage reduction of a cap, we can calculate the armorClassScalingModifier
+// - knowing the armorClassScalingModifier and the damage reduction for every armor vs an average
+//   attack it would be hit by, the average monster attack damage on each floor, and the average floor
+//   each armor would be found on, we can calculate the armor class of every base armor
+// - knowing the survivabilty contribution of an affix, and the survivabilty contribution of armor class
+//   we can derive the flat armor class affix ranges
+// - at this point we can see if armor class affix ranges are much higher than average base armor class
+//
+//
+//
+//
+//
 // - declare the average physical damage reduction from the base armor class
 //   provided by a full set (headgear and body armor) of each armor category
 //   versus the average monster attack damage of a monster on the average floor
@@ -257,26 +325,7 @@
 // - we should now know the percent total damage reduction a single flat AC affix provides
 //   against average monster attacks on the average floor
 //
-// - declare the minimumAffixRangeSize. No affix should have fewer than
-//   minimumAffixRangeSize possible rolls.
-// - if fitness gives flat hp, and the minimumAffixRangeSize is 3, and the flat HP affix
-//   should give more hp than a fitness affix (because fitness gives other attributes)
-//   then fitness (and all other core attribute) affix ranges can start at 1-3
-// - declare some fitness affix value to hp affix value ratio, say 1.5, so hp affix
-//   value ranges start at 1-5 (if we Min() the min and Max() the max in the range)
-// - run a dungeon loot drop study to determine the player character's average access
-//   to defensive affixes. On each floor, in each equipment slot, count the average
-//   available affixes and their tiers.
-// - we should now know the average count and average tier of defensive affixes
-//   equipped by characters on each floor, assuming they fully commit to allocating
-//   to defense
-// - use the designedDefensivePowerAllocationIntesity to determine how many
-//   defensive affixes and what average tier they would be for a player character
-//   on each floor
-// - we know the average hp provided by a flat affix per tier, the availability of
-//   each affix tier by floor, and the average count and tier of equipped defensive
-//   affixes, so we should know the average HP from affixes if all defensive affixes
-//   were flat hp.
+//
 // - for hp affix values to provide equivalent survivabilty as armor class affixes
 //   they need to be measured in the same units. These units are "assuming a character
 //   wearing armor with average base AC values and no AC affixes, how much would the attribute
