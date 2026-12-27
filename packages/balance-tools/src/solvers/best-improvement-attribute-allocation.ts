@@ -1,65 +1,102 @@
-import { Combatant, CombatAttribute, invariant } from "@speed-dungeon/common";
-import type { AttributePointAssignableAttributes } from "@speed-dungeon/common";
+import {
+  Combatant,
+  CombatAttribute,
+  invariant,
+  iterateNumericEnumKeyedRecord,
+} from "@speed-dungeon/common";
+import type {
+  AttributePointAssignableAttributes,
+  CombatantAttributeProperties,
+  NormalizedPercentage,
+} from "@speed-dungeon/common";
 
-export class BestImprovementAttributeAllocation {
-  private static measureImprovement(
-    combatant: Combatant,
-    attribute: CombatAttribute,
-    checkPerformance: () => number,
-    performanceBefore: number,
-    pointsCount: number
+export class BestImprovementAttributeAllocationSolver {
+  private attributeProperties: CombatantAttributeProperties;
+  private availableDiscretionaryPointsCount: number;
+  constructor(
+    private combatant: Combatant,
+    private computeCurrentGoalPerformance: () => number,
+    private allocatableAttributes: readonly AttributePointAssignableAttributes[],
+    allocationIntensity: NormalizedPercentage
   ) {
-    const { attributeProperties } = combatant.getCombatantProperties();
+    this.attributeProperties = this.combatant.getCombatantProperties().attributeProperties;
 
-    const currentAllocatedValue = attributeProperties.getAllocatedAttributes()[attribute];
-    attributeProperties.setSpeccedAttributeValue(attribute, currentAllocatedValue + pointsCount);
-    const performanceAfter = checkPerformance();
-    attributeProperties.setSpeccedAttributeValue(attribute, currentAllocatedValue);
+    this.availableDiscretionaryPointsCount =
+      BestImprovementAttributeAllocationSolver.computeAvailableAttributePoints(
+        this.attributeProperties,
+        allocationIntensity
+      );
+
+    invariant(
+      this.allocatableAttributes.length > 0,
+      "a goal with nothing to allocate to cannot improve"
+    );
+  }
+
+  allocateDiscretionaryAttributesTowardsGoal() {
+    if (this.availableDiscretionaryPointsCount < 1) {
+      return;
+    }
+
+    const attributeBestContributingToGoalPerformance =
+      this.getAttributeWithBestImprovementToGoalPerformance();
+
+    if (attributeBestContributingToGoalPerformance === null) {
+      return;
+    }
+
+    for (let allocated = 0; allocated < this.availableDiscretionaryPointsCount; allocated += 1) {
+      this.attributeProperties.allocatePoint(attributeBestContributingToGoalPerformance.attribute);
+    }
+  }
+
+  private getAttributeWithBestImprovementToGoalPerformance() {
+    let bestImprovementAttributeOption: { attribute: CombatAttribute; score: number } | null = null;
+
+    const performanceBefore = this.computeCurrentGoalPerformance();
+    for (const attribute of this.allocatableAttributes) {
+      const score = this.measureImprovement(
+        attribute,
+        performanceBefore,
+        this.availableDiscretionaryPointsCount
+      );
+      const scoreIsPositive = score > 0;
+      const scoreBeatsPreviousTry =
+        bestImprovementAttributeOption === null || bestImprovementAttributeOption.score < score;
+
+      if (scoreIsPositive && scoreBeatsPreviousTry) {
+        bestImprovementAttributeOption = { attribute, score };
+      }
+    }
+
+    return bestImprovementAttributeOption;
+  }
+
+  private measureImprovement(
+    attribute: CombatAttribute,
+    performanceBefore: number,
+    availableDiscretionaryPointsCount: number
+  ) {
+    const currentAllocatedValue = this.attributeProperties.getAllocatedAttributes()[attribute];
+    this.attributeProperties.setSpeccedAttributeValue(
+      attribute,
+      currentAllocatedValue + availableDiscretionaryPointsCount
+    );
+    const performanceAfter = this.computeCurrentGoalPerformance();
+    this.attributeProperties.setSpeccedAttributeValue(attribute, currentAllocatedValue);
 
     return performanceAfter - performanceBefore;
   }
 
-  static allocate(
-    combatant: Combatant,
-    allocatableAttributes: readonly AttributePointAssignableAttributes[],
-    pointsCount: number,
-    checkPerformance: () => number
+  static computeAvailableAttributePoints(
+    attributeProperties: CombatantAttributeProperties,
+    allocationIntensity: NormalizedPercentage
   ) {
-    if (pointsCount < 1) {
-      return;
-    }
-
-    invariant(
-      allocatableAttributes.length > 0,
-      "a goal with nothing to allocate to cannot improve"
-    );
-
-    const performanceBefore = checkPerformance();
-    let bestImprovementAttribute: { attribute: CombatAttribute; score: number } | null = null;
-    for (const attribute of allocatableAttributes) {
-      const score = BestImprovementAttributeAllocation.measureImprovement(
-        combatant,
-        attribute,
-        checkPerformance,
-        performanceBefore,
-        pointsCount
-      );
-      const scoreIsPositive = score > 0;
-      const scoreBeatsPreviousTry =
-        bestImprovementAttribute === null || bestImprovementAttribute.score < score;
-
-      if (scoreIsPositive && scoreBeatsPreviousTry) {
-        bestImprovementAttribute = { attribute, score };
-      }
-    }
-
-    if (bestImprovementAttribute === null) {
-      return;
-    }
-
-    const { attributeProperties } = combatant.getCombatantProperties();
-    for (let allocated = 0; allocated < pointsCount; allocated += 1) {
-      attributeProperties.allocatePoint(bestImprovementAttribute.attribute);
-    }
+    const unspent = attributeProperties.getUnspentPoints();
+    const allocated = iterateNumericEnumKeyedRecord(
+      attributeProperties.getAllocatedAttributes()
+    ).reduce((sum, [_attribute, value]) => sum + value, 0);
+    const target = Math.floor((unspent + allocated) * allocationIntensity);
+    return Math.max(0, target - allocated);
   }
 }

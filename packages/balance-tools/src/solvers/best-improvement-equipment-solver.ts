@@ -11,7 +11,6 @@ import {
 } from "@speed-dungeon/common";
 import { EquipmentScoreDominationSolver } from "./equipment-score-domination.ts";
 import { GoalPerformance } from "../goal-performance-checkers/index.ts";
-import { AnalysisSubjects } from "../analysis-runs/analysis-subjects.ts";
 import { PerformanceComparison } from "./performance-comparison.ts";
 
 export class BestImprovementEquipmentSolver {
@@ -19,10 +18,7 @@ export class BestImprovementEquipmentSolver {
   private currentPerformanceByCharacter = new Map<CombatantId, GoalPerformance>();
   private _equipmentMissedByChecker: Equipment[] = [];
 
-  constructor(
-    private party: AdventuringParty,
-    private analysisSubjects: AnalysisSubjects
-  ) {
+  constructor(private party: AdventuringParty) {
     this.scoreDominationSolver = new EquipmentScoreDominationSolver(
       BestImprovementEquipmentSolver.getCombatantGroupEquipmentCapacities(
         party.combatantManager.getPartyMemberCharacters()

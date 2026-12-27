@@ -16,7 +16,6 @@ import {
   BaseEquipmentArmorClassRange,
   BaseItemAttributeRequirement,
   CharacterControlScheme,
-  Combatant,
   DefaultCharacterCreationPolicy,
   DungeonGenerationPolicy,
   EntityId,
@@ -102,13 +101,19 @@ export abstract class SimulatedDungeonRun<TRunReport> {
     this.game.addPlayer(player);
 
     for (const characterProfile of characterProfiles) {
-      const { name, mainClass } = characterProfile;
+      const { name, mainClass, supportClassOption } = characterProfile;
       const characterWithPets = this.characterCreationPolicy.createCharacter(
         name,
         mainClass,
         player.username
       );
       const { combatant, pets } = characterWithPets;
+      if (supportClassOption !== undefined) {
+        combatant
+          .getCombatantProperties()
+          .classProgressionProperties.setSupportClass(supportClassOption, 0);
+      }
+
       this.game.addCharacterToParty(this.party, player, combatant, pets);
       this.characterProfilesById.set(combatant.getEntityId(), characterProfile);
     }
