@@ -8,6 +8,7 @@ import { BattleConclusionUpdateCommand, GameUpdateCommandType } from "../game-up
 import { COMBAT_ACTIONS } from "../../combat/combat-actions/action-implementations/index.js";
 import { PartyFateType } from "../../ladder/records/index.js";
 import { BattleConclusion } from "../../battle/index.js";
+import { BattleRewardsCalculator } from "../../battle/battle-rewards-calculator.js";
 
 const stepType = ActionResolutionStepType.BattleResolution;
 
@@ -52,7 +53,8 @@ export class BattleResolutionActionResolutionStep extends ActionResolutionStep {
       if (partyWipes.alliesDefeated || partyWipes.opponentsDefeated) {
         const registry = context.manager.sequentialActionManagerRegistry;
         const battle = party.requireBattle(game);
-        const resolution = battle.resolveBattle(registry.lootGenerator, partyWipes);
+        const battleRewardsCalculator = new BattleRewardsCalculator(registry.lootGenerator);
+        const resolution = battle.resolveBattle(battleRewardsCalculator, partyWipes);
         collectedBranchingActions.push(...resolution.branchingActions);
 
         registry.battleConcludedOption = {

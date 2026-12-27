@@ -1,5 +1,4 @@
 import {
-  applyExperiencePointChanges,
   BattleConclusion,
   BattleConclusionUpdateCommand,
   CleanupMode,
@@ -52,7 +51,7 @@ export async function battleConclusionGameUpdateHandler(
   }
 
   if (command.experiencePointChanges) {
-    applyExperiencePointChanges(party, command.experiencePointChanges);
+    party.combatantManager.applyExperiencePointChanges(command.experiencePointChanges);
     for (const [characterId, expChange] of Object.entries(command.experiencePointChanges)) {
       const characterResult = game.getCombatantById(characterId);
       if (characterResult instanceof Error) {

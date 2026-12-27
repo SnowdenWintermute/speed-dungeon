@@ -66,7 +66,7 @@ export class RandomDungeonGenerationPolicy extends DungeonGenerationPolicy {
     return [...firstRooms, ...mainRooms, ...lastRooms].reverse();
   }
 
-  generateFloorPalette(floorLevel: number): FloorPaletteSelection {
+  generateFloorMonsterTypePalette(floorLevel: number): FloorPaletteSelection {
     const floorSpawnTable = MONSTER_SPAWN_TABLES[floorLevel] || FALLBACK_MONSTER_SPAWN_TABLE;
 
     const palette = drawWithinBudget(
@@ -94,6 +94,39 @@ export class RandomDungeonGenerationPolicy extends DungeonGenerationPolicy {
     return chosen?.monster ?? null;
   }
 
+  generateRoomMonsterTypes(
+    palette: MonsterSpawnEntry[],
+    floorBossMonsterType: MonsterType | null,
+    roomType: DungeonRoomType
+  ) {
+    let roomBudget = DUNGEON_GENERATION_CONFIG.ROOM_FILL_BUDGET;
+
+    const result: MonsterType[] = [];
+    if (roomType === DungeonRoomType.BossLair && floorBossMonsterType !== null) {
+      result.push(floorBossMonsterType);
+      roomBudget = Math.max(
+        0,
+        roomBudget - MONSTER_LAIR_GENERATION_CAPACITY_BUDGET_COST[floorBossMonsterType]
+      );
+    }
+
+    const fillEntries = drawWithinBudget(
+      palette,
+      (entry) => entry.roomWeight,
+      (entry) => MONSTER_LAIR_GENERATION_CAPACITY_BUDGET_COST[entry.monster],
+      {
+        budget: roomBudget,
+        stopFraction: DUNGEON_GENERATION_CONFIG.BUDGET_STOP_FRACTION,
+        overflowFraction: DUNGEON_GENERATION_CONFIG.BUDGET_OVERFLOW_FRACTION,
+        withReplacement: true,
+      },
+      this.rngPolicy.roomFillSelection
+    );
+    result.push(...fillEntries.map((value) => value.monster));
+
+    return result;
+  }
+
   generateDungeonRoom(
     floorLevel: number,
     roomType: DungeonRoomType,
@@ -109,28 +142,11 @@ export class RandomDungeonGenerationPolicy extends DungeonGenerationPolicy {
     }
 
     const monsters: Combatant[] = [];
-    let roomBudget = DUNGEON_GENERATION_CONFIG.ROOM_FILL_BUDGET;
 
-    if (roomType === DungeonRoomType.BossLair && boss !== null) {
-      monsters.push(this.monsterGenerator.generate(boss, floorLevel));
-      roomBudget = Math.max(0, roomBudget - MONSTER_LAIR_GENERATION_CAPACITY_BUDGET_COST[boss]);
-    }
+    const monsterTypesToGenerate = this.generateRoomMonsterTypes(palette, boss, roomType);
 
-    const fillEntries = drawWithinBudget(
-      palette,
-      (entry) => entry.roomWeight,
-      (entry) => MONSTER_LAIR_GENERATION_CAPACITY_BUDGET_COST[entry.monster],
-      {
-        budget: roomBudget,
-        stopFraction: DUNGEON_GENERATION_CONFIG.BUDGET_STOP_FRACTION,
-        overflowFraction: DUNGEON_GENERATION_CONFIG.BUDGET_OVERFLOW_FRACTION,
-        withReplacement: true,
-      },
-      this.rngPolicy.roomFillSelection
-    );
-
-    for (const entry of fillEntries) {
-      monsters.push(this.monsterGenerator.generate(entry.monster, floorLevel));
+    for (const monsterType of monsterTypesToGenerate) {
+      monsters.push(this.monsterGenerator.generate(monsterType, floorLevel));
     }
 
     return { room, monsters };

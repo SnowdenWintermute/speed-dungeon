@@ -1,6 +1,5 @@
 import { makeAutoObservable } from "mobx";
 import { AdventuringParty } from "../adventuring-party/index.js";
-import { applyExperiencePointChanges } from "../combatants/experience-points/apply-experience-point-changes.js";
 import { SpeedDungeonGame } from "../game/index.js";
 import {
   ActionIntentAndUser,
@@ -12,11 +11,9 @@ import {
 } from "../index.js";
 import { CombatantId, EntityId } from "../aliases.js";
 import { ReactiveNode, Serializable, SerializedOf } from "../serialization/index.js";
-import { LootGenerator } from "../items/loot-generation/loot-generator.js";
-import { getMonsterRewardProfile } from "../monsters/monster-reward-profiles.js";
 import { PartyWipes } from "../types.js";
-import { generateExperiencePoints } from "../servers/game-server/controllers/battle-processor/generate-experience-points.js";
 import { BattleTimeline } from "./battle-timeline.js";
+import { BattleRewardsCalculator } from "./battle-rewards-calculator.js";
 
 export class Battle implements Serializable, ReactiveNode {
   constructor(
@@ -79,19 +76,7 @@ export class Battle implements Serializable, ReactiveNode {
     return revivedCharacterIds;
   }
 
-  calculateLevelupsOnBattleEnd() {
-    const levelUps: Record<EntityId, number> = {};
-    const { combatantManager } = this.party;
-    const partyMembers = combatantManager.getPartyMemberCombatants();
-    for (const combatant of partyMembers) {
-      const { combatantProperties } = combatant;
-      const newLevelOption = combatantProperties.classProgressionProperties.awardLevelups();
-      if (newLevelOption !== null) levelUps[combatant.entityProperties.id] = newLevelOption;
-    }
-    return levelUps;
-  }
-
-  resolveBattle(lootGenerator: LootGenerator, partyWipes: PartyWipes) {
+  resolveBattle(battleRewardsCalculator: BattleRewardsCalculator, partyWipes: PartyWipes) {
     let conclusion: BattleConclusion;
     let loot: { equipment: Equipment[]; consumables: Consumable[] } = {
       equipment: [],
@@ -113,7 +98,7 @@ export class Battle implements Serializable, ReactiveNode {
       this.party.setBattleId(null);
     } else {
       conclusion = BattleConclusion.Victory;
-      const victory = this.handleBattleVictory(lootGenerator);
+      const victory = this.handleBattleVictory(battleRewardsCalculator);
       loot = victory.loot;
       experiencePointChanges = victory.experiencePointChanges;
       levelUps = victory.levelUps;
@@ -138,7 +123,7 @@ export class Battle implements Serializable, ReactiveNode {
     };
   }
 
-  private handleBattleVictory(lootGenerator: LootGenerator): {
+  private handleBattleVictory(battleRewardsCalculator: BattleRewardsCalculator): {
     loot: { equipment: Equipment[]; consumables: Consumable[] };
     experiencePointChanges: Record<CombatantId, number>;
     levelUps: Record<EntityId, number>;
@@ -146,15 +131,47 @@ export class Battle implements Serializable, ReactiveNode {
     removedConditionIds: { conditionId: EntityId; fromCombatantId: CombatantId }[];
     branchingActions: ActionIntentAndUser[];
   } {
-    const loot = this.generateVictoryLoot(lootGenerator);
-    const experiencePointChanges = generateExperiencePoints(this.party);
+    const { combatantManager } = this.party;
+    const defeatedCombatants = combatantManager
+      .getDungeonControlledCombatants()
+      .map((combatant) => {
+        const properties = combatant.getCombatantProperties();
+
+        if (properties.monsterType === null) {
+          return null;
+        }
+
+        return {
+          monsterType: properties.monsterType,
+          level: properties.classProgressionProperties.getMainClass().level,
+        };
+      })
+      .filter((combatant) => combatant !== null);
+
+    const loot = battleRewardsCalculator.generateVictoryLoot(
+      this.party.dungeonExplorationManager.getCurrentFloor(),
+      defeatedCombatants.map(({ monsterType }) => monsterType)
+    );
+
+    const combatantsEligableToReceiveExperience = combatantManager
+      .getPartyMemberCombatants()
+      .filter((combatant) =>
+        combatant
+          .getCombatantProperties()
+          .classProgressionProperties.isEligableToReceiveExperiencePoints(this.party)
+      );
+
+    const experiencePointChanges = battleRewardsCalculator.generateExperiencePoints(
+      combatantsEligableToReceiveExperience,
+      defeatedCombatants
+    );
     this.party.inputLock.unlockInput();
 
     const items = [...loot.consumables, ...loot.equipment];
     this.party.currentRoom.inventory.insertItems(items);
 
-    applyExperiencePointChanges(this.party, experiencePointChanges);
-    const levelUps = this.calculateLevelupsOnBattleEnd();
+    combatantManager.applyExperiencePointChanges(experiencePointChanges);
+    const levelUps = battleRewardsCalculator.awardLevelups(combatantManager);
     // until revive spell/consumables are added, res dead characters to 1 hp
     const revivedCharacterIds = this.reviveCharactersOnPartyVictory();
     const { conditionIdsRemoved, branchingActions } =
@@ -174,29 +191,6 @@ export class Battle implements Serializable, ReactiveNode {
       removedConditionIds: conditionIdsRemoved,
       branchingActions,
     };
-  }
-
-  private generateVictoryLoot(lootGenerator: LootGenerator): {
-    equipment: Equipment[];
-    consumables: Consumable[];
-  } {
-    const floorLevel = this.party.dungeonExplorationManager.getCurrentFloor();
-    const defeatedMonsters = this.party.combatantManager.getDungeonControlledCombatants();
-    const equipment: Equipment[] = [];
-    const consumables: Consumable[] = [];
-
-    for (const monster of defeatedMonsters) {
-      const { monsterType } = monster.combatantProperties;
-      if (monsterType === null) {
-        continue;
-      }
-      const rewardProfile = getMonsterRewardProfile(monsterType);
-      const monsterLoot = lootGenerator.generateLootFromProfile(rewardProfile, floorLevel);
-      equipment.push(...monsterLoot.equipment);
-      consumables.push(...monsterLoot.consumables);
-    }
-
-    return { equipment, consumables };
   }
 }
 

@@ -26,8 +26,16 @@ export class ScriptedDungeonGenerationPolicy extends DungeonGenerationPolicy {
     return floorRooms.map((r) => r.type).reverse();
   }
 
-  generateFloorPalette(_floorLevel: number): FloorPaletteSelection {
+  generateFloorMonsterTypePalette(_floorLevel: number): FloorPaletteSelection {
     return { palette: [], boss: null };
+  }
+
+  generateRoomMonsterTypes(
+    palette: MonsterSpawnEntry[],
+    floorBossMonsterType: MonsterType | null,
+    roomType: DungeonRoomType
+  ): MonsterType[] {
+    throw new Error("not intended for use in scripted policy.");
   }
 
   generateDungeonRoom(

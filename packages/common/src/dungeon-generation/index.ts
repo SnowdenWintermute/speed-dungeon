@@ -38,7 +38,12 @@ export abstract class DungeonGenerationPolicy {
     floorLevel: number,
     includeBossRoom: boolean
   ): DungeonRoomType[];
-  abstract generateFloorPalette(floorLevel: number): FloorPaletteSelection;
+  abstract generateFloorMonsterTypePalette(floorLevel: number): FloorPaletteSelection;
+  abstract generateRoomMonsterTypes(
+    palette: MonsterSpawnEntry[],
+    floorBossMonsterType: MonsterType | null,
+    roomType: DungeonRoomType
+  ): MonsterType[];
   abstract generateDungeonRoom(
     floorLevel: number,
     roomType: DungeonRoomType,

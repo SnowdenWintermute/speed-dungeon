@@ -63,9 +63,7 @@ export * from "./combatants/combatant-class/classes.js";
 export * from "./combatants/combatant-traits/combatant-trait-properties.js";
 export * from "./adventuring-party/index.js";
 
-export * from "./combatants/experience-points/apply-experience-point-changes.js";
 export * from "./combatants/experience-points/calculate-total-experience.js";
-export * from "./servers/game-server/controllers/battle-processor/generate-experience-points.js";
 
 export * from "./combatants/owned-actions/combatant-action-state.js";
 
@@ -346,3 +344,4 @@ export * from "./combat/combat-actions/action-implementations/attack/get-attack-
 export * from "./combat/combat-actions/get-offensive-tooltip-spec.js";
 export * from "./combatants/target-dummies/target-dummy-factory.js";
 export * from "./combat/action-results/action-hit-outcome-calculation/index.js";
+export * from "./battle/battle-rewards-calculator.js";

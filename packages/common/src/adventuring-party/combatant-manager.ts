@@ -474,4 +474,13 @@ export class CombatantManager
 
     return { alliesDefeated, opponentsDefeated };
   }
+
+  applyExperiencePointChanges(experiencePointChanges: Record<CombatantId, number>) {
+    for (const [characterId, expChange] of Object.entries(experiencePointChanges)) {
+      const character = this.requireCombatantById(characterId);
+      character.combatantProperties.classProgressionProperties.experiencePoints.changeExperience(
+        expChange
+      );
+    }
+  }
 }

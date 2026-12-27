@@ -158,7 +158,7 @@ export class DungeonExplorationManager
     const enteringNewFloor = isDescending || this.getCurrentFloorPalette().length === 0;
 
     if (enteringNewFloor) {
-      const { palette, boss } = dungeonGenerationPolicy.generateFloorPalette(
+      const { palette, boss } = dungeonGenerationPolicy.generateFloorMonsterTypePalette(
         this.getCurrentFloor()
       );
       this.setCurrentFloorPalette(palette);
