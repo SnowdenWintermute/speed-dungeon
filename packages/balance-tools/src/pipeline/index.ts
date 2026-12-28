@@ -25,34 +25,11 @@ import { MonsterAttackDamageBalanceStep } from "./steps/monster-attack-damage.ts
 import { ArmorClassBaseItemAndAffixValuesBalanceStep } from "./steps/armor-class-base-item-and-affix-values.ts";
 
 export function balancePipeline() {
-  const availableAccuracy = new PlayerCharacterAvailableAccuracyBalanceStep({
-    // one with support class and one without to get a measurement in between having and
-    // not having a support class
-    measuredBuilds: [
-      {
-        mainClass: CombatantClass.Warrior,
-        supportClass: null,
-        weaponSpecialty: CharacterWeaponSpecialty.Shields,
-      },
-      {
-        mainClass: CombatantClass.Mage,
-        supportClass: CombatantClass.Rogue,
-        weaponSpecialty: CharacterWeaponSpecialty.TwoHandedMelee,
-      },
-    ],
-  }).compute();
-
-  // monster avg evasion
-  const averageMonsterEvasionByFloor = new MonsterEvasionBalanceStep({
-    allocationPercentage: DESIGNED_ACC_INVESTMENT_PERCENTAGE,
-    hitChance: DESIGNED_HIT_CHANCE_FOR_AVERAGE_CHARACTER,
-  }).compute(availableAccuracy);
-
-  // attribute requirements
+  // equipment attribute requirements
   const equipmentAttributeRequirements = new EquipmentAttributeRequirementsBalanceStep({
     offensiveAllocationIntensity: DESIGNED_OFFENSIVE_ALLOCATION_PERCENTAGE,
     equipmentRequirementTargets: EQUIPMENT_REQUIREMENT_TARGETS,
-  }).compute(averageMonsterEvasionByFloor);
+  }).compute();
 
   // player character performance after requirements
   const {
