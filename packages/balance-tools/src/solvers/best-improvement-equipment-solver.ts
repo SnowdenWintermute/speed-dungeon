@@ -2,6 +2,7 @@ import {
   AdventuringParty,
   Combatant,
   CombatantId,
+  EntityId,
   Equipment,
   EquipmentSlotId,
   EquipmentSlotType,
@@ -9,22 +10,61 @@ import {
   iterateNumericEnum,
   throwIfLoopLimitReached,
 } from "@speed-dungeon/common";
-import { EquipmentScoreDominationSolver } from "./equipment-score-domination.ts";
 import { GoalPerformance } from "../goal-performance-checkers/index.ts";
-import { PerformanceComparison } from "./performance-comparison.ts";
+import { SimulatedRunCharacterProfile } from "../simulated-dungeon-runs/simulated-run-characters/index.ts";
+import { PerformanceComparison } from "../goal-performance-checkers/goal-performance.ts";
 
 export class BestImprovementEquipmentSolver {
-  private scoreDominationSolver: EquipmentScoreDominationSolver;
   private currentPerformanceByCharacter = new Map<CombatantId, GoalPerformance>();
   private _equipmentMissedByChecker: Equipment[] = [];
 
-  constructor(private party: AdventuringParty) {
-    this.scoreDominationSolver = new EquipmentScoreDominationSolver(
-      BestImprovementEquipmentSolver.getCombatantGroupEquipmentCapacities(
-        party.combatantManager.getPartyMemberCharacters()
-      ),
-      analysisSubjects.getEquipmentScoreAxes()
-    );
+  constructor(
+    private party: AdventuringParty,
+    private characterProfilesById: Map<EntityId, SimulatedRunCharacterProfile>
+  ) {}
+
+  solve() {
+    this.dropAllCharacterItemsOnGround({ includeEquipped: false });
+
+    const { combatantManager, dungeonExplorationManager } = this.party;
+
+    this.characterProfilesById.entries().forEach(([characterId, characterProfile]) => {
+      const combatant = combatantManager.requireCombatantById(characterId);
+      const { goalPerformanceChecker } = characterProfile;
+      const currentGoalPerformance = goalPerformanceChecker.checkPerformance(
+        combatant,
+        dungeonExplorationManager.getCurrentFloor()
+      );
+
+      this.currentPerformanceByCharacter.set(combatant.getEntityId(), currentGoalPerformance);
+    });
+
+    // important that MainHand appears in the enum listing before offhand since
+    // we want to prioritize mainhand upgrades over offhand upgrades. If offhand goes
+    // first, then later a 2h weapon displaces an offhand shield, that shield will never
+    // be re-checked. As it is, mainhand goes first so if an offhand displaces a 2h weapon
+    // it will not be re-checked.
+    for (const slotId of iterateNumericEnum(EquipmentSlotId)) {
+      const partyEquipment = this.party.currentRoom.inventory.equipment;
+      const compatibleItems = Equipment.groupBySlotIdCompatibility(partyEquipment)[slotId];
+      let candidates = compatibleItems;
+      let loopSafetyCounter = 0;
+      while (candidates.size > 0) {
+        throwIfLoopLimitReached(loopSafetyCounter++, "best improvement solver safety limit");
+        candidates = this.assignImprovingEquipment(candidates, slotId);
+      }
+    }
+
+    // anything left on the ground can be considered unused and deleted
+    const unusedEquipment = [...this.party.currentRoom.inventory.equipment];
+    this.party.currentRoom.inventory.deleteAllItems();
+
+    const scoreByCharacter = new Map<CombatantId, number>();
+    for (const [combatantId, performance] of this.currentPerformanceByCharacter) {
+      scoreByCharacter.set(combatantId, performance.score);
+    }
+
+    return { performanceByCharacter: scoreByCharacter, unusedEquipment };
   }
 
   private getBaselinePerformance(combatant: Combatant) {
@@ -34,7 +74,9 @@ export class BestImprovementEquipmentSolver {
     }
     const currentFloor = this.party.dungeonExplorationManager.getCurrentFloor();
 
-    const performance = this.analysisSubjects.checkPerformance(combatant, currentFloor);
+    const performance = this.requireCharacterProfile(
+      combatant.getEntityId()
+    ).goalPerformanceChecker.checkPerformance(combatant, currentFloor);
     this.currentPerformanceByCharacter.set(combatant.getEntityId(), performance);
     return performance;
   }
@@ -63,9 +105,10 @@ export class BestImprovementEquipmentSolver {
     const combatantEquipment = combatantProperties.equipment;
     const roomInventory = this.party.currentRoom.inventory;
 
-    const characterSpec = this.analysisSubjects.requireSpec(combatant.getEntityId());
+    const characterProfile = this.requireCharacterProfile(combatant.getEntityId());
+
     const { equipmentType } = equipmentToCheck.equipmentBaseItemProperties;
-    if (!characterSpec.combatantWouldConsiderEquipmentTypeInSlot(equipmentType, slotId)) {
+    if (!characterProfile.wouldConsiderWearingEquipmentTypeInSlot(equipmentType, slotId)) {
       return null;
     }
 
@@ -79,7 +122,11 @@ export class BestImprovementEquipmentSolver {
 
     // use the checker directly, not the maybe-cached value
     const currentFloor = this.party.dungeonExplorationManager.getCurrentFloor();
-    const performanceAfter = this.analysisSubjects.checkPerformance(combatant, currentFloor);
+    const performanceAfter = characterProfile.goalPerformanceChecker.checkPerformance(
+      combatant,
+      currentFloor
+    );
+
     const comparison = PerformanceComparison.between(performanceBefore, performanceAfter);
 
     // undoing a hypothetical, so each item goes straight back to the slot it came out of rather
@@ -215,52 +262,6 @@ export class BestImprovementEquipmentSolver {
     return this._equipmentMissedByChecker;
   }
 
-  solve() {
-    this.dropAllCharacterItemsOnGround({ includeEquipped: false });
-    for (const combatant of this.party.combatantManager.getPartyMemberCharacters()) {
-      this.currentPerformanceByCharacter.set(
-        combatant.getEntityId(),
-        this.analysisSubjects.checkPerformance(
-          combatant,
-          this.party.dungeonExplorationManager.getCurrentFloor()
-        )
-      );
-    }
-
-    const equipmentBySlotType = Equipment.groupBySlotTypeCompatibility(
-      this.party.currentRoom.inventory.equipment
-    );
-
-    const unused = this.scoreDominationSolver.getCapacityDominatedEquipment(equipmentBySlotType);
-
-    // important that MainHand appears in the enum listing before offhand since
-    // we want to prioritize mainhand upgrades over offhand upgrades. If offhand goes
-    // first, then later a 2h weapon displaces an offhand shield, that shield will never
-    // be re-checked. As it is, mainhand goes first so if an offhand displaces a 2h weapon
-    // it will not be re-checked.
-    for (const slotId of iterateNumericEnum(EquipmentSlotId)) {
-      const partyEquipment = this.party.currentRoom.inventory.equipment;
-      const compatibleItems = Equipment.groupBySlotIdCompatibility(partyEquipment)[slotId];
-      let candidates = compatibleItems.difference(unused);
-      let loopSafetyCounter = 0;
-      while (candidates.size > 0) {
-        throwIfLoopLimitReached(loopSafetyCounter++, "best improvement solver safety limit");
-        candidates = this.assignImprovingEquipment(candidates, slotId);
-      }
-    }
-
-    // anything left on the ground can be considered unused and deleted
-    const unusedEquipment = [...this.party.currentRoom.inventory.equipment];
-    this.party.currentRoom.inventory.deleteAllItems();
-
-    const scoreByCharacter = new Map<CombatantId, number>();
-    for (const [combatantId, performance] of this.currentPerformanceByCharacter) {
-      scoreByCharacter.set(combatantId, performance.score);
-    }
-
-    return { performanceByCharacter: scoreByCharacter, unusedEquipment };
-  }
-
   static getCombatantGroupEquipmentCapacities(combatants: Combatant[]) {
     const totals: Record<EquipmentSlotType, number> = {
       [EquipmentSlotType.Head]: 0,
@@ -278,5 +279,11 @@ export class BestImprovementEquipmentSolver {
     }
 
     return totals;
+  }
+
+  private requireCharacterProfile(entityId: EntityId) {
+    const profileOption = this.characterProfilesById.get(entityId);
+    invariant(profileOption !== undefined);
+    return profileOption;
   }
 }

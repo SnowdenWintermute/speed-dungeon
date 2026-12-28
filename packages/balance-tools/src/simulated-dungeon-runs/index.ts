@@ -1,23 +1,14 @@
-// - define the desired output data, a "RunReport"
-// - define party's characters
-//   - main and support classes
-//   - archetypes (bow user, spell caster, shield user, 2h user)
-//   - goal performance checkers for each character, because in a party with
-//     a bow user and a spell caster where we are trying to figure out best
-//     equipment for average damage on target dummies, the bow user will check
-//     the goal with their attack damage and the spell caster will use a spell
-// - for each floor
-//   - for each room
-//   - do what needs to be done to update the report
-
 import {
   AdventuringParty,
   AffixGenerator,
   BaseEquipmentArmorClassRange,
   BaseItemAttributeRequirement,
   CharacterControlScheme,
+  ClassProgressionProperties,
+  DEEPEST_FLOOR,
   DefaultCharacterCreationPolicy,
   DungeonGenerationPolicy,
+  DungeonRoomType,
   EntityId,
   EQUIPMENT_TEMPLATE_SPECS,
   EquipmentRandomizer,
@@ -34,11 +25,13 @@ import {
   SpeedDungeonGame,
   SpeedDungeonPlayer,
   Username,
+  BattleRewardsCalculator,
 } from "@speed-dungeon/common";
 import { SimulatedRunCharacterProfile } from "./simulated-run-characters/index.ts";
-import { BattleRewardsCalculator } from "@speed-dungeon/common";
+import { BestImprovementAttributeAllocationSolver } from "../solvers/best-improvement-attribute-allocation.ts";
+import { BestImprovementEquipmentSolver } from "../solvers/best-improvement-equipment-solver.ts";
 
-export abstract class SimulatedDungeonRun<TRunReport> {
+export class SimulatedDungeonRun<TRunReport> {
   private idGenerator = new IdGeneratorRandom({ saveHistory: false });
   protected game: SpeedDungeonGame;
   protected party: AdventuringParty;
@@ -50,8 +43,6 @@ export abstract class SimulatedDungeonRun<TRunReport> {
   protected characterProfilesById = new Map<EntityId, SimulatedRunCharacterProfile>();
   protected dungeonGenerationPolicy: DungeonGenerationPolicy;
   protected battleRewardsCalculator: BattleRewardsCalculator;
-
-  abstract simulateRun(): TRunReport;
 
   constructor(
     equipmentRequirments: BaseItemAttributeRequirement[],
@@ -101,14 +92,14 @@ export abstract class SimulatedDungeonRun<TRunReport> {
     this.game.addPlayer(player);
 
     for (const characterProfile of characterProfiles) {
-      const { name, mainClass, supportClassOption } = characterProfile;
+      const { characterName, mainClass, supportClassOption } = characterProfile;
       const characterWithPets = this.characterCreationPolicy.createCharacter(
-        name,
+        characterName,
         mainClass,
         player.username
       );
       const { combatant, pets } = characterWithPets;
-      if (supportClassOption !== undefined) {
+      if (supportClassOption !== null) {
         combatant
           .getCombatantProperties()
           .classProgressionProperties.setSupportClass(supportClassOption, 0);
@@ -117,5 +108,94 @@ export abstract class SimulatedDungeonRun<TRunReport> {
       this.game.addCharacterToParty(this.party, player, combatant, pets);
       this.characterProfilesById.set(combatant.getEntityId(), characterProfile);
     }
+  }
+
+  simulateRun(): Report {
+    const { dungeonExplorationManager } = this.party;
+
+    // generate the unexplored room types for floor 1
+    dungeonExplorationManager.enterNewFloor(this.dungeonGenerationPolicy, false, {
+      isDescending: false,
+    });
+
+    for (
+      let currentFloor = dungeonExplorationManager.getCurrentFloor();
+      currentFloor <= DEEPEST_FLOOR;
+      currentFloor += 1
+    ) {
+      while (dungeonExplorationManager.unexploredRoomsExistOnCurrentFloor()) {
+        const currentRoomType = dungeonExplorationManager.popNextUnexploredRoomType();
+        const monsterRoomTypes = [DungeonRoomType.MonsterLair, DungeonRoomType.BossLair];
+        if (!monsterRoomTypes.includes(currentRoomType)) {
+          continue;
+        }
+        this.gainRewardsFromAssumedBattleVictory(currentRoomType, currentFloor);
+        this.allocateDiscretionaryPointsTowardGoals();
+        new BestImprovementEquipmentSolver(this.party, this.characterProfilesById).solve();
+
+        // - update the report
+      }
+
+      dungeonExplorationManager.incrementCurrentFloor();
+      dungeonExplorationManager.enterNewFloor(this.dungeonGenerationPolicy, false, {
+        isDescending: true,
+      });
+    }
+    throw new Error("not implemented");
+  }
+
+  private gainRewardsFromAssumedBattleVictory(currentRoomType: DungeonRoomType, floor: number) {
+    const { dungeonExplorationManager, combatantManager } = this.party;
+    const floorMonsterTypePalette = dungeonExplorationManager.getCurrentFloorPalette();
+    const floorBossOption = dungeonExplorationManager.getCurrentFloorBoss();
+
+    const monsterTypesInRoom = this.dungeonGenerationPolicy.generateRoomMonsterTypes(
+      floorMonsterTypePalette,
+      floorBossOption,
+      currentRoomType
+    );
+    const { equipment } = this.battleRewardsCalculator.generateVictoryLoot(
+      floor,
+      monsterTypesInRoom
+    );
+    this.party.currentRoom.inventory.insertItems(equipment);
+    const experiencePointChanges = this.battleRewardsCalculator.generateExperiencePoints(
+      combatantManager.getPartyMemberCombatants(),
+      monsterTypesInRoom.map((monsterType) => {
+        return { monsterType, level: floor };
+      })
+    );
+    combatantManager.applyExperiencePointChanges(experiencePointChanges);
+    this.battleRewardsCalculator.awardLevelups(combatantManager);
+
+    for (const character of combatantManager.getPartyMemberCharacters()) {
+      const { classProgressionProperties } = character.getCombatantProperties();
+      const supportClassOption = classProgressionProperties.getSupportClassOption();
+      const mainClassLevel = classProgressionProperties.getMainClass().level;
+      if (supportClassOption !== null) {
+        while (
+          supportClassOption.level < ClassProgressionProperties.maxSupportClassLevel(mainClassLevel)
+        ) {
+          classProgressionProperties.incrementSupportClassLevel(supportClassOption.combatantClass);
+        }
+      }
+    }
+  }
+
+  // @TODO - move into solver like how equipment solver does it for the whole party
+  private allocateDiscretionaryPointsTowardGoals() {
+    const { dungeonExplorationManager, combatantManager } = this.party;
+    const currentFloor = dungeonExplorationManager.getCurrentFloor();
+    this.characterProfilesById.entries().forEach(([characterId, characterProfile]) => {
+      const combatant = combatantManager.requireCombatantById(characterId);
+      const { goalPerformanceChecker, allocationIntensity } = characterProfile;
+      const attributeSolver = new BestImprovementAttributeAllocationSolver(
+        combatant,
+        () => goalPerformanceChecker.checkPerformance(combatant, currentFloor),
+        goalPerformanceChecker.allocatableAttributes,
+        allocationIntensity
+      );
+      attributeSolver.allocateDiscretionaryAttributesTowardsGoal();
+    });
   }
 }

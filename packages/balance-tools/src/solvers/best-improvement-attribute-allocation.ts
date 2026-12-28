@@ -9,13 +9,14 @@ import type {
   CombatantAttributeProperties,
   NormalizedPercentage,
 } from "@speed-dungeon/common";
+import { GoalPerformance } from "../goal-performance-checkers";
 
 export class BestImprovementAttributeAllocationSolver {
   private attributeProperties: CombatantAttributeProperties;
   private availableDiscretionaryPointsCount: number;
   constructor(
     private combatant: Combatant,
-    private computeCurrentGoalPerformance: () => number,
+    private computeCurrentGoalPerformance: () => GoalPerformance,
     private allocatableAttributes: readonly AttributePointAssignableAttributes[],
     allocationIntensity: NormalizedPercentage
   ) {
@@ -57,7 +58,7 @@ export class BestImprovementAttributeAllocationSolver {
     for (const attribute of this.allocatableAttributes) {
       const score = this.measureImprovement(
         attribute,
-        performanceBefore,
+        performanceBefore.score,
         this.availableDiscretionaryPointsCount
       );
       const scoreIsPositive = score > 0;
@@ -85,7 +86,7 @@ export class BestImprovementAttributeAllocationSolver {
     const performanceAfter = this.computeCurrentGoalPerformance();
     this.attributeProperties.setSpeccedAttributeValue(attribute, currentAllocatedValue);
 
-    return performanceAfter - performanceBefore;
+    return performanceAfter.score - performanceBefore;
   }
 
   static computeAvailableAttributePoints(

@@ -1,7 +1,7 @@
 import { FloorNumber } from "@speed-dungeon/common";
 import { BalancingStepName } from "../step-names.ts";
 import type { BalancingStep } from "../balance-pipeline-step.ts";
-import type { CharacterBuildSpecification } from "../../analysis-subjects/analysis-character-specification.ts";
+import { SimulatedRunCharacterProfile } from "../../simulated-dungeon-runs/simulated-run-characters/index.ts";
 
 export interface AverageAvailableAccuracyOnFloor {
   inherent: number;
@@ -16,7 +16,7 @@ export type PlayerCharacterAvailableAccuracyByFloor = Record<
 // measure characters that don't have excessively high inherent accuracy
 // (rogues). always use MAX_PARTY_SIZE to balance the game around a full party.
 interface AvailableAccuracyDesignTargets {
-  measuredBuilds: CharacterBuildSpecification[];
+  measuredBuilds: SimulatedRunCharacterProfile[];
 }
 
 export class PlayerCharacterAvailableAccuracyBalanceStep implements BalancingStep<
