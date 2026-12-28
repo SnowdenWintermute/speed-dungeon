@@ -1,4 +1,5 @@
 import type { AttributePointAssignableAttributes, Combatant } from "@speed-dungeon/common";
+import { SimulatedRunCharacterProfile } from "../simulated-dungeon-runs/simulated-run-characters";
 
 export enum GoalPerformanceCheckerType {
   TotalAccuracy,
@@ -11,8 +12,12 @@ export interface GoalPerformance {
   isWearingPreferredEquipment: boolean;
 }
 
-export interface GoalPerformanceChecker {
-  /** the only points worth spending on this goal, so a character never allocates away from it */
-  readonly allocatableAttributes: AttributePointAssignableAttributes[];
-  checkPerformance(combatant: Combatant, partyCurrentFloor: number): GoalPerformance;
+export abstract class GoalPerformanceChecker {
+  constructor(readonly simulatedRunCharacterProfile: SimulatedRunCharacterProfile) {}
+
+  protected isWearingPreferredEquipment(combatant: Combatant) {
+    return this.simulatedRunCharacterProfile.isWearingPreferredHoldables(combatant);
+  }
+
+  abstract checkPerformance(combatant: Combatant, partyCurrentFloor: number): GoalPerformance;
 }

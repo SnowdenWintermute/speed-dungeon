@@ -13,6 +13,8 @@ interface DesignTargets {
   offensiveAllocationIntensity: NormalizedPercentage;
   averageMonsterEvasionByFloor: Map<FloorNumber, number>;
   averageMonsterCritAvoidanceByFloor: Map<FloorNumber, number>;
+  averageMonsterPhysicalDamageReductionByFloor: Map<FloorNumber, number>;
+  averageMonsterMagicalDamageReductionByFloor: Map<FloorNumber, number>;
   equipmentRequirementDerivationBases: EquipmentRequirementDerivationBasis[];
 }
 
@@ -41,8 +43,8 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     //   a combatant would with their attack against a "target dummy" monster assuming monster evasion
     //   and crit avoidance from the design targets
     // - limit dropped equipment affix ranges by the allocationIntensity modifier
-    // - have characters assign attributes that lead to the best damage on the target dummies, limited by the
-    //   designedAttackDamageAllocationIntensity
+    // - have characters assign attributes that lead to the best predicted average damage
+    //
     // - have characters equip best improved equipment
     // - record the attributes after each encounter
     // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available

@@ -13,15 +13,37 @@ export class SimulatedRunCharacterProfile {
     readonly goalPerformanceChecker: GoalPerformanceChecker,
     readonly mainClass: CombatantClass,
     readonly supportClassOption: CombatantClass | null,
-    private preferredEquipmentTypesBySlotId: Record<EquipmentSlotId, EquipmentType[]>,
-    private prohibitedEquipmentTypesBySlotId: Record<EquipmentSlotId, EquipmentType[]>
+    private preferredEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>,
+    private prohibitedEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>
   ) {}
 
-  isWearingPreferredHoldables(combatant: Combatant): boolean {
-    throw new Error("not implemented");
+  isWearingPreferredHoldables(combatant: Combatant) {
+    for (const [slotId, preferredTypes] of this.preferredEquipmentTypesBySlotId) {
+      const equipmentInSlot = combatant
+        .getCombatantProperties()
+        .equipment.getEquipmentInSlot(slotId);
+
+      if (equipmentInSlot === null) {
+        return false;
+      }
+
+      const equippedItemIsOfDesiredType = preferredTypes.has(
+        equipmentInSlot.equipmentBaseItemProperties.equipmentType
+      );
+
+      if (!equippedItemIsOfDesiredType) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   wouldConsiderWearingEquipmentTypeInSlot(equipmentType: EquipmentType, slotId: EquipmentSlotId) {
-    return !this.prohibitedEquipmentTypesBySlotId[slotId].includes(equipmentType);
+    const prohibitedTypesInSlot = this.prohibitedEquipmentTypesBySlotId.get(slotId);
+    if (prohibitedTypesInSlot === undefined) {
+      return true;
+    }
+    return !prohibitedTypesInSlot.has(equipmentType);
   }
 }

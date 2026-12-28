@@ -32,6 +32,7 @@ import { SimulatedRunCharacterProfile } from "./simulated-run-characters/index.t
 import { BestImprovementAttributeAllocationSolver } from "../solvers/best-improvement-attribute-allocation.ts";
 import { BestImprovementEquipmentSolver } from "../solvers/best-improvement-equipment-solver.ts";
 import { ScaledAffixGenerator } from "./scaled-affix-generator.ts";
+import { SimulatedDungeonRunReporter } from "./run-reporter.ts";
 
 export class SimulatedDungeonRun<TRunReport> {
   private idGenerator = new IdGeneratorRandom({ saveHistory: false });
@@ -50,7 +51,8 @@ export class SimulatedDungeonRun<TRunReport> {
     equipmentRequirments: BaseItemAttributeRequirement[],
     baseArmorClassValueRanges: BaseEquipmentArmorClassRange[] | null,
     characterProfiles: SimulatedRunCharacterProfile[],
-    allocationIntensityTowardGoals: NormalizedPercentage
+    private allocationIntensityTowardGoals: NormalizedPercentage,
+    private runReporter: SimulatedDungeonRunReporter<TRunReport>
   ) {
     const equipmentTemplateCatalog = new EquipmentTemplateCatalog(
       EQUIPMENT_TEMPLATE_SPECS,
@@ -116,10 +118,10 @@ export class SimulatedDungeonRun<TRunReport> {
     }
   }
 
-  simulateRun(): Report {
+  simulateRun(): TRunReport {
     const { dungeonExplorationManager } = this.party;
 
-    // generate the unexplored room types for floor 1
+    // generate the unexplored room types and monster palettes for floor 1
     dungeonExplorationManager.enterNewFloor(this.dungeonGenerationPolicy, false, {
       isDescending: false,
     });
@@ -136,10 +138,10 @@ export class SimulatedDungeonRun<TRunReport> {
           continue;
         }
         this.gainRewardsFromAssumedBattleVictory(currentRoomType, currentFloor);
+        this.runReporter.updateAfterBattleRewards(this.party);
         this.allocateDiscretionaryPointsTowardGoals();
         new BestImprovementEquipmentSolver(this.party, this.characterProfilesById).solve();
-
-        // - update the report
+        this.runReporter.updateAfterAllocations(this.party);
       }
 
       dungeonExplorationManager.incrementCurrentFloor();
@@ -147,7 +149,8 @@ export class SimulatedDungeonRun<TRunReport> {
         isDescending: true,
       });
     }
-    throw new Error("not implemented");
+
+    return this.runReporter.assembleReport();
   }
 
   private gainRewardsFromAssumedBattleVictory(currentRoomType: DungeonRoomType, floor: number) {
@@ -194,12 +197,12 @@ export class SimulatedDungeonRun<TRunReport> {
     const currentFloor = dungeonExplorationManager.getCurrentFloor();
     this.characterProfilesById.entries().forEach(([characterId, characterProfile]) => {
       const combatant = combatantManager.requireCombatantById(characterId);
-      const { goalPerformanceChecker, allocationIntensity } = characterProfile;
+      const { goalPerformanceChecker } = characterProfile;
       const attributeSolver = new BestImprovementAttributeAllocationSolver(
         combatant,
         () => goalPerformanceChecker.checkPerformance(combatant, currentFloor),
         goalPerformanceChecker.allocatableAttributes,
-        allocationIntensity
+        this.allocationIntensityTowardGoals
       );
       attributeSolver.allocateDiscretionaryAttributesTowardsGoal();
     });
