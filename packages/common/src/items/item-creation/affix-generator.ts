@@ -22,7 +22,7 @@ import { Equipment } from "../equipment/index.js";
 import { EquipmentGenerationTemplate } from "./equipment-templates/base-templates.js";
 
 export class AffixGenerator {
-  constructor(private rngPolicy: RandomNumberGenerationPolicy) {}
+  constructor(protected rngPolicy: RandomNumberGenerationPolicy) {}
 
   rollAffixTierAndValue(
     template: EquipmentGenerationTemplate,
@@ -47,7 +47,15 @@ export class AffixGenerator {
       multiplier = TWO_HANDED_WEAPON_AFFIX_VALUE_MULTIPILER;
     }
 
-    return this.rollAffix(taggedAffixType, rolledTier, multiplier, template);
+    let affixType: AffixType;
+    if (taggedAffixType.affixCategory === AffixCategory.Suffix) {
+      affixType = taggedAffixType.suffixType;
+    } else {
+      affixType = taggedAffixType.prefixType;
+    }
+
+    const value = this.rollAffixValue(affixType, rolledTier, multiplier);
+    return this.assembleAffix(taggedAffixType, rolledTier, value);
   }
 
   static getMaxTierModifiedByItemLevel(maxTier: number, itemLevel: number) {
@@ -55,7 +63,7 @@ export class AffixGenerator {
     return maxTier * maxTierModifier;
   }
 
-  rollAffixTier(maxTier: number, itemLevel: number) {
+  private rollAffixTier(maxTier: number, itemLevel: number) {
     const maxTierOnLevel = AffixGenerator.getMaxTierModifiedByItemLevel(maxTier, itemLevel);
     const minTierOnLevel = maxTierOnLevel / 2;
 
@@ -65,12 +73,16 @@ export class AffixGenerator {
     );
   }
 
-  rollAffix(
-    taggedAffixType: TaggedAffixType,
+  rollAffixValue(
+    affixType: AffixType,
     tier: number,
-    rangeMultiplier: number = 1.0, // for 2h weapons that need to double their range to be competitive with dual wield
-    template: EquipmentGenerationTemplate
-  ): Affix {
+    rangeMultiplier: number = 1.0 // for 2h weapons that need to double their range to be competitive with dual wield
+  ) {
+    const range = this.getAffixValueRange(affixType, tier, rangeMultiplier);
+    return randBetween(range.min, range.max, this.rngPolicy.affixValue);
+  }
+
+  assembleAffix(taggedAffixType: TaggedAffixType, tier: number, value: number): Affix {
     const affix: Affix = {
       combatAttributes: {},
       equipmentTraits: {},
@@ -86,8 +98,6 @@ export class AffixGenerator {
 
     const attributeOption = ATTRIBUTE_AFFIX_ATTRIBUTES[affixType];
     if (attributeOption !== undefined) {
-      const range = this.getAffixValueRange(affixType, tier, rangeMultiplier);
-      const value = randBetween(range.min, range.max, this.rngPolicy.affixValue);
       const combatAttributes = affix.combatAttributes ?? {};
       combatAttributes[attributeOption] = value;
       affix.combatAttributes = combatAttributes;
@@ -95,23 +105,6 @@ export class AffixGenerator {
 
     const traitTypeOption = TRAIT_AFFIX_TRAITS[affixType];
     if (traitTypeOption !== undefined) {
-      let min = (tier - 1) * 10 + 1;
-      let max = tier * 10;
-
-      // durability handled uniquely
-      if (traitTypeOption === EquipmentTraitType.FlatDurabilityAdditive) {
-        min = 5 * tier;
-        max = 10 * tier;
-      }
-
-      if (traitTypeOption === EquipmentTraitType.FlatDamageAdditive) {
-        const range = this.getAffixValueRange(affixType, tier, rangeMultiplier);
-        min = range.min;
-        max = range.max;
-      }
-
-      const value = randBetween(min, max, this.rngPolicy.affixValue);
-
       const equipmentTraits = affix.equipmentTraits ?? {};
       equipmentTraits[traitTypeOption] = {
         equipmentTraitType: traitTypeOption,
@@ -155,7 +148,7 @@ export class AffixGenerator {
     return toReturn;
   }
 
-  getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
+  protected getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
     const isCoreAttributeAffix = CORE_ATTRIBUTE_AFFIXES.includes(affixType);
     if (isCoreAttributeAffix) {
       return this.getAttributeAffixValueRange(tier, [rangeMultiplier]);
@@ -164,6 +157,16 @@ export class AffixGenerator {
     const customMultiplierOption = CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS[affixType];
     if (customMultiplierOption !== undefined) {
       return this.getAttributeAffixValueRange(tier, [rangeMultiplier, customMultiplierOption]);
+    }
+
+    const traitTypeOption = TRAIT_AFFIX_TRAITS[affixType];
+    if (traitTypeOption !== undefined) {
+      // durability handled uniquely
+      if (traitTypeOption === EquipmentTraitType.FlatDurabilityAdditive) {
+        return new NumberRange(5 * tier, 10 * tier);
+      }
+
+      return new NumberRange((tier - 1) * 10 + 1, tier * 10);
     }
 
     throw new Error("no number range defined for this affix type");

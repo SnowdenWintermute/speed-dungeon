@@ -196,25 +196,25 @@ export class EquipmentRandomizer {
     }
   }
 
-  rerollAffixValues(equipment: Equipment, template: EquipmentGenerationTemplate) {
+  rerollAffixValues(equipment: Equipment) {
     const multiplier = equipment.isTwoHanded() ? TWO_HANDED_WEAPON_AFFIX_VALUE_MULTIPILER : 1;
 
     for (const [prefixType, prefix] of equipment.iteratePrefixes()) {
-      const affix = this.affixGenerator.rollAffix(
+      const value = this.affixGenerator.rollAffixValue(prefixType, prefix.tier, multiplier);
+      const affix = this.affixGenerator.assembleAffix(
         { affixCategory: AffixCategory.Prefix, prefixType },
         prefix.tier,
-        multiplier,
-        template
+        value
       );
       equipment.insertOrReplaceAffix(AffixCategory.Prefix, prefixType, affix);
     }
 
     for (const [suffixType, suffix] of equipment.iterateSuffixes()) {
-      const affix = this.affixGenerator.rollAffix(
+      const value = this.affixGenerator.rollAffixValue(suffixType, suffix.tier, multiplier);
+      const affix = this.affixGenerator.assembleAffix(
         { affixCategory: AffixCategory.Suffix, suffixType },
         suffix.tier,
-        multiplier,
-        template
+        value
       );
       equipment.insertOrReplaceAffix(AffixCategory.Suffix, suffixType, affix);
     }

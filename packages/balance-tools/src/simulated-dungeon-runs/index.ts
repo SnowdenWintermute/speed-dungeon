@@ -26,18 +26,20 @@ import {
   SpeedDungeonPlayer,
   Username,
   BattleRewardsCalculator,
+  NormalizedPercentage,
 } from "@speed-dungeon/common";
 import { SimulatedRunCharacterProfile } from "./simulated-run-characters/index.ts";
 import { BestImprovementAttributeAllocationSolver } from "../solvers/best-improvement-attribute-allocation.ts";
 import { BestImprovementEquipmentSolver } from "../solvers/best-improvement-equipment-solver.ts";
+import { ScaledAffixGenerator } from "./scaled-affix-generator.ts";
 
 export class SimulatedDungeonRun<TRunReport> {
   private idGenerator = new IdGeneratorRandom({ saveHistory: false });
   protected game: SpeedDungeonGame;
   protected party: AdventuringParty;
   private rngPolicy = RandomNumberGenerationPolicyFactory.allRandomPolicy();
-  private affixGenerator = new AffixGenerator(this.rngPolicy);
-  private equipmentRandomizer = new EquipmentRandomizer(this.rngPolicy, this.affixGenerator);
+  private affixGenerator: AffixGenerator;
+  private equipmentRandomizer: EquipmentRandomizer;
   private itemBuilder: ItemBuilder;
   private characterCreationPolicy: DefaultCharacterCreationPolicy;
   protected characterProfilesById = new Map<EntityId, SimulatedRunCharacterProfile>();
@@ -47,14 +49,18 @@ export class SimulatedDungeonRun<TRunReport> {
   constructor(
     equipmentRequirments: BaseItemAttributeRequirement[],
     baseArmorClassValueRanges: BaseEquipmentArmorClassRange[] | null,
-    characterProfiles: SimulatedRunCharacterProfile[]
+    characterProfiles: SimulatedRunCharacterProfile[],
+    allocationIntensityTowardGoals: NormalizedPercentage
   ) {
     const equipmentTemplateCatalog = new EquipmentTemplateCatalog(
       EQUIPMENT_TEMPLATE_SPECS,
       equipmentRequirments,
       baseArmorClassValueRanges
     );
+    this.affixGenerator = new ScaledAffixGenerator(this.rngPolicy, allocationIntensityTowardGoals);
+    this.equipmentRandomizer = new EquipmentRandomizer(this.rngPolicy, this.affixGenerator);
     this.itemBuilder = new ItemBuilder(this.equipmentRandomizer, equipmentTemplateCatalog);
+
     this.characterCreationPolicy = new DefaultCharacterCreationPolicy(
       this.idGenerator,
       this.itemBuilder,

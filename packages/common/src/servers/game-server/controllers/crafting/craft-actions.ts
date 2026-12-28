@@ -135,10 +135,7 @@ export class ItemCrafter {
       throw new Error(ERROR_MESSAGES.ITEM.INVALID_PROPERTIES);
     }
 
-    const template = getEquipmentTemplateCatalog().getTemplate(
-      equipment.equipmentBaseItemProperties
-    );
-    this.equipmentRandomizer.rerollAffixValues(equipment, template);
+    this.equipmentRandomizer.rerollAffixValues(equipment);
   }
 
   private updateEquipmentName(equipment: Equipment) {

@@ -1,11 +1,18 @@
-import { BaseItemAttributeRequirement, NormalizedPercentage } from "@speed-dungeon/common";
+import {
+  BaseItemAttributeRequirement,
+  FloorNumber,
+  NormalizedPercentage,
+} from "@speed-dungeon/common";
 import { BalancingStep } from "../../balance-pipeline-step.ts";
 import { BalancingStepName } from "../../step-names.ts";
 import { AverageMonsterEvasionByFloor } from "../monster-evasion.ts";
 import { EquipmentRequirementDerivationBasis } from "./equipment-attribute-requirement-basis.ts";
+import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
 
 interface DesignTargets {
   offensiveAllocationIntensity: NormalizedPercentage;
+  averageMonsterEvasionByFloor: Map<FloorNumber, number>;
+  averageMonsterCritAvoidanceByFloor: Map<FloorNumber, number>;
   equipmentRequirementDerivationBases: EquipmentRequirementDerivationBasis[];
 }
 
@@ -24,11 +31,19 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     // - create a dungeon encounter simulator in which can see
     //   - attributes available to characters after each encounter
     //   - loot drops after each encounter
+    const simulatedDungeonRun = new SimulatedDungeonRun(
+      [],
+      null,
+      [],
+      this.designTargets.offensiveAllocationIntensity
+    );
     // - run hundreds of simulated dungeon runs and record after each encounter the average damage
-    //   a combatant would with their attack against a "target dummy" monster with the evasion
-    //   derived earlier
+    //   a combatant would with their attack against a "target dummy" monster assuming monster evasion
+    //   and crit avoidance from the design targets
+    // - limit dropped equipment affix ranges by the allocationIntensity modifier
     // - have characters assign attributes that lead to the best damage on the target dummies, limited by the
     //   designedAttackDamageAllocationIntensity
+    // - have characters equip best improved equipment
     // - record the attributes after each encounter
     // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
     //   from floors 2-4. on floor 2 maybe 20% of runs have a Short Sword, and by floor 4 maybe 80% of runs have one.

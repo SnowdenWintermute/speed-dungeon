@@ -4,7 +4,6 @@ import {
   EntityName,
   EquipmentSlotId,
   EquipmentType,
-  NormalizedPercentage,
 } from "@speed-dungeon/common";
 import { GoalPerformanceChecker } from "../../goal-performance-checkers/index.ts";
 
@@ -14,7 +13,6 @@ export class SimulatedRunCharacterProfile {
     readonly goalPerformanceChecker: GoalPerformanceChecker,
     readonly mainClass: CombatantClass,
     readonly supportClassOption: CombatantClass | null,
-    readonly allocationIntensity: NormalizedPercentage,
     private preferredEquipmentTypesBySlotId: Record<EquipmentSlotId, EquipmentType[]>,
     private prohibitedEquipmentTypesBySlotId: Record<EquipmentSlotId, EquipmentType[]>
   ) {}
