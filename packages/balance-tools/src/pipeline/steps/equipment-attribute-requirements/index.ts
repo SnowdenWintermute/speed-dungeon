@@ -4,9 +4,8 @@ import {
   NormalizedPercentage,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../../balance-pipeline-step.ts";
-import { AverageMonsterEvasionByFloor } from "../monster-evasion.ts";
 import { EquipmentRequirementDerivationBasis } from "./equipment-attribute-requirement-basis.ts";
-import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
+import { AverageMonsterEvasionByFloor } from "../monster-evasion/index.ts";
 
 interface DesignTargets {
   offensiveAllocationIntensity: NormalizedPercentage;
@@ -31,12 +30,12 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     // - create a dungeon encounter simulator in which can see
     //   - attributes available to characters after each encounter
     //   - loot drops after each encounter
-    const simulatedDungeonRun = new SimulatedDungeonRun(
-      [],
-      null,
-      [],
-      this.designTargets.offensiveAllocationIntensity
-    );
+    // const simulatedDungeonRun = new SimulatedDungeonRun(
+    //   [],
+    //   null,
+    //   [],
+    //   this.designTargets.offensiveAllocationIntensity
+    // );
     // - run hundreds of simulated dungeon runs and record in each room the predicted average damage
     //   a combatant would with their attack against an average monster assuming monster defenses
     //   from the design targets

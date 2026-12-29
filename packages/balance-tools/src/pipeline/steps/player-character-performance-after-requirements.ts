@@ -1,6 +1,5 @@
 import { BaseItemAttributeRequirement, FloorNumber } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
-import { BalancingStepName } from "../step-names.ts";
 
 interface PlayerCharacterPerformanceAfterEquipmentRequirements {
   playerCharacterAverageAttackDamageByFloor: Record<FloorNumber, number>;
@@ -14,7 +13,6 @@ export class PlayerCharacterPerformanceAfterEquipmentRequirementsBalanceStep imp
   PlayerCharacterPerformanceAfterEquipmentRequirements
 > {
   public designTargets: undefined;
-  readonly name = BalancingStepName.PlayerCharacterPerformanceAfterEquipmentAttributeRequirements;
 
   compute(
     equipmentAttributeRequirements: BaseItemAttributeRequirement[]

@@ -1,27 +1,22 @@
 import {
   AdventuringParty,
+  ArrayUtils,
   CombatAttribute,
   EntityId,
   EquipmentSlotId,
   EquipmentType,
   FloorNumber,
   invariant,
+  MapUtils,
+  RoomNumber,
 } from "@speed-dungeon/common";
 import { SimulatedDungeonRunReporter } from "../../../simulated-dungeon-runs/run-reporter.ts";
 import { SimulatedRunCharacterProfile } from "../../../simulated-dungeon-runs/simulated-run-characters/index.ts";
 
-export type AveragePlayerCharacterAccuracyFloor = Record<FloorNumber, number>;
+export type AveragePlayerCharacterAccuracyFloor = Map<FloorNumber, number>;
 
 export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunReporter<AveragePlayerCharacterAccuracyFloor> {
-  // on each floor
-  //  in each room
-  //    record the accuracy on each character after their post-battle allocations
-  //
-  // average the character accuracy in each room if the character build should
-  // be counted (don't count bow users)
-  //
-  // average each floor's accuracy in each room
-  //
+  private averageAccuracies = new Map<FloorNumber, Map<RoomNumber, number>>();
 
   updateAfterBattleRewards(party: AdventuringParty): void {
     //
@@ -31,6 +26,8 @@ export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunR
     party: AdventuringParty,
     characterProfiles: Map<EntityId, SimulatedRunCharacterProfile>
   ): void {
+    const characterAccuracies: number[] = [];
+
     for (const character of party.combatantManager.getPartyMemberCharacters()) {
       const profile = characterProfiles.get(character.getEntityId());
       invariant(profile !== undefined);
@@ -41,19 +38,37 @@ export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunR
       const accuracy = character
         .getCombatantProperties()
         .attributeProperties.getAttributeValue(CombatAttribute.Accuracy);
+
+      characterAccuracies.push(accuracy);
     }
+
+    const { dungeonExplorationManager } = party;
+    const floorNumber = dungeonExplorationManager.getCurrentFloor();
+    const roomNumber = dungeonExplorationManager.getCurrentRoomNumber();
+
+    const average = ArrayUtils.average(characterAccuracies);
+
+    MapUtils.getOrCreate(this.averageAccuracies, floorNumber, () => {
+      return new Map<RoomNumber, number>();
+    }).set(roomNumber, average);
   }
 
   // bow users have very high accuracy by nature of Technique attribute giving ranged attack damage
   // so to target a design goal of "average accuracy" characters we won't count them
   private characterProfileShouldBeCounted(profile: SimulatedRunCharacterProfile) {
     const isBowUser = profile.preferredEquipmentTypesBySlotId
-      .get(EquipmentSlotId.MainHand)
+      ?.get(EquipmentSlotId.MainHand)
       ?.has(EquipmentType.TwoHandedRangedWeapon);
     return !isBowUser;
   }
 
   assembleReport(): AveragePlayerCharacterAccuracyFloor {
-    throw new Error("Method not implemented.");
+    const result = new Map<FloorNumber, number>();
+    for (const [floorNumber, roomAverages] of this.averageAccuracies) {
+      const floorAverage = ArrayUtils.average([...roomAverages.values()]);
+      result.set(floorNumber, floorAverage);
+    }
+
+    return result;
   }
 }

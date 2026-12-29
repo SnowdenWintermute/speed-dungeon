@@ -1,6 +1,5 @@
 import { FloorNumber } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
-import { BalancingStepName } from "../step-names.ts";
 
 interface MonsterAttackDamageDesignTargets {
   designedTurnsForMonsterToKillPlayerCharacterWithAttackAction: number;
@@ -20,7 +19,6 @@ export class MonsterAttackDamageBalanceStep implements BalancingStep<
   MeasuredPlayerCharacterAverageSurvivability,
   MonsterAttackDamageByFloor
 > {
-  readonly name = BalancingStepName.MonsterAttackDamage;
   constructor(public designTargets: MonsterAttackDamageDesignTargets) {}
 
   compute(

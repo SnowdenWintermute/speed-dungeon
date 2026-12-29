@@ -1,5 +1,5 @@
 import type { Combatant } from "@speed-dungeon/common";
-import { SimulatedRunCharacterProfile } from "../simulated-dungeon-runs/simulated-run-characters";
+import { SimulatedRunCharacterProfile } from "../simulated-dungeon-runs/simulated-run-characters/index.ts";
 
 export enum GoalPerformanceCheckerType {
   TotalAccuracy,

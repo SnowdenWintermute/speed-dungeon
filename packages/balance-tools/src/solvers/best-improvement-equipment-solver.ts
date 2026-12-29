@@ -75,9 +75,12 @@ export class BestImprovementEquipmentSolver {
     }
     const currentFloor = this.party.dungeonExplorationManager.getCurrentFloor();
 
-    const performance = this.requireCharacterProfile(
-      combatant.getEntityId()
-    ).goalPerformanceChecker.checkPerformance(combatant, currentFloor);
+    const characterProfile = this.requireCharacterProfile(combatant.getEntityId());
+    const performance = characterProfile.goalPerformanceChecker.checkPerformance(
+      combatant,
+      characterProfile,
+      currentFloor
+    );
     this.currentPerformanceByCharacter.set(combatant.getEntityId(), performance);
     return performance;
   }
@@ -125,6 +128,7 @@ export class BestImprovementEquipmentSolver {
     const currentFloor = this.party.dungeonExplorationManager.getCurrentFloor();
     const performanceAfter = characterProfile.goalPerformanceChecker.checkPerformance(
       combatant,
+      characterProfile,
       currentFloor
     );
 

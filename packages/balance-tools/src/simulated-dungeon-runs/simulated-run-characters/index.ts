@@ -11,15 +11,19 @@ import { GoalPerformanceChecker } from "../../goal-performance-checkers/index.ts
 export class SimulatedRunCharacterProfile {
   constructor(
     readonly characterName: EntityName,
-    readonly goalPerformanceChecker: GoalPerformanceChecker,
     readonly mainClass: CombatantClass,
     readonly supportClassOption: CombatantClass | null,
+    readonly goalPerformanceChecker: GoalPerformanceChecker,
     readonly allocatableAttributes: AttributePointAssignableAttributes[],
-    readonly preferredEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>,
-    readonly prohibitedEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>
+    readonly preferredEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>> | null,
+    readonly prohibitedEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>> | null
   ) {}
 
   isWearingPreferredHoldables(combatant: Combatant) {
+    if (this.preferredEquipmentTypesBySlotId === null) {
+      return true;
+    }
+
     for (const [slotId, preferredTypes] of this.preferredEquipmentTypesBySlotId) {
       const equipmentInSlot = combatant
         .getCombatantProperties()
@@ -42,6 +46,10 @@ export class SimulatedRunCharacterProfile {
   }
 
   wouldConsiderWearingEquipmentTypeInSlot(equipmentType: EquipmentType, slotId: EquipmentSlotId) {
+    if (this.prohibitedEquipmentTypesBySlotId === null) {
+      return true;
+    }
+
     const prohibitedTypesInSlot = this.prohibitedEquipmentTypesBySlotId.get(slotId);
     if (prohibitedTypesInSlot === undefined) {
       return true;

@@ -17,7 +17,6 @@ import {
   ShieldSize,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../balance-pipeline-step.ts";
-import { BalancingStepName } from "../step-names.ts";
 import { MonsterAttackDamageByFloor } from "./monster-attack-damage.ts";
 import { armorClassFromIncomingDamageAndPercentReduction } from "../../utils/armor-class-from-damage-and-indended-reduction.ts";
 
@@ -68,7 +67,6 @@ export class ArmorClassBaseItemAndAffixValuesBalanceStep implements BalancingSte
   ArmorClassPipelineStepInput,
   ArmorClassPipelineStepOutput
 > {
-  readonly name = BalancingStepName.ArmorClass;
   constructor(public designTargets: ArmorClassDesignTargets) {
     invariant(
       designTargets.headgearPercentOfFullArmorSetReduction +
