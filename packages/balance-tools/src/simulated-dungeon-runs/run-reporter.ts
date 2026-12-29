@@ -1,7 +1,14 @@
-import { AdventuringParty } from "@speed-dungeon/common";
+import { AdventuringParty, EntityId } from "@speed-dungeon/common";
+import { SimulatedRunCharacterProfile } from "./simulated-run-characters/index.ts";
 
-export abstract class SimulatedDungeonRunReporter<TRunReport> {
-  abstract updateAfterBattleRewards(party: AdventuringParty): void;
-  abstract updateAfterAllocations(party: AdventuringParty): void;
-  abstract assembleReport(): TRunReport;
+export interface SimulatedDungeonRunReporter<TRunReport> {
+  updateAfterBattleRewards(
+    party: AdventuringParty,
+    characterProfiles: Map<EntityId, SimulatedRunCharacterProfile>
+  ): void;
+  updateAfterAllocations(
+    party: AdventuringParty,
+    characterProfiles: Map<EntityId, SimulatedRunCharacterProfile>
+  ): void;
+  assembleReport(): TRunReport;
 }

@@ -4,7 +4,6 @@ import {
   NormalizedPercentage,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../../balance-pipeline-step.ts";
-import { BalancingStepName } from "../../step-names.ts";
 import { AverageMonsterEvasionByFloor } from "../monster-evasion.ts";
 import { EquipmentRequirementDerivationBasis } from "./equipment-attribute-requirement-basis.ts";
 import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
@@ -23,7 +22,6 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   AverageMonsterEvasionByFloor,
   BaseItemAttributeRequirement[]
 > {
-  readonly name = BalancingStepName.EquipmentAttributeRequirements;
   constructor(readonly designTargets: DesignTargets) {}
 
   compute(): BaseItemAttributeRequirement[] {
@@ -39,9 +37,9 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
       [],
       this.designTargets.offensiveAllocationIntensity
     );
-    // - run hundreds of simulated dungeon runs and record after each encounter the average damage
-    //   a combatant would with their attack against a "target dummy" monster assuming monster evasion
-    //   and crit avoidance from the design targets
+    // - run hundreds of simulated dungeon runs and record in each room the predicted average damage
+    //   a combatant would with their attack against an average monster assuming monster defenses
+    //   from the design targets
     // - limit dropped equipment affix ranges by the allocationIntensity modifier
     // - have characters assign attributes that lead to the best predicted average damage
     //

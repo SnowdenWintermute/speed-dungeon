@@ -33,6 +33,7 @@ export class BestImprovementEquipmentSolver {
       const { goalPerformanceChecker } = characterProfile;
       const currentGoalPerformance = goalPerformanceChecker.checkPerformance(
         combatant,
+        characterProfile,
         dungeonExplorationManager.getCurrentFloor()
       );
 

@@ -138,10 +138,10 @@ export class SimulatedDungeonRun<TRunReport> {
           continue;
         }
         this.gainRewardsFromAssumedBattleVictory(currentRoomType, currentFloor);
-        this.runReporter.updateAfterBattleRewards(this.party);
+        this.runReporter.updateAfterBattleRewards(this.party, this.characterProfilesById);
         this.allocateDiscretionaryPointsTowardGoals();
         new BestImprovementEquipmentSolver(this.party, this.characterProfilesById).solve();
-        this.runReporter.updateAfterAllocations(this.party);
+        this.runReporter.updateAfterAllocations(this.party, this.characterProfilesById);
       }
 
       dungeonExplorationManager.incrementCurrentFloor();
@@ -200,8 +200,8 @@ export class SimulatedDungeonRun<TRunReport> {
       const { goalPerformanceChecker } = characterProfile;
       const attributeSolver = new BestImprovementAttributeAllocationSolver(
         combatant,
-        () => goalPerformanceChecker.checkPerformance(combatant, currentFloor),
-        goalPerformanceChecker.allocatableAttributes,
+        () => goalPerformanceChecker.checkPerformance(combatant, characterProfile, currentFloor),
+        characterProfile.allocatableAttributes,
         this.allocationIntensityTowardGoals
       );
       attributeSolver.allocateDiscretionaryAttributesTowardsGoal();

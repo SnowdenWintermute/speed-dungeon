@@ -1,4 +1,5 @@
 import {
+  AttributePointAssignableAttributes,
   Combatant,
   CombatantClass,
   EntityName,
@@ -13,8 +14,9 @@ export class SimulatedRunCharacterProfile {
     readonly goalPerformanceChecker: GoalPerformanceChecker,
     readonly mainClass: CombatantClass,
     readonly supportClassOption: CombatantClass | null,
-    private preferredEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>,
-    private prohibitedEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>
+    readonly allocatableAttributes: AttributePointAssignableAttributes[],
+    readonly preferredEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>,
+    readonly prohibitedEquipmentTypesBySlotId: Map<EquipmentSlotId, Set<EquipmentType>>
   ) {}
 
   isWearingPreferredHoldables(combatant: Combatant) {

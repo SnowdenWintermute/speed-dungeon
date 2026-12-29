@@ -1,10 +1,11 @@
 import { FloorNumber, NormalizedPercentage } from "@speed-dungeon/common";
-import { BalancingStep } from "../balance-pipeline-step.ts";
-import { BalancingStepName } from "../step-names.ts";
-import { PlayerCharacterAvailableAccuracyByFloor } from "./player-character-total-available-accuracy.ts";
+import { BalancingStep } from "../../balance-pipeline-step.ts";
+import { PlayerCharacterAvailableAccuracyByFloor } from "../player-character-total-available-accuracy.ts";
+import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
+import { MonsterEvasionStepRunReporter } from "./monster-evasion-step-run-reporter.ts";
 
 interface PlayerCharacterAccuracyDesignTargets {
-  allocationPercentage: NormalizedPercentage;
+  accuracyAllocationPercentage: NormalizedPercentage;
   hitChance: NormalizedPercentage;
 }
 
@@ -15,13 +16,21 @@ export class MonsterEvasionBalanceStep implements BalancingStep<
   PlayerCharacterAvailableAccuracyByFloor,
   AverageMonsterEvasionByFloor
 > {
-  readonly name = BalancingStepName.MonsterEvasion;
   constructor(readonly designTargets: PlayerCharacterAccuracyDesignTargets) {}
 
   compute(player: PlayerCharacterAvailableAccuracyByFloor): AverageMonsterEvasionByFloor {
     // - derive expectedAccuracy in each encounter from
     //   (total available allocatable accuracy * designedAccuraceyAllocationPercentage)
     //   for all classes that don't tend to maximize tec for non-accuracy reasons (don't include bow users)
+    //
+
+    const simulatedDungeonRun = new SimulatedDungeonRun(
+      [],
+      null,
+      [],
+      this.designTargets.accuracyAllocationPercentage,
+      new MonsterEvasionStepRunReporter()
+    ).simulateRun();
     throw new Error("Method not implemented.");
   }
 }

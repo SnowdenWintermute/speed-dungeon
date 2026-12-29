@@ -1,4 +1,4 @@
-import type { AttributePointAssignableAttributes, Combatant } from "@speed-dungeon/common";
+import type { Combatant } from "@speed-dungeon/common";
 import { SimulatedRunCharacterProfile } from "../simulated-dungeon-runs/simulated-run-characters";
 
 export enum GoalPerformanceCheckerType {
@@ -12,12 +12,12 @@ export interface GoalPerformance {
   isWearingPreferredEquipment: boolean;
 }
 
-export abstract class GoalPerformanceChecker {
-  constructor(readonly simulatedRunCharacterProfile: SimulatedRunCharacterProfile) {}
-
-  protected isWearingPreferredEquipment(combatant: Combatant) {
-    return this.simulatedRunCharacterProfile.isWearingPreferredHoldables(combatant);
-  }
-
-  abstract checkPerformance(combatant: Combatant, partyCurrentFloor: number): GoalPerformance;
+export class GoalPerformanceChecker {
+  constructor(
+    public checkPerformance: (
+      combatant: Combatant,
+      simulatedRunCharacterProfile: SimulatedRunCharacterProfile,
+      partyCurrentFloor: number
+    ) => GoalPerformance
+  ) {}
 }
