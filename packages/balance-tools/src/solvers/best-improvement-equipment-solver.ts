@@ -111,11 +111,6 @@ export class BestImprovementEquipmentSolver {
 
     const characterProfile = this.requireCharacterProfile(combatant.getEntityId());
 
-    const { equipmentType } = equipmentToCheck.equipmentBaseItemProperties;
-    if (!characterProfile.wouldConsiderWearingEquipmentTypeInSlot(equipmentType, slotId)) {
-      return null;
-    }
-
     const performanceBefore = this.getBaselinePerformance(combatant);
 
     const displaced = combatantEquipment.equipItemFromGround(

@@ -13,9 +13,9 @@ import {
 import { SimulatedDungeonRunReporter } from "../../../simulated-dungeon-runs/run-reporter.ts";
 import { SimulatedRunCharacterProfile } from "../../../simulated-dungeon-runs/simulated-run-characters/index.ts";
 
-export type AveragePlayerCharacterAccuracyFloor = Map<FloorNumber, number>;
+export type AveragePlayerCharacterAccuracyByFloor = Map<FloorNumber, number>;
 
-export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunReporter<AveragePlayerCharacterAccuracyFloor> {
+export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunReporter<AveragePlayerCharacterAccuracyByFloor> {
   private averageAccuracies = new Map<FloorNumber, Map<RoomNumber, number>>();
 
   updateAfterBattleRewards(party: AdventuringParty): void {
@@ -62,7 +62,7 @@ export class AverageCharacterAccuracyRunReporter implements SimulatedDungeonRunR
     return !isBowUser;
   }
 
-  assembleReport(): AveragePlayerCharacterAccuracyFloor {
+  assembleReport(): AveragePlayerCharacterAccuracyByFloor {
     const result = new Map<FloorNumber, number>();
     for (const [floorNumber, roomAverages] of this.averageAccuracies) {
       const floorAverage = ArrayUtils.average([...roomAverages.values()]);

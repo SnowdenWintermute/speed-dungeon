@@ -2,7 +2,7 @@ import { ArmorCategory, ShieldSize } from "@speed-dungeon/common";
 import type { NormalizedPercentage } from "@speed-dungeon/common";
 import type { ArmorClassDesignTargets } from "./pipeline/steps/armor-class-base-item-and-affix-values.ts";
 
-export const DESIGNED_HIT_CHANCE_FOR_AVERAGE_CHARACTER = 90;
+export const DESIGNED_HIT_CHANCE_FOR_AVERAGE_CHARACTER = 0.9;
 export const DESIGNED_ACCURACY_ALLOCATION_PERCENTAGE = 1 / 5;
 export const DESIGNED_OFFENSIVE_ALLOCATION_PERCENTAGE: NormalizedPercentage = 0.6;
 // only scales the armor class affixes, since "allocation" on gear means which affixes you select

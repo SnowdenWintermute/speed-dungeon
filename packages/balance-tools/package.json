@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "checkTs": "npx tsc --noEmit --watch",
     "sync": "node --experimental-transform-types src/workbook/sync-game-data.ts",
-    "sync:watch": "node --experimental-transform-types src/workbook/watch-game-data.ts"
+    "sync:watch": "node --experimental-transform-types src/workbook/watch-game-data.ts",
+    "pipeline": "vite-node src/index.ts"
   },
   "dependencies": {
     "@speed-dungeon/common": "*",

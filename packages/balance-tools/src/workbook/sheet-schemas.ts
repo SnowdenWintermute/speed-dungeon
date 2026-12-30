@@ -106,9 +106,6 @@ export const REQUIREMENT_TARGETS_SHEET = {
   columns: ["equipmentType", "baseItem", STUDY_COLUMN, ...TARGET_COLUMNS],
 };
 
-/** in supportClass, versus a blank cell meaning "any support class" */
-export const NO_SUPPORT_CLASS = "none";
-
 export interface AttributeTableSchema {
   sheetName: string;
   keyColumn: string;

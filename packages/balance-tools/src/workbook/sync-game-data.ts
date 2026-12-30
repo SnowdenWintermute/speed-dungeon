@@ -1,9 +1,7 @@
 import { assembleAttributeTables } from "./assemble-attribute-tables.ts";
 import { assembleEquipmentSpecs } from "./assemble-equipment-specs.ts";
-import { assembleRequirementTargets } from "./assemble-requirement-targets.ts";
 import { emitAttributeTablesModule } from "./emit-attribute-tables-module.ts";
 import { emitGameDataModule } from "./emit-game-data-module.ts";
-import { emitRequirementTargetsModule } from "./emit-requirement-targets-module.ts";
 import { REQUIREMENT_TARGETS_SHEET } from "./sheet-schemas.ts";
 import { openWorkbook } from "./workbook-reader.ts";
 
@@ -28,10 +26,6 @@ async function syncGameData() {
     );
     return;
   }
-
-  const targets = assembleRequirementTargets(workbook);
-  const targetsPath = emitRequirementTargetsModule(targets);
-  console.log(`wrote ${targets.length} equipment requirement targets to ${targetsPath}`);
 }
 
 await syncGameData();

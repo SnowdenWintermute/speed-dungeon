@@ -133,6 +133,7 @@ export class SimulatedDungeonRun<TRunReport> {
     ) {
       while (dungeonExplorationManager.unexploredRoomsExistOnCurrentFloor()) {
         const currentRoomType = dungeonExplorationManager.popNextUnexploredRoomType();
+        dungeonExplorationManager.incrementExploredRoomsTrackers();
         const monsterRoomTypes = [DungeonRoomType.MonsterLair, DungeonRoomType.BossLair];
         if (!monsterRoomTypes.includes(currentRoomType)) {
           continue;
@@ -145,6 +146,7 @@ export class SimulatedDungeonRun<TRunReport> {
       }
 
       dungeonExplorationManager.incrementCurrentFloor();
+      dungeonExplorationManager.clearRoomsExploredOnCurrentFloorCount();
       dungeonExplorationManager.enterNewFloor(this.dungeonGenerationPolicy, false, {
         isDescending: true,
       });
