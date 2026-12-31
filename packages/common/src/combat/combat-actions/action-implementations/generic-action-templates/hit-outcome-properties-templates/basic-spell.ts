@@ -9,4 +9,5 @@ export const BASIC_SPELL_HIT_OUTCOME_PROPERTIES: CombatActionHitOutcomePropertie
   },
   getIsParryable: () => false,
   getCanTriggerCounterattack: () => false,
+  getIsBlockable: () => false,
 };

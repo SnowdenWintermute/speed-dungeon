@@ -1,18 +1,26 @@
 import {
+  ArrayUtils,
   BaseItemAttributeRequirement,
+  BasicRandomNumberGenerator,
+  CombatantClass,
+  CombatAttribute,
   FloorNumber,
+  invariant,
   NormalizedPercentage,
+  throwIfError,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../../balance-pipeline-step.ts";
 import { EquipmentRequirementDerivationBasis } from "./equipment-attribute-requirement-basis.ts";
 import { AverageMonsterEvasionByFloor } from "../monster-evasion/index.ts";
+import { SimulatedDungeonRunCharacterProfileBuilder } from "../../../simulated-dungeon-runs/simulated-run-characters/simulated-dungeon-run-character-profile-builder.ts";
+import { GoalPerformanceChecker } from "../../../goal-performance-checkers/index.ts";
+import { ActionEstimatedDamageCalculator } from "./action-estimated-damage-calculator.ts";
+import { EquipmentAttributeRequirementRunReporter } from "./equipment-attribute-requirement-run-reporter.ts";
+import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
 
 interface DesignTargets {
   offensiveAllocationIntensity: NormalizedPercentage;
   averageMonsterEvasionByFloor: Map<FloorNumber, number>;
-  averageMonsterCritAvoidanceByFloor: Map<FloorNumber, number>;
-  averageMonsterPhysicalDamageReductionByFloor: Map<FloorNumber, number>;
-  averageMonsterMagicalDamageReductionByFloor: Map<FloorNumber, number>;
   equipmentRequirementDerivationBases: EquipmentRequirementDerivationBasis[];
 }
 
@@ -24,20 +32,20 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   constructor(readonly designTargets: DesignTargets) {}
 
   compute(): BaseItemAttributeRequirement[] {
-    // - declare a designed allocationIntensity for character's investment in offensive power
-    // - declare attributes (like strength, dexeterity) and their effect on a character's attack damage
-    //
     // - create a dungeon encounter simulator in which can see
     //   - attributes available to characters after each encounter
     //   - loot drops after each encounter
-    // const simulatedDungeonRun = new SimulatedDungeonRun(
-    //   [],
-    //   null,
-    //   [],
-    //   this.designTargets.offensiveAllocationIntensity
-    // );
+
+    const simulatedDungeonRun = new SimulatedDungeonRun(
+      [],
+      null,
+      this.createSimulatedCharacterProfiles(),
+      this.designTargets.offensiveAllocationIntensity,
+      new EquipmentAttributeRequirementRunReporter()
+    );
+
     // - run hundreds of simulated dungeon runs and record in each room the predicted average damage
-    //   a combatant would with their attack against an average monster assuming monster defenses
+    //   a combatant would deal with their attack against an average monster assuming monster defenses
     //   from the design targets
     // - limit dropped equipment affix ranges by the allocationIntensity modifier
     // - have characters assign attributes that lead to the best predicted average damage
@@ -63,4 +71,78 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     // - armor attributes now be derived based on the same strategy
     throw new Error("Method not implemented.");
   }
+
+  private createSimulatedCharacterProfiles() {
+    const partyCompositions = [
+      [
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .warrior()
+          .randomSupportClass()
+          .twoHandMelee(),
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .rogue()
+          .randomSupportClass()
+          .twoHandRanged(),
+        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass().shield(),
+      ],
+      [
+        new SimulatedDungeonRunCharacterProfileBuilder().warrior().randomSupportClass().shield(),
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .rogue()
+          .randomSupportClass()
+          .twoHandRanged(),
+        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass(),
+      ],
+    ];
+
+    const partyProfiles = throwIfError(
+      ArrayUtils.chooseRandom(partyCompositions, new BasicRandomNumberGenerator())
+    ).map((value) => {
+      if (value.mainClass === CombatantClass.Mage) {
+        return value.build(this.goalPerformanceCheckerHybridSpell, [
+          CombatAttribute.Spirit,
+          CombatAttribute.Technique,
+        ]);
+      } else {
+        return value.build(this.goalPerformanceCheckerMelee, [
+          CombatAttribute.Strength,
+          CombatAttribute.Technique,
+        ]);
+      }
+    });
+
+    return partyProfiles;
+  }
+
+  private requireMonsterEvasionOnFloor(floorNumber: FloorNumber) {
+    const result = this.designTargets.averageMonsterEvasionByFloor.get(floorNumber);
+    invariant(result !== undefined);
+    return result;
+  }
+
+  private goalPerformanceCheckerMelee = new GoalPerformanceChecker((combatant, profile, floor) => {
+    const predictedDamage = new ActionEstimatedDamageCalculator({
+      evasion: this.requireMonsterEvasionOnFloor(floor),
+      physicalDamageReduction: 0,
+    }).predictAttack(combatant);
+
+    return {
+      score: predictedDamage,
+      isWearingPreferredEquipment: profile.isWearingPreferredHoldables(combatant),
+    };
+  });
+
+  private goalPerformanceCheckerHybridSpell = new GoalPerformanceChecker(
+    (combatant, profile, floor) => {
+      const predictedDamage = new ActionEstimatedDamageCalculator({
+        evasion: this.requireMonsterEvasionOnFloor(floor),
+        physicalDamageReduction: 0,
+      }).predictIceBolt(combatant);
+
+      return {
+        score: predictedDamage,
+        isWearingPreferredEquipment: profile.isWearingPreferredHoldables(combatant),
+      };
+    }
+  );
 }

@@ -5,11 +5,14 @@ import { CombatAttribute } from "../../../combatants/attributes/index.js";
 import { ERROR_MESSAGES } from "../../../errors/index.js";
 import { NumberRange } from "../../../primatives/number-range.js";
 import { invariant, iterateNumericEnumKeyedRecord } from "../../../utils/index.js";
-import { MapUtils } from "../../../utils/map-utils.js";
 import { PrefixType, SuffixType } from "../../equipment/affixes.js";
 import { ArmorCategory } from "../../equipment/equipment-properties/armor-properties.js";
 import { ShieldSize } from "../../equipment/equipment-properties/shield-properties.js";
-import { EquipmentBaseItem, EquipmentType } from "../../equipment/equipment-types/index.js";
+import {
+  EquipmentBaseItem,
+  EquipmentBaseItemMap,
+  EquipmentType,
+} from "../../equipment/equipment-types/index.js";
 import {
   ArmorGenerationTemplate,
   EquipmentGenerationTemplate,
@@ -56,16 +59,7 @@ export interface BaseEquipmentArmorClassRange {
 }
 
 export class EquipmentTemplateCatalog {
-  private templatesByType: Record<EquipmentType, Map<number, EquipmentGenerationTemplate>> = {
-    [EquipmentType.BodyArmor]: new Map(),
-    [EquipmentType.HeadGear]: new Map(),
-    [EquipmentType.Ring]: new Map(),
-    [EquipmentType.Amulet]: new Map(),
-    [EquipmentType.OneHandedMeleeWeapon]: new Map(),
-    [EquipmentType.TwoHandedMeleeWeapon]: new Map(),
-    [EquipmentType.TwoHandedRangedWeapon]: new Map(),
-    [EquipmentType.Shield]: new Map(),
-  };
+  private templatesByBaseItem = new EquipmentBaseItemMap<EquipmentGenerationTemplate>();
 
   constructor(
     specs: EquipmentTemplateSpec[],
@@ -76,16 +70,15 @@ export class EquipmentTemplateCatalog {
 
     for (const spec of specs) {
       assertSpecIsCoherent(spec);
-      const { equipmentType, baseItemType } = spec.baseItem;
       invariant(
-        !this.templatesByType[equipmentType].has(baseItemType),
+        !this.templatesByBaseItem.has(spec.baseItem),
         `${describeBaseItem(spec.baseItem)} has more than one game data entry`
       );
-      this.templatesByType[equipmentType].set(
-        baseItemType,
+      this.templatesByBaseItem.set(
+        spec.baseItem,
         assembleTemplate(
           spec,
-          derivedRequirements[equipmentType].get(baseItemType) ?? {},
+          derivedRequirements.get(spec.baseItem) ?? {},
           baseArmorClassValueRanges
         )
       );
@@ -93,7 +86,7 @@ export class EquipmentTemplateCatalog {
   }
 
   getTemplate(baseItem: EquipmentBaseItem): EquipmentGenerationTemplate {
-    const template = this.templatesByType[baseItem.equipmentType].get(baseItem.baseItemType);
+    const template = this.templatesByBaseItem.get(baseItem);
     invariant(
       template !== undefined,
       `${ERROR_MESSAGES.ITEM.INVALID_PROPERTIES}: no generation template for ${describeBaseItem(
@@ -184,22 +177,6 @@ function assertAffixTierIsRollable(maxTier: number, name: string) {
   invariant(maxTier >= 1, `${name} has an affix max tier of ${maxTier}`);
 }
 
-function emptyRequirementsByType(): Record<
-  EquipmentType,
-  Map<number, Partial<Record<CombatAttribute, number>>>
-> {
-  return {
-    [EquipmentType.BodyArmor]: new Map(),
-    [EquipmentType.HeadGear]: new Map(),
-    [EquipmentType.Ring]: new Map(),
-    [EquipmentType.Amulet]: new Map(),
-    [EquipmentType.OneHandedMeleeWeapon]: new Map(),
-    [EquipmentType.TwoHandedMeleeWeapon]: new Map(),
-    [EquipmentType.TwoHandedRangedWeapon]: new Map(),
-    [EquipmentType.Shield]: new Map(),
-  };
-}
-
 /**
  * Two studies both deriving, say, strength for the same body armor would each be right on their own
  * terms and disagree, and the file generated last would win silently. The workbook rejects that when
@@ -207,14 +184,10 @@ function emptyRequirementsByType(): Record<
  * other's was not.
  */
 function gatherRequirementsByBaseItem(requirements: BaseItemAttributeRequirement[]) {
-  const gathered = emptyRequirementsByType();
+  const gathered = new EquipmentBaseItemMap<Partial<Record<CombatAttribute, number>>>();
 
   for (const { baseItem, attribute, value } of requirements) {
-    const forBaseItem = MapUtils.getOrCreate(
-      gathered[baseItem.equipmentType],
-      baseItem.baseItemType,
-      (): Partial<Record<CombatAttribute, number>> => ({})
-    );
+    const forBaseItem = gathered.getOrCreate(baseItem, () => ({}));
 
     invariant(
       forBaseItem[attribute] === undefined,

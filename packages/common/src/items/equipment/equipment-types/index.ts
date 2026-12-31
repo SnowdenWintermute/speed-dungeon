@@ -7,6 +7,7 @@ import { OneHandedMeleeWeapon } from "./one-handed-melee-weapon.js";
 import { Shield } from "./shield.js";
 import { TwoHandedMeleeWeapon } from "./two-handed-melee-weapon.js";
 import { TwoHandedRangedWeapon } from "./two-handed-ranged-weapon.js";
+import { MapUtils } from "../../../utils/map-utils.js";
 
 export enum EquipmentType {
   BodyArmor,
@@ -81,6 +82,50 @@ export type EquipmentBaseItem =
   | ShieldBaseItemType
   | AmuletBaseItemType
   | RingBaseItemType;
+
+export class EquipmentBaseItemMap<V> {
+  private entriesByType = new Map<
+    EquipmentType,
+    Map<number, { baseItem: EquipmentBaseItem; value: V }>
+  >();
+
+  get(baseItem: EquipmentBaseItem) {
+    return this.entriesByType.get(baseItem.equipmentType)?.get(baseItem.baseItemType)?.value;
+  }
+
+  has(baseItem: EquipmentBaseItem) {
+    return this.entriesByType.get(baseItem.equipmentType)?.has(baseItem.baseItemType) ?? false;
+  }
+
+  set(baseItem: EquipmentBaseItem, value: V) {
+    MapUtils.getOrCreate(this.entriesByType, baseItem.equipmentType, () => new Map()).set(
+      baseItem.baseItemType,
+      { baseItem, value }
+    );
+  }
+
+  getOrCreate(baseItem: EquipmentBaseItem, createValue: () => V): V {
+    const existing = this.get(baseItem);
+    if (existing !== undefined) {
+      return existing;
+    }
+    const created = createValue();
+    this.set(baseItem, created);
+    return created;
+  }
+
+  [Symbol.iterator]() {
+    return this.entries();
+  }
+
+  *entries(): Generator<[EquipmentBaseItem, V]> {
+    for (const entriesByBaseItemType of this.entriesByType.values()) {
+      for (const { baseItem, value } of entriesByBaseItemType.values()) {
+        yield [baseItem, value];
+      }
+    }
+  }
+}
 
 /** every base item in the game, tagged with its equipment type so it can be built or looked up
  * without reconstructing the pair from a bare enum key */

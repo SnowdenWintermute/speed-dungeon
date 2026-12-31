@@ -13,7 +13,10 @@ import { GoalPerformanceChecker } from "../../goal-performance-checkers/index.ts
 
 export class SimulatedDungeonRunCharacterProfileBuilder {
   private name = "test character";
-  private mainClass = CombatantClass.Warrior;
+  private _mainClass = CombatantClass.Warrior;
+  get mainClass() {
+    return this._mainClass;
+  }
   private supportClassOption: null | CombatantClass = null;
   private preferredHoldables: null | Map<EquipmentSlotId, Set<EquipmentType>> = null;
 
@@ -37,17 +40,17 @@ export class SimulatedDungeonRunCharacterProfileBuilder {
   }
 
   warrior() {
-    this.mainClass = CombatantClass.Warrior;
+    this._mainClass = CombatantClass.Warrior;
     return this;
   }
 
   rogue() {
-    this.mainClass = CombatantClass.Rogue;
+    this._mainClass = CombatantClass.Rogue;
     return this;
   }
 
   mage() {
-    this.mainClass = CombatantClass.Mage;
+    this._mainClass = CombatantClass.Mage;
     return this;
   }
 

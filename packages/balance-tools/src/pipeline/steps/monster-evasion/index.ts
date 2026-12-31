@@ -2,7 +2,9 @@ import {
   ArrayUtils,
   BasicRandomNumberGenerator,
   CombatAttribute,
+  DEEPEST_FLOOR,
   FloorNumber,
+  invariant,
   MapUtils,
   NormalizedPercentage,
   throwIfError,
@@ -40,18 +42,59 @@ export class MonsterEvasionBalanceStep implements BalancingStep<
 
     const accuraciesAcrossRuns = this.getAverageAccuraciesAcrossRuns(runAccuracies);
 
-    console.log(accuraciesAcrossRuns);
+    const averageCharacterFloorOneAccuracy =
+      this.requireAverageStartingAccuracy(accuraciesAcrossRuns);
+    const averageAccuracyIncreaseByFloor =
+      this.getAverageAccuracyIncreaseByFloor(accuraciesAcrossRuns);
 
-    // derive average monster evasions by floor
-    // - get starting accuracy of players and the average
-    //   increase per floor to allow for a smooth increase
-    // - set avg monster evasion by floor to hit the average character
-    //   hit chance targets
+    const result = new Map<FloorNumber, number>();
+    for (let floorNumber = 1; floorNumber <= DEEPEST_FLOOR; floorNumber += 1) {
+      const floorBonus = averageAccuracyIncreaseByFloor * (floorNumber - 1);
+      const smoothedCharacterAccuracy = Math.round(averageCharacterFloorOneAccuracy + floorBonus);
+      const hitChanceAsPercentage = 100 * this.designTargets.hitChance;
+      const evasion = Math.max(0, smoothedCharacterAccuracy - hitChanceAsPercentage);
 
-    return new Map();
+      result.set(floorNumber, Math.round(evasion));
+    }
+
+    return result;
   }
 
-  private getAverageAccuraciesAcrossRuns(runAccuracies: AveragePlayerCharacterAccuracyByFloor[]) {
+  private requireAverageStartingAccuracy(accuraciesByFloor: AveragePlayerCharacterAccuracyByFloor) {
+    const startingFloorAverage = accuraciesByFloor.get(1);
+    invariant(startingFloorAverage !== undefined);
+    return startingFloorAverage;
+  }
+
+  // Average accuracy increases at a fairly constant rate, but is sometimes jittery.
+  // The difference from floor 1 to 2 might be 5 accuracy, then from floor 2 to 3 only 3 accuracy.
+  // Instead of basing the average evasion for monsters on each floor on this "jumpy" value,
+  // we can get the average increase in accuracy per floor and base it off that. Characters will
+  // then go through periods of being above or below average hit chance, which might be interesting.
+  // -Mike, 12/30/2026
+  private getAverageAccuracyIncreaseByFloor(
+    accuraciesByFloor: AveragePlayerCharacterAccuracyByFloor
+  ) {
+    const increases: number[] = [];
+
+    let previousFloorAverageAccuracy: number | null = null;
+    for (const [floorNumber, averageAccuracy] of accuraciesByFloor) {
+      if (previousFloorAverageAccuracy === null) {
+        previousFloorAverageAccuracy = averageAccuracy;
+        continue;
+      }
+
+      const difference = averageAccuracy - previousFloorAverageAccuracy;
+      previousFloorAverageAccuracy = averageAccuracy;
+      increases.push(difference);
+    }
+
+    return ArrayUtils.average(increases);
+  }
+
+  private getAverageAccuraciesAcrossRuns(
+    runAccuracies: AveragePlayerCharacterAccuracyByFloor[]
+  ): AveragePlayerCharacterAccuracyByFloor {
     const merged = new Map<FloorNumber, number[]>();
     runAccuracies.forEach((averageAccuracyByFloor) => {
       for (const [floor, averageAccuracy] of averageAccuracyByFloor) {

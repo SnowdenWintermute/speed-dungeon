@@ -334,6 +334,8 @@ export class HitOutcomeMitigationCalculator {
     if (resourceChangeSource.isHealing) {
       return false;
     }
+
+    return true;
   }
 
   static getParryChance(aggressor: IActionUser, defender: Combatant): NormalizedPercentage {

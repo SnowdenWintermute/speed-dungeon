@@ -12,10 +12,14 @@ import {
   SuffixType,
 } from "./affixes.js";
 import { EquipmentBaseItemProperties } from "./equipment-properties/index.js";
-import { EquipmentBaseItem, EquipmentType } from "./equipment-types/index.js";
+import {
+  EQUIPMENT_BASE_ITEMS_BY_TYPE,
+  EquipmentBaseItem,
+  EquipmentType,
+} from "./equipment-types/index.js";
 import { EquipmentTraitType } from "./equipment-traits/index.js";
 import { CombatAttribute } from "../../combatants/attributes/index.js";
-import { iterateNumericEnumKeyedRecord } from "../../utils/index.js";
+import { invariant, iterateNumericEnumKeyedRecord } from "../../utils/index.js";
 import { instanceToPlain, plainToInstance } from "class-transformer";
 import makeAutoObservable from "mobx-store-inheritance";
 import { ShieldProperties, WeaponProperties } from "./equipment-properties/index.js";
@@ -93,6 +97,14 @@ export class Equipment extends Item implements Serializable, ReactiveNode {
       case EquipmentType.Amulet:
         return "Amulet";
     }
+  }
+
+  getBaseItem(): EquipmentBaseItem {
+    const { equipmentType, baseItemType } = this.equipmentBaseItemProperties;
+    const baseItems: EquipmentBaseItem[] = EQUIPMENT_BASE_ITEMS_BY_TYPE[equipmentType];
+    const baseItem = baseItems.find((candidate) => candidate.baseItemType === baseItemType);
+    invariant(baseItem !== undefined, "every base item is listed under its equipment type");
+    return baseItem;
   }
 
   getBaseArmorClass() {
