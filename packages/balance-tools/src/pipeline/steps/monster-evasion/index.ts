@@ -30,12 +30,14 @@ export class MonsterEvasionBalanceStep implements BalancingStep<
   undefined,
   AverageMonsterEvasionByFloor
 > {
-  constructor(readonly designTargets: PlayerCharacterAccuracyDesignTargets) {}
+  constructor(
+    readonly designTargets: PlayerCharacterAccuracyDesignTargets,
+    private runCount: number = 100
+  ) {}
 
   compute(): AverageMonsterEvasionByFloor {
-    const runCount = 100;
     const runAccuracies: AveragePlayerCharacterAccuracyByFloor[] = [];
-    for (let runIndex = 0; runIndex < runCount; runIndex += 1) {
+    for (let runIndex = 0; runIndex < this.runCount; runIndex += 1) {
       const accuracies = this.getAverageAccuracyByFloorInSimulatedDungeonRun();
       runAccuracies.push(accuracies);
     }

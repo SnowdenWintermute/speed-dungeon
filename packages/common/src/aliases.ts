@@ -29,6 +29,11 @@ export type ActionRank = number & { __brand: "ActionRank" };
 export type FloorNumber = number;
 export type RoomNumber = number;
 
+export interface RoomOnFloor {
+  floorNumber: FloorNumber;
+  roomNumber: RoomNumber;
+}
+
 export type GameServerId = string & { __brand: "GameServerId" };
 export type GameServerName = string & { __brand: "GameServerName" };
 

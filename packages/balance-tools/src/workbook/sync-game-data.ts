@@ -1,8 +1,9 @@
 import { assembleAttributeTables } from "./assemble-attribute-tables.ts";
 import { assembleEquipmentSpecs } from "./assemble-equipment-specs.ts";
+import { assembleRequirementBases } from "./assemble-requirement-bases.ts";
 import { emitAttributeTablesModule } from "./emit-attribute-tables-module.ts";
 import { emitGameDataModule } from "./emit-game-data-module.ts";
-import { REQUIREMENT_TARGETS_SHEET } from "./sheet-schemas.ts";
+import { emitRequirementBasesModule } from "./emit-requirement-bases-module.ts";
 import { openWorkbook } from "./workbook-reader.ts";
 
 async function syncGameData() {
@@ -17,15 +18,9 @@ async function syncGameData() {
   const tableNames = tables.map((table) => table.schema.constName).join(", ");
   console.log(`wrote ${tableNames} to ${attributeTablesPath}`);
 
-  // the sheet is hand authored and may not exist yet. a missing one is skipped rather than fatal, so
-  // adding requirement derivation does not stop the rest of the sync from working; a malformed one
-  // still throws
-  if (workbook.getWorksheet(REQUIREMENT_TARGETS_SHEET.name) === undefined) {
-    console.log(
-      `no "${REQUIREMENT_TARGETS_SHEET.name}" sheet — add it to start deriving equipment requirements`
-    );
-    return;
-  }
+  const bases = assembleRequirementBases(workbook);
+  const basesPath = emitRequirementBasesModule(bases);
+  console.log(`wrote ${bases.length} equipment requirement derivation bases to ${basesPath}`);
 }
 
 await syncGameData();

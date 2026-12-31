@@ -83,27 +83,22 @@ export const AFFIX_OVERRIDES_SHEET = {
   columns: ["baseItem", "affixType", "maxTier"],
 };
 
-/**
- * Which build each equipment is meant for, and how deep into its drop curve to read that build from.
- * The reqStr..reqFit columns on the equipment sheets stay as manual overrides of what this derives.
- */
-const STUDY_COLUMN = "study";
+const REQUIREMENT_BASIS_CLASS_COLUMN = "mainClass";
 
-/** only meaningful on a row that names a study, so a row with one of these and no study is an error */
-const TARGET_COLUMNS = [
-  "attributes",
-  "goal",
-  "weaponSpecialty",
-  "mainClass",
-  "supportClass",
-  "availabilityPercentile",
-];
+/** only meaningful on a row that names a class, so a row with one of these and no class is an error */
+const REQUIREMENT_BASIS_DETAIL_COLUMNS = ["attributes", "availabilityPercentile"];
 
-export const REQUIREMENT_TARGETS_SHEET = {
-  name: "equipment-requirement-targets",
-  studyColumn: STUDY_COLUMN,
-  targetColumns: TARGET_COLUMNS,
-  columns: ["equipmentType", "baseItem", STUDY_COLUMN, ...TARGET_COLUMNS],
+/** the reqStr..reqFit columns on the equipment sheets stay as manual overrides of what this derives */
+export const REQUIREMENT_BASES_SHEET = {
+  name: "equipment-requirement-bases",
+  classColumn: REQUIREMENT_BASIS_CLASS_COLUMN,
+  detailColumns: REQUIREMENT_BASIS_DETAIL_COLUMNS,
+  columns: [
+    "baseItem",
+    "equipmentType",
+    REQUIREMENT_BASIS_CLASS_COLUMN,
+    ...REQUIREMENT_BASIS_DETAIL_COLUMNS,
+  ],
 };
 
 export interface AttributeTableSchema {

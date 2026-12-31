@@ -7,15 +7,13 @@ import {
   FloorNumber,
   MapUtils,
   RoomNumber,
+  RoomOnFloor,
 } from "@speed-dungeon/common";
 import { SimulatedDungeonRunReporter } from "../../../simulated-dungeon-runs/run-reporter.ts";
 import { SimulatedRunCharacterProfile } from "../../../simulated-dungeon-runs/simulated-run-characters/index.ts";
 
-interface Report {
-  roomsEquipmentFirstSeenAt: EquipmentBaseItemMap<{
-    floorNumber: FloorNumber;
-    roomNumber: RoomNumber;
-  }>;
+export interface EquipmentAttributeRequirementsRunReport {
+  roomsEquipmentFirstSeenAt: EquipmentBaseItemMap<RoomOnFloor>;
   attributesByRoom: Map<
     FloorNumber,
     Map<
@@ -28,11 +26,8 @@ interface Report {
   >;
 }
 
-export class EquipmentAttributeRequirementRunReporter implements SimulatedDungeonRunReporter<Report> {
-  private roomsEquipmentFirstSeenAt = new EquipmentBaseItemMap<{
-    floorNumber: FloorNumber;
-    roomNumber: RoomNumber;
-  }>();
+export class EquipmentAttributeRequirementRunReporter implements SimulatedDungeonRunReporter<EquipmentAttributeRequirementsRunReport> {
+  private roomsEquipmentFirstSeenAt = new EquipmentBaseItemMap<RoomOnFloor>();
 
   private attributesByRoom = new Map<
     FloorNumber,
@@ -92,7 +87,7 @@ export class EquipmentAttributeRequirementRunReporter implements SimulatedDungeo
     }
   }
 
-  assembleReport(): Report {
+  assembleReport(): EquipmentAttributeRequirementsRunReport {
     return {
       roomsEquipmentFirstSeenAt: this.roomsEquipmentFirstSeenAt,
       attributesByRoom: this.attributesByRoom,
