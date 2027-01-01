@@ -7,6 +7,7 @@ import {
   EquipmentSlotId,
   EquipmentType,
   iterateNumericEnum,
+  throwIfError,
 } from "@speed-dungeon/common";
 import { SimulatedRunCharacterProfile } from "./index.ts";
 import { GoalPerformanceChecker } from "../../goal-performance-checkers/index.ts";
@@ -107,5 +108,35 @@ export class SimulatedDungeonRunCharacterProfileBuilder {
       allocatableAttributes,
       this.preferredHoldables
     );
+  }
+
+  static randomizedStandardParty() {
+    const partyCompositions = [
+      [
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .warrior()
+          .randomSupportClass()
+          .twoHandMelee(),
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .rogue()
+          .randomSupportClass()
+          .twoHandRanged(),
+        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass().shield(),
+      ],
+      [
+        new SimulatedDungeonRunCharacterProfileBuilder().warrior().randomSupportClass().shield(),
+        new SimulatedDungeonRunCharacterProfileBuilder()
+          .rogue()
+          .randomSupportClass()
+          .twoHandRanged(),
+        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass(),
+      ],
+    ];
+
+    const partyProfiles = throwIfError(
+      ArrayUtils.chooseRandom(partyCompositions, new BasicRandomNumberGenerator())
+    );
+
+    return partyProfiles;
   }
 }

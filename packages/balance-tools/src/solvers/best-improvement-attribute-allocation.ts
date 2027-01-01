@@ -1,9 +1,4 @@
-import {
-  Combatant,
-  CombatAttribute,
-  invariant,
-  iterateNumericEnumKeyedRecord,
-} from "@speed-dungeon/common";
+import { Combatant, CombatAttribute, iterateNumericEnumKeyedRecord } from "@speed-dungeon/common";
 import type {
   AttributePointAssignableAttributes,
   CombatantAttributeProperties,
@@ -27,11 +22,6 @@ export class BestImprovementAttributeAllocationSolver {
         this.attributeProperties,
         allocationIntensity
       );
-
-    invariant(
-      this.allocatableAttributes.length > 0,
-      "a goal with nothing to allocate to cannot improve"
-    );
   }
 
   allocateDiscretionaryAttributesTowardsGoal() {

@@ -6,6 +6,14 @@ export type SerializedMap<M> =
     : never;
 
 export class MapUtils {
+  static requireEntry<K, V>(map: Map<K, V>, key: K) {
+    const option = map.get(key);
+    if (option === undefined) {
+      throw new Error(`MapUtils expected a value at key ${key}`);
+    }
+    return option;
+  }
+
   static getFirstEntry<K, V>(map: Map<K, V>): [K, V] | undefined {
     const result = map.entries().next();
     return result.done ? undefined : result.value;

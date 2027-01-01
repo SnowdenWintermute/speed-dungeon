@@ -1,16 +1,12 @@
 import {
-  ArrayUtils,
   BaseItemAttributeRequirement,
-  BasicRandomNumberGenerator,
   COMBAT_ATTRIBUTE_STRINGS,
   CombatantClass,
   CombatAttribute,
   Equipment,
-  EquipmentBaseItem,
   FloorNumber,
   invariant,
   NormalizedPercentage,
-  throwIfError,
 } from "@speed-dungeon/common";
 import { BalancingStep } from "../../balance-pipeline-step.ts";
 import { EquipmentRequirementDerivationBasis } from "./equipment-attribute-requirement-basis.ts";
@@ -131,31 +127,8 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   }
 
   private createSimulatedCharacterProfiles() {
-    const partyCompositions = [
-      [
-        new SimulatedDungeonRunCharacterProfileBuilder()
-          .warrior()
-          .randomSupportClass()
-          .twoHandMelee(),
-        new SimulatedDungeonRunCharacterProfileBuilder()
-          .rogue()
-          .randomSupportClass()
-          .twoHandRanged(),
-        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass().shield(),
-      ],
-      [
-        new SimulatedDungeonRunCharacterProfileBuilder().warrior().randomSupportClass().shield(),
-        new SimulatedDungeonRunCharacterProfileBuilder()
-          .rogue()
-          .randomSupportClass()
-          .twoHandRanged(),
-        new SimulatedDungeonRunCharacterProfileBuilder().mage().randomSupportClass(),
-      ],
-    ];
-
-    const partyProfiles = throwIfError(
-      ArrayUtils.chooseRandom(partyCompositions, new BasicRandomNumberGenerator())
-    ).map((value) => {
+    const partyComposition = SimulatedDungeonRunCharacterProfileBuilder.randomizedStandardParty();
+    const partyProfiles = partyComposition.map((value) => {
       if (value.mainClass === CombatantClass.Mage) {
         return value.build(this.goalPerformanceCheckerHybridSpell, [
           CombatAttribute.Spirit,

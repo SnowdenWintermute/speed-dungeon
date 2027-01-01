@@ -148,7 +148,7 @@ export class AffixGenerator {
     return toReturn;
   }
 
-  protected getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
+  getAffixValueRange(affixType: AffixType, tier: number, rangeMultiplier: number) {
     const isCoreAttributeAffix = CORE_ATTRIBUTE_AFFIXES.includes(affixType);
     if (isCoreAttributeAffix) {
       return this.getAttributeAffixValueRange(tier, [rangeMultiplier]);
