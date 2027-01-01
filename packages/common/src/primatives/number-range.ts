@@ -19,7 +19,11 @@ export class NumberRange implements Serializable {
   }
 
   getAverage() {
-    return Math.floor((this.min + this.max) / 2);
+    return (this.min + this.max) / 2;
+  }
+
+  getFlooredAverage() {
+    return Math.floor(this.getAverage());
   }
 
   floor(minValue: number) {

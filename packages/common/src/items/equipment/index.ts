@@ -315,6 +315,15 @@ export class Equipment extends Item implements Serializable, ReactiveNode {
     return affixes;
   }
 
+  entries() {
+    const affixes = [
+      ...this.iteratePrefixes().map(([affixType, affix]) => [affixType, affix]),
+      ...this.iterateSuffixes().map(([affixType, affix]) => [affixType, affix]),
+    ];
+
+    return affixes as [affixType: AffixType, affix: Affix][];
+  }
+
   /** If the equipment has ANY of the passed attributes, returns true */
   hasAffixWithAttributes(attributes: CombatAttribute[]) {
     for (const affix of this.iterateAffixes()) {

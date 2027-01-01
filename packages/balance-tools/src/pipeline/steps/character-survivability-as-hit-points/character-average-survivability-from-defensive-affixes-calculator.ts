@@ -3,11 +3,16 @@ import { CharacterDefensiveAffixAccessRunReport } from "./character-defensive-af
 
 export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
   compute(runReports: CharacterDefensiveAffixAccessRunReport[]) {
-    const combined = this.combineReports(runReports);
-    return this.averageCombinedReports(combined);
+    const combinedSurivabilities = this.combineSurivivabilities(runReports);
+    const averageCharacterSurvivabilityAsHitPointsByRoom =
+      this.averageCombinedReports(combinedSurivabilities);
+    const combinedAffixCounts = this.combineAffixCounts(runReports);
+    const averageWornAffixCountsByRoom = this.averageCombinedReports(combinedAffixCounts);
+
+    return { averageCharacterSurvivabilityAsHitPointsByRoom, averageWornAffixCountsByRoom };
   }
 
-  private combineReports(runReports: CharacterDefensiveAffixAccessRunReport[]) {
+  private combineSurivivabilities(runReports: CharacterDefensiveAffixAccessRunReport[]) {
     const combined = new Map<FloorNumber, Map<RoomNumber, number[]>>();
 
     for (const report of runReports) {
@@ -36,6 +41,35 @@ export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
     return combined;
   }
 
+  private combineAffixCounts(runReports: CharacterDefensiveAffixAccessRunReport[]) {
+    const combined = new Map<FloorNumber, Map<RoomNumber, number[]>>();
+
+    for (const report of runReports) {
+      const { totalDefensiveAffixesWornCountByRoom } = report;
+      for (const [floor, rooms] of totalDefensiveAffixesWornCountByRoom) {
+        const existingRecordsOnFloor = MapUtils.getOrCreate(
+          combined,
+          floor,
+          () => new Map<RoomNumber, number[]>()
+        );
+
+        for (const [roomNumber, characterWornAffixCount] of rooms) {
+          const existingRecordsForRoom = MapUtils.getOrCreate(
+            existingRecordsOnFloor,
+            roomNumber,
+            () => []
+          );
+
+          for (const affixCount of characterWornAffixCount) {
+            existingRecordsForRoom.push(affixCount);
+          }
+        }
+      }
+    }
+
+    return combined;
+  }
+
   private averageCombinedReports(combined: Map<FloorNumber, Map<RoomNumber, number[]>>) {
     const averaged = new Map<FloorNumber, Map<RoomNumber, number>>();
 
@@ -47,7 +81,8 @@ export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
       );
 
       for (const [roomNumber, recordsInRoom] of roomEntries) {
-        existingFloorEntry.set(roomNumber, ArrayUtils.average(recordsInRoom));
+        const average = ArrayUtils.average(recordsInRoom);
+        existingFloorEntry.set(roomNumber, average);
       }
     }
 

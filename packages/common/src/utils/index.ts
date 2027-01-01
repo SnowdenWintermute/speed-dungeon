@@ -24,6 +24,10 @@ export function invariant(condition: boolean, message?: string): asserts conditi
   }
 }
 
+export function roundToTwoDecimalPlaces(number: number) {
+  return Math.round(number * 100) / 100;
+}
+
 export function randomNormal() {
   let u = 0,
     v = 0;

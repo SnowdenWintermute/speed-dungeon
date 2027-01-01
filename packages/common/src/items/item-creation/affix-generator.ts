@@ -201,7 +201,7 @@ export const CUSTOM_ATTRIBUTE_AFFIX_MULTIPLIERS: Partial<Record<AffixType, numbe
   [AffixType.FlatDamage]: 0.5,
   [AffixType.LifeSteal]: 1,
   [AffixType.Mp]: 2,
-  [AffixType.Hp]: 2.5,
+  [AffixType.Hp]: 1.5,
   [AffixType.ArmorPenetration]: 2.5,
   [AffixType.FlatArmorClass]: 2.5,
 };

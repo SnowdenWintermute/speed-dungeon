@@ -28,7 +28,7 @@ export function applyWeaponPropertiesToResourceChangeProperties(
   const weaponModifiersToCopy = new Set(iterateNumericEnum(ResourceChangeSourceModifiers));
   weaponModifiersToCopy.delete(ResourceChangeSourceModifiers.Lifesteal);
 
-  const averageRoll = baseValues.getAverage();
+  const averageRoll = baseValues.getFlooredAverage();
   const mostEffectiveAvailableResourceChangeSourceOnWeapon =
     selectMostEffectiveFromAvailableResourceChangeSourceModifiers(
       hitOutcomeProperties,
