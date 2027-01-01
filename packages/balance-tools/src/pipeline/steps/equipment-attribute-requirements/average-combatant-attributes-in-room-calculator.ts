@@ -10,7 +10,7 @@ import {
   RoomNumber,
   RoomOnFloor,
 } from "@speed-dungeon/common";
-import { EquipmentAttributeRequirementsRunReport } from "./equipment-attribute-requirement-run-reporter";
+import { EquipmentAttributeRequirementsRunReport } from "./equipment-attribute-requirement-run-reporter.ts";
 
 export class AverageCombatantAttributesInRoomCalculator {
   private averaged: Map<
@@ -19,7 +19,8 @@ export class AverageCombatantAttributesInRoomCalculator {
   >;
 
   constructor(runReports: EquipmentAttributeRequirementsRunReport[]) {
-    this.computeAverages(runReports);
+    const combined = this.combineReports(runReports);
+    this.averaged = this.averageCombinedReports(combined);
   }
 
   getAverageCombatantAttributeInRoom(combatantClass: CombatantClass, roomOnFloor: RoomOnFloor) {
@@ -30,11 +31,35 @@ export class AverageCombatantAttributesInRoomCalculator {
     }
 
     // if attributes weren't recorded in that room, try previous rooms
+    let previousRoomOption = this.getPreviousRoom(roomOnFloor);
+    while (previousRoomOption !== null) {
+      const recordsOption = this.averaged
+        .get(previousRoomOption.floorNumber)
+        ?.get(previousRoomOption.roomNumber)
+        ?.get(combatantClass);
+      if (recordsOption) {
+        return recordsOption;
+      }
+      previousRoomOption = this.getPreviousRoom(previousRoomOption);
+    }
+
+    return null;
   }
 
-  private computeAverages(runReports: EquipmentAttributeRequirementsRunReport[]) {
-    const combined = this.combineReports(runReports);
-    this.averaged = this.averageCombinedReports(combined);
+  private getPreviousRoom(roomOnFloor: RoomOnFloor) {
+    const { floorNumber, roomNumber } = roomOnFloor;
+
+    if (roomNumber > 1) {
+      return { floorNumber, roomNumber: roomNumber - 1 };
+    } else {
+      const previousFloorNumber = floorNumber - 1;
+      const previousFloorRecords = this.averaged.get(previousFloorNumber);
+      if (!previousFloorRecords) {
+        return null;
+      }
+      const lastRoomInPreviousFloor = ArrayUtils.max([...previousFloorRecords.keys()]);
+      return { floorNumber: floorNumber - 1, roomNumber: lastRoomInPreviousFloor };
+    }
   }
 
   private averageCombinedReports(

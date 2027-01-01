@@ -84,4 +84,8 @@ export class ArrayUtils {
     }
     return numbers.reduce((sum, n) => sum + n, 0) / numbers.length;
   }
+
+  static max(numbers: number[]) {
+    return numbers.reduce((max, value) => Math.max(max, value), -Infinity);
+  }
 }

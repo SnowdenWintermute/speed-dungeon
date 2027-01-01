@@ -183,7 +183,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.ChainMail,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -192,7 +192,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.ChainMail,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -210,7 +210,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.SplintMail,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -219,7 +219,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.SplintMail,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -246,7 +246,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.OhmushellMail,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -255,7 +255,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: BodyArmor.OhmushellMail,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -264,7 +264,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.Skullcap,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -273,7 +273,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.Skullcap,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -291,7 +291,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.Coif,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -300,7 +300,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.Coif,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -309,7 +309,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.OhmushellMask,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -318,7 +318,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: HeadGear.OhmushellMask,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0,
   },
   {
@@ -912,7 +912,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: Shield.LanternShield,
     },
     attribute: CombatAttribute.Technique,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0.5,
   },
   {
@@ -921,7 +921,7 @@ export const EQUIPMENT_REQUIREMENT_DERIVATION_BASES: EquipmentRequirementDerivat
       baseItemType: Shield.LanternShield,
     },
     attribute: CombatAttribute.Strength,
-    mainClass: CombatantClass.Rogue,
+    mainClass: CombatantClass.Warrior,
     availabilityPercentile: 0.5,
   },
   {

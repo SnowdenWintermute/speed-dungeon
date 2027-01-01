@@ -2,13 +2,13 @@ import {
   ArrayUtils,
   BaseItemAttributeRequirement,
   BasicRandomNumberGenerator,
+  COMBAT_ATTRIBUTE_STRINGS,
   CombatantClass,
   CombatAttribute,
   Equipment,
-  EquipmentBaseItemMap,
+  EquipmentBaseItem,
   FloorNumber,
   invariant,
-  MapUtils,
   NormalizedPercentage,
   throwIfError,
 } from "@speed-dungeon/common";
@@ -24,7 +24,7 @@ import {
 } from "./equipment-attribute-requirement-run-reporter.ts";
 import { SimulatedDungeonRun } from "../../../simulated-dungeon-runs/index.ts";
 import { EquipmentAvailabilityCalculator } from "./equipment-availability-calculator.ts";
-import { EQUIPMENT_REQUIREMENT_DERIVATION_BASES } from "./equipment-requirement-derivation-bases.generated.ts";
+import { AverageCombatantAttributesInRoomCalculator } from "./average-combatant-attributes-in-room-calculator.ts";
 
 interface DesignTargets {
   offensiveAllocationIntensity: NormalizedPercentage;
@@ -43,21 +43,6 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
   ) {}
 
   compute(): BaseItemAttributeRequirement[] {
-    // - create a dungeon encounter simulator in which can see
-    //   - attributes available to characters after each encounter
-    //   - loot drops after each encounter
-    // - run hundreds of simulated dungeon runs and record in each room the predicted average damage
-    //   a combatant would deal with their attack against an average monster assuming monster defenses
-    //   from the design targets
-    // - limit dropped equipment affix ranges by the allocationIntensity modifier
-    // - have characters assign attributes that lead to the best predicted average damage
-    // - have characters equip best improved equipment
-    // - record the attributes after each encounter
-    // - record the availability of each weapon type by encounter. for example a "Short Sword" may be available
-    //   from floors 2-4. on floor 2 maybe 20% of runs have a Short Sword, and by floor 4 maybe 80% of runs have one.
-    //   Accumulate these "availabilities" across all runs on all studies for a more smoothed
-    //   representation of the average distribution.
-
     const reports: EquipmentAttributeRequirementsRunReport[] = [];
     for (let runIndex = 0; runIndex < this.runCount; runIndex += 1) {
       const report = new SimulatedDungeonRun(
@@ -71,33 +56,78 @@ export class EquipmentAttributeRequirementsBalanceStep implements BalancingStep<
     }
 
     const equipmentAvailabilityCalculator = new EquipmentAvailabilityCalculator(reports);
+    const averageCombatantAttributesInRoomCalculator =
+      new AverageCombatantAttributesInRoomCalculator(reports);
 
-    for (const basis of EQUIPMENT_REQUIREMENT_DERIVATION_BASES) {
-      const { baseItem, availabilityPercentile } = basis;
-      const something = equipmentAvailabilityCalculator.getRoomSeenByPercentile(
+    const requirements: BaseItemAttributeRequirement[] = [];
+
+    const missedEquipmentNameStrings: string[] = [];
+
+    for (const basis of this.designTargets.equipmentRequirementDerivationBases) {
+      const { baseItem, availabilityPercentile, mainClass, attribute } = basis;
+      const roomsAroundPercentile = equipmentAvailabilityCalculator.getRoomsAroundPercentile(
         baseItem,
         availabilityPercentile
       );
+      if (roomsAroundPercentile === null) {
+        missedEquipmentNameStrings.push(Equipment.getBaseItemStringName(baseItem));
+        continue;
+      }
+
+      const { before, after, weightOfAfter } = roomsAroundPercentile;
+
+      const attributesOptionBefore =
+        averageCombatantAttributesInRoomCalculator.getAverageCombatantAttributeInRoom(
+          mainClass,
+          before
+        );
+      const attributesOptionAfter =
+        averageCombatantAttributesInRoomCalculator.getAverageCombatantAttributeInRoom(
+          mainClass,
+          after
+        );
+
+      if (attributesOptionBefore === null || attributesOptionAfter === null) {
+        continue;
+      }
+
+      // get the attributes between the two recorded rooms based on the given
+      // percentile's weight for each room
+      const valueBefore = attributesOptionBefore[attribute] ?? 0;
+      const valueAfter = attributesOptionAfter[attribute] ?? 0;
+      const value = Math.round(valueBefore + (valueAfter - valueBefore) * weightOfAfter);
+
+      requirements.push({ baseItem, attribute, value });
     }
 
-    // [... roomSeenCountsByRoom.entries() ].map(([equipmentBaseItem, firstSeenRooms]) => {
-    //   console.log(Equipment.getBaseItemStringName(equipmentBaseItem), firstSeenRooms);
-    // });
+    this.printResults(missedEquipmentNameStrings, requirements);
 
-    // - for each weapon type we can derive the attribute requirements from
-    //   - which goal their simulated run was chasing (spell damage on target dummy, attack damage on target dummy)
-    //   - a percentile of the weapon's availability by encounter. for example, if we declare 0.5 for the Short Sword,
-    //     we can base the requirements off the attributes an average combatant had on floor 3 after the "middle" room's
-    //     encounter
-    //   - the attributes we want to require (declare spirit, technique, strength based on the weapon's flavor)
-    //   - we may base requirements off of multiple simulated run types, like a weapon that should require some spirit
-    //     but mostly strength could be based off the "most melee attack damage on target dummy" run's 0.8 availability
-    //     percentile for its strength requirement, and the "most ice bolt damage on target dummy" run's 0.2 availability
-    //     percentile for its spirit requirement
-    // - re-run the dungeon simulations with the same goals, this time including the attribute requirements for equipment
-    // - goal performance numbers should be mostly the same, or slightly less
-    // - armor attributes now be derived based on the same strategy
-    return [];
+    return requirements;
+  }
+
+  private printResults(
+    missedEquipmentNameStrings: string[],
+    requirements: BaseItemAttributeRequirement[]
+  ) {
+    console.log(
+      JSON.stringify(
+        requirements.map(
+          (value) =>
+            `${Equipment.getBaseItemStringName(value.baseItem)} - ${COMBAT_ATTRIBUTE_STRINGS[value.attribute]}: ${value.value}`
+        ),
+        null,
+        2
+      )
+    );
+
+    if (missedEquipmentNameStrings.length === 0) {
+      console.log("All equipment types were seen by at least one run");
+    } else {
+      console.log(
+        "These equipment types were never seen to drop by any simulated dungeon run:",
+        missedEquipmentNameStrings
+      );
+    }
   }
 
   private createSimulatedCharacterProfiles() {
