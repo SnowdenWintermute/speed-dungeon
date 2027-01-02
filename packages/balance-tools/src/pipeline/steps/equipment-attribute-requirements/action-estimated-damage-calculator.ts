@@ -49,8 +49,7 @@ export class ActionEstimatedDamageCalculator {
     const { hpChangeRange, hitChance, critChance, critMultiplierOption } = spec;
     const { evasion, physicalDamageReduction } = this.monsterDefenses;
 
-    // claude: NumberRange.getAverage() floors, which would hide small improvements
-    const averageDamage = (hpChangeRange.min + hpChangeRange.max) / 2;
+    const averageDamage = hpChangeRange.getAverage();
 
     const isUnavoidable = action.getAccuracy(combatant, 1).type === ActionAccuracyType.Unavoidable;
     const accuracy = hitChance.beforeEvasion * 100;

@@ -1,12 +1,10 @@
 import {
   AffixGenerator,
   AffixType,
-  FloorNumber,
+  DungeonRoomMap,
   iterateNumericEnumKeyedRecord,
-  MapUtils,
   NormalizedPercentage,
   RandomNumberGenerationPolicyFactory,
-  RoomNumber,
   roundToTwoDecimalPlaces,
   TWO_HANDED_WEAPON_AFFIX_VALUE_MULTIPILER,
 } from "@speed-dungeon/common";
@@ -23,8 +21,8 @@ interface DesignTargets {
 }
 
 interface Output {
-  averageCharacterSurvivabilityAsHitPointsByRoom: Map<FloorNumber, Map<RoomNumber, number>>;
-  averageWornAffixCountsByRoom: Map<FloorNumber, Map<RoomNumber, number>>;
+  averageCharacterSurvivabilityAsHitPointsByRoom: DungeonRoomMap<number>;
+  averageWornAffixCountsByRoom: DungeonRoomMap<number>;
 }
 
 // once the affix generator can be passed in attribute value ranges instead of using hard coded
@@ -67,30 +65,36 @@ export class CharacterSurvivabilityAsHitPointsBalanceStep implements BalancingSt
 
     const { averageCharacterSurvivabilityAsHitPointsByRoom, averageWornAffixCountsByRoom } = result;
 
+    // affix values are already scaled, but the count hasn't yet
+    result.averageWornAffixCountsByRoom.mapValues(
+      (value) => value * this.designTargets.defensiveAllocationIntensity
+    );
+
     this.printResults(averageCharacterSurvivabilityAsHitPointsByRoom, averageWornAffixCountsByRoom);
 
     return result;
   }
 
   private printResults(
-    averageSurvivabilityFromNonAffixSourcesAsHitPoints: Map<FloorNumber, Map<RoomNumber, number>>,
-    averageWornAffixCountsByRoom: Map<FloorNumber, Map<RoomNumber, number>>
+    averageSurvivabilityAffixSourcesAsHitPoints: DungeonRoomMap<number>,
+    averageWornAffixCountsByRoom: DungeonRoomMap<number>
   ) {
     console.log("CharacterSurivivabilityAsHitPointsBalanceStep:");
-    for (const [floorNumber, rooms] of averageSurvivabilityFromNonAffixSourcesAsHitPoints) {
-      console.log(`Floor`, floorNumber);
-      for (const [roomNumber, value] of rooms) {
-        const affixCount = MapUtils.requireEntry(
-          MapUtils.requireEntry(averageWornAffixCountsByRoom, floorNumber),
-          roomNumber
-        );
-        console.log(
-          `Room ${roomNumber}:`,
-          roundToTwoDecimalPlaces(value),
-          `Affix count:`,
-          roundToTwoDecimalPlaces(affixCount * this.designTargets.defensiveAllocationIntensity)
-        );
-      }
+    for (const [
+      roomOnFloor,
+      survivability,
+    ] of averageSurvivabilityAffixSourcesAsHitPoints.entries()) {
+      const affixCount = averageWornAffixCountsByRoom.requireEntry(roomOnFloor);
+
+      const { floorNumber, roomNumber } = roomOnFloor;
+      console.log(
+        `Floor`,
+        floorNumber,
+        `Room ${roomNumber}:`,
+        roundToTwoDecimalPlaces(survivability),
+        `Affix count:`,
+        roundToTwoDecimalPlaces(affixCount)
+      );
     }
   }
 

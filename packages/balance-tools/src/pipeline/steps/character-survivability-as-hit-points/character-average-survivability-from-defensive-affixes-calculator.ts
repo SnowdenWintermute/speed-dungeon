@@ -1,4 +1,4 @@
-import { ArrayUtils, FloorNumber, MapUtils, RoomNumber } from "@speed-dungeon/common";
+import { ArrayUtils, DungeonRoomMap } from "@speed-dungeon/common";
 import { CharacterDefensiveAffixAccessRunReport } from "./character-defensive-affix-access-run-reporter.ts";
 
 export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
@@ -13,28 +13,15 @@ export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
   }
 
   private combineSurivivabilities(runReports: CharacterDefensiveAffixAccessRunReport[]) {
-    const combined = new Map<FloorNumber, Map<RoomNumber, number[]>>();
+    const combined = new DungeonRoomMap<number[]>();
 
     for (const report of runReports) {
       const { survivabilityFromAffixesAsHitPointsByRoom } = report;
-      for (const [floor, rooms] of survivabilityFromAffixesAsHitPointsByRoom) {
-        const existingRecordsOnFloor = MapUtils.getOrCreate(
-          combined,
-          floor,
-          () => new Map<RoomNumber, number[]>()
-        );
-
-        for (const [roomNumber, characterSurvivabilitiesFromAffixesAsHitPoints] of rooms) {
-          const existingRecordsForRoom = MapUtils.getOrCreate(
-            existingRecordsOnFloor,
-            roomNumber,
-            () => []
-          );
-
-          for (const characterSurvivability of characterSurvivabilitiesFromAffixesAsHitPoints) {
-            existingRecordsForRoom.push(characterSurvivability);
-          }
-        }
+      for (const [
+        roomOnFloor,
+        surivabilities,
+      ] of survivabilityFromAffixesAsHitPointsByRoom.entries()) {
+        combined.getOrCreate(roomOnFloor, () => []).push(...surivabilities);
       }
     }
 
@@ -42,48 +29,27 @@ export class CharacterSurvivabilityAsHitPointsFromDefensiveAffixesCalculator {
   }
 
   private combineAffixCounts(runReports: CharacterDefensiveAffixAccessRunReport[]) {
-    const combined = new Map<FloorNumber, Map<RoomNumber, number[]>>();
+    const combined = new DungeonRoomMap<number[]>();
 
     for (const report of runReports) {
       const { totalDefensiveAffixesWornCountByRoom } = report;
-      for (const [floor, rooms] of totalDefensiveAffixesWornCountByRoom) {
-        const existingRecordsOnFloor = MapUtils.getOrCreate(
-          combined,
-          floor,
-          () => new Map<RoomNumber, number[]>()
-        );
-
-        for (const [roomNumber, characterWornAffixCount] of rooms) {
-          const existingRecordsForRoom = MapUtils.getOrCreate(
-            existingRecordsOnFloor,
-            roomNumber,
-            () => []
-          );
-
-          for (const affixCount of characterWornAffixCount) {
-            existingRecordsForRoom.push(affixCount);
-          }
-        }
+      for (const [
+        roomOnFloor,
+        defensiveAffixCounts,
+      ] of totalDefensiveAffixesWornCountByRoom.entries()) {
+        combined.getOrCreate(roomOnFloor, () => []).push(...defensiveAffixCounts);
       }
     }
 
     return combined;
   }
 
-  private averageCombinedReports(combined: Map<FloorNumber, Map<RoomNumber, number[]>>) {
-    const averaged = new Map<FloorNumber, Map<RoomNumber, number>>();
+  private averageCombinedReports(combined: DungeonRoomMap<number[]>) {
+    const averaged = new DungeonRoomMap<number>();
 
-    for (const [floorNumber, roomEntries] of combined) {
-      const existingFloorEntry = MapUtils.getOrCreate(
-        averaged,
-        floorNumber,
-        () => new Map<RoomNumber, number>()
-      );
-
-      for (const [roomNumber, recordsInRoom] of roomEntries) {
-        const average = ArrayUtils.average(recordsInRoom);
-        existingFloorEntry.set(roomNumber, average);
-      }
+    for (const [roomOnFloor, roomEntries] of combined.entries()) {
+      const average = ArrayUtils.average(roomEntries);
+      averaged.set(roomOnFloor, average);
     }
 
     return averaged;

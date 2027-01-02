@@ -345,3 +345,4 @@ export * from "./combat/combat-actions/get-offensive-tooltip-spec.js";
 export * from "./combatants/target-dummies/target-dummy-factory.js";
 export * from "./combat/action-results/action-hit-outcome-calculation/index.js";
 export * from "./battle/battle-rewards-calculator.js";
+export * from "./utility-classes/dungeon-room-map.js";

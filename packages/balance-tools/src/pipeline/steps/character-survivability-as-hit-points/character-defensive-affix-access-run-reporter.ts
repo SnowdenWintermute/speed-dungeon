@@ -1,27 +1,23 @@
 import {
   AdventuringParty,
   Combatant,
+  DungeonRoomMap,
   EntityId,
-  FloorNumber,
   MapUtils,
-  RoomNumber,
+  RoomOnFloor,
 } from "@speed-dungeon/common";
 import { SimulatedDungeonRunReporter } from "../../../simulated-dungeon-runs/run-reporter.ts";
 import { SimulatedRunCharacterProfile } from "../../../simulated-dungeon-runs/simulated-run-characters/index.ts";
 import { affixIsDefensive } from "./affix-is-defensive.ts";
 
 export interface CharacterDefensiveAffixAccessRunReport {
-  survivabilityFromAffixesAsHitPointsByRoom: Map<FloorNumber, Map<RoomNumber, number[]>>;
-  totalDefensiveAffixesWornCountByRoom: Map<FloorNumber, Map<RoomNumber, number[]>>;
+  survivabilityFromAffixesAsHitPointsByRoom: DungeonRoomMap<number[]>;
+  totalDefensiveAffixesWornCountByRoom: DungeonRoomMap<number[]>;
 }
 
 export class CharacterDefensiveAffixAccessRunReporter implements SimulatedDungeonRunReporter<CharacterDefensiveAffixAccessRunReport> {
-  private survivabilityFromAffixesAsHitPointsByRoom = new Map<
-    FloorNumber,
-    Map<RoomNumber, number[]>
-  >();
-
-  private characterWornAffixCountsByRoom = new Map<FloorNumber, Map<RoomNumber, number[]>>();
+  private survivabilityFromAffixesAsHitPointsByRoom = new DungeonRoomMap<number[]>();
+  private characterWornAffixCountsByRoom = new DungeonRoomMap<number[]>();
 
   updateAfterBattleRewards(
     party: AdventuringParty,
@@ -38,16 +34,13 @@ export class CharacterDefensiveAffixAccessRunReporter implements SimulatedDungeo
 
     for (const character of party.combatantManager.getPartyMemberCharacters()) {
       const profile = MapUtils.requireEntry(characterProfiles, character.getEntityId());
-      this.updateSurivabilityRecords(floorNumber, roomNumber, character, profile);
-      this.updateTotalDefensiveAffixCounts(floorNumber, roomNumber, character);
+      const roomOnFloor = { roomNumber, floorNumber };
+      this.updateSurivabilityRecords(roomOnFloor, character, profile);
+      this.updateTotalDefensiveAffixCounts(roomOnFloor, character);
     }
   }
 
-  private updateTotalDefensiveAffixCounts(
-    floorNumber: number,
-    roomNumber: number,
-    character: Combatant
-  ) {
+  private updateTotalDefensiveAffixCounts(roomOnFloor: RoomOnFloor, character: Combatant) {
     // total defensive affixes worn
     const wornEquipment = character
       .getCombatantProperties()
@@ -61,36 +54,25 @@ export class CharacterDefensiveAffixAccessRunReporter implements SimulatedDungeo
       totalAffixesWornCount += equipmentAffixCount;
     }
 
-    const floorRecords = MapUtils.getOrCreate(
-      this.characterWornAffixCountsByRoom,
-      floorNumber,
-      () => new Map<RoomNumber, number[]>()
-    );
-
-    MapUtils.getOrCreate(floorRecords, roomNumber, () => []).push(totalAffixesWornCount);
+    this.characterWornAffixCountsByRoom
+      .getOrCreate(roomOnFloor, () => [])
+      .push(totalAffixesWornCount);
   }
 
   private updateSurivabilityRecords(
-    floorNumber: number,
-    roomNumber: number,
+    roomOnFloor: RoomOnFloor,
     character: Combatant,
     profile: SimulatedRunCharacterProfile
   ) {
-    const floorRecords = MapUtils.getOrCreate(
-      this.survivabilityFromAffixesAsHitPointsByRoom,
-      floorNumber,
-      () => new Map<RoomNumber, number[]>()
-    );
-
     const survivabilityFromAffixesAsHitPoints = profile.goalPerformanceChecker.checkPerformance(
       character,
       profile,
-      floorNumber
+      roomOnFloor.floorNumber
     ).score;
 
-    MapUtils.getOrCreate(floorRecords, roomNumber, () => []).push(
-      survivabilityFromAffixesAsHitPoints
-    );
+    this.survivabilityFromAffixesAsHitPointsByRoom
+      .getOrCreate(roomOnFloor, () => [])
+      .push(survivabilityFromAffixesAsHitPoints);
   }
 
   assembleReport(): CharacterDefensiveAffixAccessRunReport {
